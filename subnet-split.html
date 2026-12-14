@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f7ff">
+<title>02 子網路分割與可用主機數量｜毛毛桑的數位科技教室</title>
+<style>
+:root{color-scheme:light;--ink:#132f53;--sub:#47617e;--line:#d9e4f1;--blue:#165ce2;--ice:#eff5ff;--green:#007c78;--purple:#794ac5;--orange:#bd5209;--paper:#fff;--num:"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background-color:#f1f6fe;background-image:radial-gradient(#d7e3f3 .82px,transparent .95px);background-size:20px 20px;color:var(--ink);font:16px/1.5 "Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased}
+button{color:inherit;font:inherit;border:0;cursor:pointer;touch-action:manipulation;background:none;padding:0;border-radius:12px;font-weight:700;transition:background-color .15s,box-shadow .15s,transform .15s;user-select:none}
+button:active{transform:scale(.965)}
+button:focus-visible{outline:3px solid #0a3e91;outline-offset:3px}
+button svg,.ico{width:1.3em;height:1.3em;vertical-align:middle;flex-shrink:0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+main{max-width:1230px;padding:clamp(20px,4.5vh,52px) 26px 28px;margin:auto}
+.flex,header,.brand,.modes,.toolbar,.hint,.map-head,.legend,.legend span,.stats-head,.mask-head,.line,.inspector-title,.actions,.exercise,.question,.feedback,.problem,.step{display:flex;align-items:center}
+header,.toolbar,.map-head,.stats-head,.mask-head,.line,.inspector-title,.exercise,.feedback{justify-content:space-between}
+header{margin-bottom:24px;gap:18px}
+.brand{gap:15px}
+.brand-mark{width:66px;height:66px}
+.eyebrow{font-size:.92rem;color:#426181;font-weight:700;letter-spacing:.06em;line-height:1.4}
+h1{margin:3px 0 0;font-size:clamp(1.85rem,3vw,2.26rem);letter-spacing:.025em;line-height:1.16;font-weight:900}
+h1 em{color:var(--blue);font-style:normal}
+.actions{gap:12px}
+.modes{gap:4px;padding:5px;border-radius:16px;background:#fff;border:1px solid #dae4f2;box-shadow:0 3px 6px #15428208}
+.modes button,.tool,.next{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.modes button{padding:0 21px;height:44px;color:var(--sub);font-weight:750;font-size:1.025rem}
+.modes button[aria-pressed=true],.next{color:white;background:var(--blue);box-shadow:0 2px 4px #17499d25}
+.tool{background:white;border:1px solid var(--line);width:46px;height:46px;color:#37577a}
+.tool svg{width:22px;height:22px}
+.surface{border-radius:22px;border:1px solid var(--line);background:var(--paper);box-shadow:0 5px 12px #1c417805,0 2px 3px #19385a04}
+.toolbar{gap:clamp(16px,3vw,45px);padding:18px 24px;margin-bottom:18px}
+.toolbar h2{display:flex;gap:11px;align-items:center;white-space:nowrap}
+h2{font-size:1.16rem;line-height:1.4;margin:0;letter-spacing:.01em}
+.toolbar h2 svg{color:var(--blue)}
+#choices{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(8px,1.1vw,16px)}
+#choices button{min-height:54px;border:1.5px solid #d7e3f1;background:#f5f8fd;color:#28466a;font:700 1.5rem var(--num);box-shadow:0 2px #d9e4f3}
+#choices button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 3px 0 #0d42a9,0 5px 10px #165ce22b}
+#choices.masks{grid-template-columns:repeat(4,1fr)}
+#choices.masks button{font-size:clamp(.98rem,1.55vw,1.24rem)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(304px,29.4%,355px);gap:18px;align-items:stretch}
+.map{display:flex;flex-direction:column;padding:23px 24px 20px;gap:18px;min-width:0}
+.map-head{gap:8px;flex-wrap:wrap}
+.address{display:flex;align-items:center;gap:10px;font:700 1.29rem var(--num);letter-spacing:.015em}
+.address svg{color:var(--blue)}
+.address small{font-size:.94rem;color:var(--sub);font-weight:600;font-family:inherit;border-left:1px solid var(--line);padding-left:12px;margin-left:2px}
+.hint{gap:6px;font-size:.92rem;font-weight:600;color:var(--sub)}
+.hint svg{color:#4871a5}
+.field{display:grid;contain:size;flex:1;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:12px;min-height:clamp(300px,39vh,394px);isolation:isolate}
+.zone{position:relative;background:#f2f7fc;border:1.5px solid #d8e5f3;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-width:0;min-height:0;padding:10px;gap:8px;color:#415d7b}
+.zone[aria-pressed=true]{background:#e8f1ff;border-color:#2263ef;box-shadow:inset 0 0 0 1.5px #2263ef;color:#104ec7}
+.zone:focus-visible{z-index:1}
+.zone-top{display:flex;align-items:center;justify-content:space-between;gap:3px;line-height:1.25;font-size:.93rem}
+.zone-id{min-width:25px;height:25px;display:inline-grid;place-items:center;padding:0 3px;background:#dfe9f5;border-radius:8px;font:700 .94rem var(--num)}
+.zone[aria-pressed=true] .zone-id{background:var(--blue);color:white}
+.zone-range{font:600 .94rem var(--num);letter-spacing:.015em}
+.seats{display:grid;pointer-events:none;flex:1;min-height:0;grid-template-columns:repeat(var(--pc-cols),minmax(0,1fr));grid-template-rows:repeat(var(--pc-rows),minmax(0,1fr));gap:2px;align-items:center;justify-items:center}
+.seats svg{display:block;width:100%;max-width:26px;height:100%;min-height:0;max-height:27px;overflow:visible}
+.field[data-n="16"]{gap:8px}
+.field[data-n="16"] .zone{border-radius:11px;padding:6px 10px;gap:4px}
+.field[data-n="16"] .zone-id{height:21px;font-size:.88rem}
+.field[data-n="16"] .zone-range{font-size:.88rem}
+.field.dense{gap:7px}
+.dense .zone{border-radius:10px;padding:6px;gap:4px}
+.dense .zone-top{justify-content:center}
+.dense .zone-range{display:none}
+.dense .zone-id{background:transparent;font-size:.88rem;height:18px;line-height:1.15;border-radius:6px}
+.field[data-n="64"]{gap:6px}
+.field[data-n="64"] .zone{padding:4px 6px;border-radius:8px}
+.field[data-n="64"] .zone-top{display:none}
+.legend{justify-content:center;gap:clamp(18px,4vw,56px);flex-wrap:wrap;font-weight:650;font-size:.98rem;line-height:1.35}
+.legend span{gap:7px}
+.legend svg,.line svg{height:24px;width:24px}
+.pc{color:var(--green)}.net{color:var(--purple)}.bc{color:var(--orange)}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.stat{position:relative;overflow:hidden;background:linear-gradient(122deg,#112d59 4%,#143c7e);color:white;padding:22px 24px 21px;border-radius:22px;box-shadow:0 5px 15px #14376412}
+.stat:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:linear-gradient(#a0cbff40 1px,transparent 1px),linear-gradient(90deg,#a0cbff40 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(235deg,#000,transparent 66%)}
+.stats-head{position:relative;gap:5px}
+.stats-head h2{font-size:1.08rem;color:#e5efff}
+.number{font-size:1.4rem;line-height:1.1;font-weight:700;margin-top:4px;white-space:nowrap}
+#host{display:inline-block;font:800 clamp(3.75rem,5.4vw,4.6rem)/1.1 var(--num);letter-spacing:-.045em;margin-right:9px;color:#73f4d4}
+#machine{position:absolute;width:43%;right:-5px;bottom:1px;max-height:107px}
+.mask{border-top:1px solid #ffffff40;margin-top:16px;padding-top:14px;position:relative}
+.mask-head{font-size:1rem;font-weight:650;color:#e5efff}
+#prefixLength{background:#ffffff1a;padding:2px 9px;border:1px solid #ffffff38;border-radius:8px;font:700 1rem var(--num)}
+.mask-value{font:700 clamp(1.65rem,2.35vw,1.95rem)/1.25 var(--num);letter-spacing:.016em;margin-top:3px}
+#octet{color:#ffcf65}
+.mask-head{width:100%;border-radius:6px;gap:6px;min-height:28px}
+.mask-head:focus-visible{outline-color:#ffdc8d}
+.mask-label{display:inline-flex;align-items:center;gap:5px}
+.mask-label svg{width:18px;height:18px;color:#d1e3ff;transition:transform .2s}
+.mask-head[aria-expanded=true] .mask-label svg{transform:rotate(180deg)}
+.binary{position:relative;container-type:inline-size;margin-top:13px;font-family:var(--num);font-variant-numeric:tabular-nums}
+.bit-row{display:flex;gap:4%;line-height:1}
+.nybble{display:grid;flex:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:4%}
+.bit{display:grid;place-items:center;border-radius:7px;height:34px;background:#ffffff14;color:#c7d9f2;font-size:1.25rem;font-weight:650;transition:background-color .16s,color .16s}
+.bit.on{background:#ffcf65;color:#142d51;font-weight:800}
+.power-row{display:flex;justify-content:center;align-items:baseline;white-space:nowrap;gap:clamp(3px,1.8cqw,7px);margin-top:9px;color:#ffda86;font-weight:700;font-size:clamp(1rem,7.2cqw,1.35rem);line-height:1.3;min-height:1.3em}
+.power-row sup{font-size:.7em;line-height:0;position:relative;top:-.03em}
+.power-row .op{color:#c0d4f3;font-weight:500;font-size:.87em}
+.power-row .result{color:#fff}
+.power-row.long{font-size:clamp(.95rem,6.4cqw,1.25rem);gap:1.4cqw}
+.power-row .term{display:inline-block}
+.inspector{flex:1;display:flex;flex-direction:column;padding:18px 22px 13px;gap:6px}
+.inspector-title{margin-bottom:6px;gap:8px}
+.inspector-title h2{color:#124fc3;font-size:1.17rem;display:flex;align-items:center;gap:8px}
+#blocksize{font-weight:650;color:#4d657e;font-size:.94rem}
+.line{flex:1;min-height:45px;gap:8px;font-size:.96rem;font-weight:700}
+.line+.line{border-top:1px solid #e6edf5}
+.line span{display:flex;gap:7px;align-items:center;white-space:nowrap}
+.line strong{font:650 clamp(1rem,1.48vw,1.16rem) var(--num);letter-spacing:.008em;color:var(--ink);white-space:nowrap}
+.line b{color:inherit}
+.line.pc strong{color:var(--green)}
+.foot{display:flex;align-items:center;justify-content:center;gap:16px;margin:21px 0 0;color:#405f84;font-weight:700;font-size:1.05rem;letter-spacing:.025em}
+.foot span{display:inline-flex;align-items:center;gap:6px}
+.foot svg{width:23px;height:23px}
+.foot .rise{color:var(--blue)}.foot .fall{color:var(--green)}
+.exercise{padding:15px 21px;gap:12px;flex-wrap:wrap;margin-bottom:14px;border:1px solid #f1dba6;background:#fffbef;border-radius:19px}
+.problem{gap:16px;flex-wrap:wrap}
+.step{color:#80500c;white-space:nowrap;font-size:.94rem;gap:6px;font-weight:800}
+.step svg{color:#a05d00}
+.question{font-size:1.18rem;line-height:1.4;margin:0;font-weight:800}
+.challenge .toolbar{margin-bottom:12px}
+.feedback{gap:12px;min-height:46px;letter-spacing:.005em;font-weight:700;color:#495e79;margin:0 4px 12px;font-size:1.02rem}
+.feedback .msg{display:flex;align-items:center;gap:9px}
+.feedback[data-result=retry]{color:#9d4600}
+.feedback[data-result=correct]{color:#006e5c}
+.next{min-height:44px;white-space:nowrap;padding:9px 19px;font-size:1rem}
+.depts{display:flex;gap:5px}
+.depts svg{width:31px;height:32px;padding:4px;border-radius:7px;background:#e8e6df;color:#748091}
+.depts .assigned svg{color:#007563;background:#c9f4e9}
+.depts .missing svg{background:#ffe6d1;color:#a24200}
+.depts span{display:flex}.tag{font-size:.88rem;line-height:1.2;color:var(--green)}
+.tag.vacant{color:#506580}.spare .seats{opacity:.54}.spare[aria-pressed=false]{border:2px dashed #9bb0cc;background:#f9fbfe}
+@media (hover:hover){
+.tool:hover,.modes button[aria-pressed=false]:hover{background:#e6f0ff;color:var(--blue)}
+#choices button[aria-pressed=false]:hover,.zone[aria-pressed=false]:hover{background:#e9f2ff;border-color:#729ff3;transform:translateY(-2px)}
+.next:hover{background:#0c4fcd}
+}
+@media (min-width:961px) and (max-height:800px){
+ main{padding-top:18px;padding-bottom:14px}header{margin-bottom:16px}.brand-mark{width:56px;height:56px}h1{font-size:2rem}
+ .toolbar{padding:13px 20px;margin-bottom:15px}#choices button{min-height:48px}
+ .stat{padding:16px 22px}.mask{margin-top:12px;padding-top:10px}.inspector{padding:14px 20px 10px;gap:3px}
+ .inspector-title{margin-bottom:4px}.line{min-height:42px}.map{padding:18px 20px;gap:14px}
+ .field{min-height:289px}.foot{margin-top:15px}
+ .challenge .stat{padding:12px 19px}.challenge #host{font-size:3.65rem}.challenge #machine{width:38%}.challenge .mask{margin-top:8px;padding-top:7px}
+ .challenge .line{min-height:36px}.challenge .inspector{padding-top:12px}.challenge .exercise{padding:10px 17px;margin-bottom:10px}.challenge .toolbar{padding-block:10px;margin-bottom:7px}.challenge .feedback{margin-bottom:8px}
+}
+@media (min-width:961px) and (max-width:1100px){
+ .inspector{padding-inline:16px}.workspace{gap:14px}.map{padding:18px 15px}.field{gap:8px}.zone{padding:8px 6px}.zone-range{font-size:.88rem}.field[data-n="16"] .zone{padding-inline:5px}.dense .zone{padding:4px}.field[data-n="64"] .zone{padding:3px}
+}
+@media (max-width:960px){
+ main{padding:20px 18px}.workspace{grid-template-columns:minmax(0,1fr);gap:14px}
+ .side{flex-direction:row;gap:14px}.stat,.inspector{flex:1;padding:17px 20px}
+ .inspector{gap:2px}.map{gap:12px;padding:18px}.field{min-height:312px}
+ .brand-mark{width:54px;height:54px}.brand{gap:11px}.modes button{padding:0 14px}
+ .toolbar{padding:15px 18px;gap:20px;margin-bottom:14px}.toolbar h2{font-size:1.05rem;gap:6px}
+ #choices{gap:8px}#choices button{min-height:48px}header{margin-bottom:17px}
+ .number{margin-top:2px}.mask{margin-top:12px;padding-top:10px}.mask-value{font-size:1.7rem}
+ .inspector{padding-inline:14px}.foot{margin-top:16px}.exercise{padding:13px 15px}.problem{gap:6px 12px}
+}
+@media(max-width:719px){
+ main{padding:15px 12px 20px}
+ header{flex-wrap:wrap;gap:13px;position:relative;margin:0 0 12px}
+ .brand{gap:9px}h1{font-size:1.63rem}.eyebrow{font-size:.8rem}.brand-mark{width:49px;height:49px}
+ .actions,.modes{width:100%}.actions{gap:0}
+ .modes{border-radius:14px;padding:4px}.modes button{flex:1;font-size:1rem;height:41px;border-radius:10px;padding:0 4px}
+ .tool{position:absolute;top:4px;right:0;width:43px;height:43px}
+ .toolbar{display:block;padding:12px 13px 14px;margin-bottom:10px;border-radius:16px}
+ .toolbar h2{margin-bottom:9px;font-size:1rem}
+ #choices{gap:6px}#choices button{min-height:44px;font-size:1.25rem;border-radius:9px}
+ #choices.masks{grid-template-columns:repeat(2,1fr);gap:7px}#choices.masks button{font-size:1.02rem}
+ .map{padding:13px 12px;gap:11px;border-radius:17px}
+ .map-head{gap:4px}.address{font-size:1.05rem;gap:6px}.address small{font-size:.87rem;padding-left:7px;margin-left:1px}
+ .hint{font-size:.85rem;gap:4px}.workspace{gap:10px}
+ .side{display:contents}.stat{order:-1;display:flex;align-items:center;border-radius:16px;justify-content:space-between;padding:13px 17px;gap:13px}
+ .stats-head h2,.mask-head{font-size:.93rem}.mask{padding:0 0 0 16px;border-top:none;border-left:1px solid #ffffff45;margin:0}
+ #machine{display:none}.number{font-size:1rem;margin-top:2px}#host{font-size:2.28rem;margin-right:5px}
+ .mask-value{font-size:clamp(1.22rem,4.9vw,1.6rem);margin-top:6px;letter-spacing:0}
+ #prefixLength{font-size:.91rem;border:0;padding:3px 6px;border-radius:6px}
+ .field{min-height:clamp(300px,63vw,358px);gap:7px}.zone{padding:7px;gap:5px;border-radius:10px}
+ .zone-id{height:21px;min-width:21px;border-radius:6px;font-size:.88rem}.zone-range{font-size:.88rem}
+ .seats{gap:1px}.legend{font-size:.88rem;gap:13px}.legend span{gap:4px}.legend svg{width:20px;height:20px}
+ .inspector{padding:13px 16px 9px;border-radius:16px}.inspector-title{margin-bottom:2px}
+ .inspector-title h2{font-size:1.05rem}.line{min-height:39px}.line strong{font-size:1.06rem}
+ .foot{font-size:.93rem;gap:8px;letter-spacing:0}.foot span{gap:2px}.foot svg{width:18px;height:18px}
+ .exercise{padding:10px 13px;margin-bottom:10px;gap:7px;border-radius:14px;position:relative}
+ .problem{display:block}.question{font-size:1.06rem;margin-top:5px}.step{font-size:.87rem}
+ .feedback{font-size:.96rem;gap:6px;margin:0 1px 10px}.next{padding:8px 12px;font-size:.94rem}
+ .depts{position:absolute;top:7px;right:13px;gap:3px}.depts svg{width:24px;height:24px;padding:3px;border-radius:5px}
+}
+@media(max-width:579px){
+ .address{font-size:1rem}.address svg{display:none}.hint .long{display:none}
+ .field{min-height:360px}.field[data-n="8"],.field[data-n="16"]{min-height:405px}
+ .field[data-n="8"] .zone{padding:5px 8px;gap:3px}
+ .field[data-n="8"] .zone-id{height:18px}
+ .field[data-n="16"]{gap:5px}.field[data-n="16"] .zone{padding:5px;gap:3px}.field[data-n="16"] .zone-range{display:none}
+ .field[data-n="16"] .zone-top{justify-content:center}.field[data-n="16"] .zone-id{height:18px}
+ .field.dense{min-height:386px;gap:4px}.field.dense .zone{padding:3px;gap:2px;border-radius:7px}
+ .field[data-n="32"] .zone-top{display:none}
+ .field[data-n="64"] .zone{padding:3px 4px}.field[data-n="64"]{min-height:382px}
+}
+@media(max-width:374px){
+ .stat{padding:13px;gap:8px}.mask{padding-left:10px}.mask-value{font-size:1.1rem}
+ .stats-head h2,.mask-head{font-size:.86rem}.legend{gap:8px;font-size:.82rem}.legend svg{width:17px}
+ main{padding:12px 8px}.toolbar,.map{padding-inline:9px}#choices{gap:4px}#choices button{font-size:1.13rem}
+ .foot{font-size:.84rem}.hint{font-size:.8rem}.address{font-size:.93rem}.line strong{font-size:.96rem}.line{gap:4px}.line span{gap:4px}.inspector{padding-inline:11px}
+ .field[data-n="64"] .zone{padding:2px}.tag{font-size:.81rem}
+}
+@media (min-width:961px) and (max-height:870px){
+ .binary{margin-top:9px}.bit{height:30px;font-size:1.16rem}.power-row{margin-top:6px}
+ .stat{padding-bottom:13px}.mask{margin-top:9px;padding-top:9px}
+ .challenge .binary{margin-top:7px}.challenge .bit{height:28px}
+}
+@media (max-width:719px){
+ .stat{display:grid;grid-template-columns:auto auto;gap:9px 7px}
+ .mask-head{min-height:24px;gap:3px}.mask-label{gap:1px}.mask-label svg{width:15px;height:15px}
+ .binary{grid-column:1/-1;margin:0;width:100%;max-width:390px;justify-self:center}
+ .bit{height:28px;font-size:1.11rem;border-radius:6px}
+ .power-row{margin-top:6px;font-size:1.17rem}.power-row.long{font-size:min(6.4cqw,1.1rem)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Embedded lessons size to their content. Avoid coupling the content height to the frame height. */
+html.embedded:not(:fullscreen) body{min-height:0}
+html.embedded:not(:fullscreen) main{padding:18px 16px 20px}
+html.embedded:not(:fullscreen) .field{min-height:318px}
+@media(max-width:719px){
+ html.embedded:not(:fullscreen) main{padding:13px 10px 16px}
+ html.embedded:not(:fullscreen) .field{min-height:354px}
+ html.embedded:not(:fullscreen) .field[data-n="8"],html.embedded:not(:fullscreen) .field[data-n="16"]{min-height:405px}
+ html.embedded:not(:fullscreen) .field.dense{min-height:384px}
+}
+@media(max-width:374px){html.embedded:not(:fullscreen) main{padding-inline:5px}.eyebrow{font-size:.78rem;letter-spacing:0}}
+</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <symbol id="pc" viewBox="0 0 24 24">
+  <path d="M10 16h4v4h-4zM6 20h12v1.9H6z" fill="#077976"/>
+  <rect x="1.6" y="3" width="20.8" height="15" rx="2.6" fill="#007a76"/>
+  <rect x="3.7" y="5.1" width="16.6" height="10.5" rx="1.1" fill="#4dd9c4"/>
+  <path d="M4.8 5.1h8.9L3.7 14V6.2q0-1.1 1.1-1.1Z" fill="#a7f2e1"/>
+ </symbol>
+ <symbol id="net" viewBox="0 0 24 24">
+  <path d="M4.5 3v18M2 21h5" fill="none" stroke="#653ab1" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M5 4c6-5 10 3 16-1v12c-6 4-10-4-16 1Z" fill="#8856db"/>
+  <path d="M5 4c3-2.4 5-1.9 8-1l-8 8z" fill="#b99aee"/>
+ </symbol>
+ <symbol id="bc" viewBox="0 0 24 24">
+  <path d="M5 13h4l2 7Q9 23 7 21Z" fill="#ac490c"/>
+  <path d="M8 7 17 2v17L8 14Z" fill="#ed7417"/>
+  <path d="m8 8 7-4v3L8 10Z" fill="#ffb957"/>
+  <rect x="1.3" y="7" width="7.2" height="7.8" rx="2" fill="#c05309"/>
+  <path d="m20 7 1-1m-1 5h2m-2 4 1 1" stroke="#ce5807" stroke-width="2.1" stroke-linecap="round"/>
+ </symbol>
+ 
+ <symbol id="compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m16.6 7.4-2.8 6.4-6.4 2.8 2.8-6.4z"/></g></symbol>
+ <symbol id="cup" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0Zm0 2H2v1q0 6 6 6m9-7h5v1q0 6-6 6m-4 2v5m-4 2h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5" stroke="currentColor" stroke-width="2.25" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3M21 9h-6V3M3 15h6v6m6 0v-6h6" stroke="currentColor" stroke-width="2.25" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="split" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"><rect x="2.5" y="4" rx="2" width="19" height="16"/><path d="M12 2v4m0 4v4m0 4v4"/></g></symbol>
+ <symbol id="tree" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 8v4m0 0H5v4m7-4h7v4"/><rect x="9" y="2" width="6" height="6" rx="1.2"/><rect x="2" y="16" width="6" height="6" rx="1.2"/><rect x="16" y="16" width="6" height="6" rx="1.2"/></g></symbol>
+ <symbol id="touch" viewBox="0 0 24 24"><path d="M7.6 10A5.3 5.3 0 1 1 17 7M10 14V7a1.65 1.65 0 0 1 3.3 0v4c2-1.3 3.3-.7 3.5.8q2.2-1 3.2 1c1.3 0 2 .7 1.6 3.4l-.8 3.5q-.4 2-3 2h-5q-2.3 0-3.4-1.2L4.8 15a1.75 1.75 0 0 1 2.4-2.5L10 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="lens" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.1" fill="none" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.6"/><path d="m16 16 5 5m-14-11h7m-3.5-3.5v7"/></g></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M3 18 10 11l4 4 7-9m-7 0h7v7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="m3 6 7 7 4-4 7 9m-7 0h7v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="office" viewBox="0 0 24 24"><path d="M4 21V3h12v18M16 9h5v12M2 21h20M8 7h.5m3 0h.5m-4 4h.5m3 0h.5M9 20v-4h2v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="retry" viewBox="0 0 24 24"><path d="M3 5v6h6m-6 0a9 9 0 1 1 2 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs>
+</svg>
+<main id="lab">
+ <header>
+  <div class="brand">
+   <svg class="brand-mark" viewBox="0 0 68 68" aria-hidden="true">
+    <rect x="2" y="2" width="64" height="64" rx="18" fill="#165ce2"/>
+    <path d="M34 29v9m-16 7v-5q0-2 2-2h28q2 0 2 2v5M34 37v8" fill="none" stroke="#f5fbff" stroke-width="3.2" stroke-linecap="round"/>
+    <rect x="20" y="12" width="28" height="19" rx="5" fill="white"/>
+    <path d="M28 20v3m12-3v3m-9 1.3q3 3 6 0" fill="none" stroke="#1456ce" stroke-width="2.7" stroke-linecap="round"/>
+    <rect x="12" y="44" width="12" height="11" rx="3.1" fill="#74f1d4"/><rect x="28" y="44" width="12" height="11" rx="3.1" fill="white"/><rect x="44" y="44" width="12" height="11" rx="3.1" fill="#ffd064"/>
+   </svg>
+   <div><div class="eyebrow">02 子網路分割與可用主機數量</div><h1>子網路<em>切切看</em></h1></div>
+  </div>
+  <div class="actions">
+   <div class="modes" role="group" aria-label="學習模式">
+    <button id="explore" aria-pressed="true"><svg aria-hidden="true"><use href="#compass"/></svg>自由探索</button>
+    <button id="challenge" aria-pressed="false"><svg aria-hidden="true"><use href="#cup"/></svg>闖關挑戰</button>
+   </div>
+   <button class="tool" id="screen" aria-label="全螢幕" title="全螢幕"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+  </div>
+ </header>
+ <section id="exercise" class="exercise" hidden>
+  <div class="problem">
+   <div class="step"><svg class="ico" aria-hidden="true"><use href="#cup"/></svg><span id="step"></span></div>
+   <h2 id="question" class="question"></h2>
+  </div>
+  <div id="depts" class="depts" hidden></div>
+ </section>
+ <section class="toolbar surface">
+  <h2 id="chooseLabel"><svg class="ico" aria-hidden="true"><use href="#split"/></svg><span id="prompt">等分成幾個子網路？</span></h2>
+  <div role="group" aria-labelledby="chooseLabel" id="choices"></div>
+ </section>
+ <div id="feedback" class="feedback" hidden>
+  <div class="msg" role="status" aria-live="polite" aria-atomic="true" id="msg"></div>
+  <button hidden id="next" class="next"></button>
+ </div>
+ <div class="workspace">
+  <section class="surface map" aria-label="256 個 IP 位址分區圖">
+   <div class="map-head">
+    <h2 class="address" aria-label="原始網段 192.168.10.0/24，共 256 個 IP"><svg class="ico" aria-hidden="true"><use href="#tree"/></svg>192.168.10.0/24 <small>共 256 個 IP</small></h2>
+    <div class="hint"><svg class="ico" aria-hidden="true"><use href="#touch"/></svg><span>點分區<span class="long">看位址</span></span></div>
+   </div>
+   <div class="field" id="field" role="group" aria-label="選取子網路"></div>
+   <div class="legend" aria-label="圖例">
+    <span class="net"><svg aria-hidden="true"><use href="#net"/></svg>網路位址</span>
+    <span class="pc"><svg aria-hidden="true"><use href="#pc"/></svg>可用主機</span>
+    <span class="bc"><svg aria-hidden="true"><use href="#bc"/></svg>廣播位址</span>
+   </div>
+  </section>
+  <aside class="side" aria-label="分割結果">
+   <section class="stat">
+    <div class="stats-head">
+     <div><h2>每區可用主機</h2><div class="number"><span id="host">30</span>台</div></div>
+     <svg id="machine" viewBox="0 0 145 113" aria-hidden="true">
+      <path d="M8 91h15q5 0 5-5V65q0-5 5-5h12m72-32h14q5 0 5 5v13" stroke="#729ee7" fill="none" stroke-width="2.2"/>
+      <circle cx="9" cy="91" r="4.2" fill="#6ff2d3"/><circle cx="136" cy="49" r="4.3" fill="#77aeff"/>
+      <path d="m21 16 2.4 7.6L31 26l-7.6 2.4L21 36l-2.4-7.6L11 26l7.6-2.4ZM128 77l1.9 5.1L135 84l-5.1 1.9L128 91l-1.9-5.1L121 84l5.1-1.9Z" fill="#ffcf65"/>
+      <path d="m38 7 1.3 3.7L43 12l-3.7 1.3L38 17l-1.3-3.7L33 12l3.7-1.3Z" fill="white"/>
+      <ellipse cx="80" cy="100" rx="41" ry="6.7" fill="#0a254b" opacity=".62"/>
+      <path d="M70 71h19l2 21H68z" fill="#95b9ff"/><rect x="59" y="90" width="41" height="9" rx="4.5" fill="#d8e9ff"/>
+      <rect x="41" y="19" width="80" height="64" rx="10" fill="#5988de"/><rect x="38" y="16" width="80" height="64" rx="10" fill="#e0efff"/>
+      <rect x="44" y="22" width="68" height="46" rx="6" fill="#112b52"/>
+      <path d="m46 44 24-20H52q-6 0-6 6z" fill="#234b78"/>
+      <g id="face" stroke="#6bf3d8" fill="none" stroke-linecap="round"><path stroke-width="5.5" d="M63 39v7m30-7v7"/><path d="M70 50q8 11 16 0" stroke-width="3.7"/></g>
+      <path d="M75 74h6" stroke="#6082c1" stroke-width="3.2" stroke-linecap="round"/>
+     </svg>
+    </div>
+    <div class="mask">
+     <button type="button" class="mask-head" id="maskToggle" aria-expanded="false" aria-controls="binary" title="展開二進位與次方">
+      <span class="mask-label">子網路遮罩<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span id="prefixLength">/27</span>
+     </button>
+     <div class="mask-value">255.255.255.<span id="octet">224</span></div>
+    </div>
+    <div id="binary" class="binary" role="img" hidden>
+     <div class="bit-row" id="bitRow" aria-hidden="true"></div>
+     <div class="power-row" id="powers" aria-hidden="true"></div>
+    </div>
+   </section>
+   <section class="surface inspector" id="inspector" aria-label="選取的子網路">
+    <div class="inspector-title">
+     <h2><svg class="ico" aria-hidden="true"><use href="#lens"/></svg><span id="selected">第 1 區</span></h2>
+     <span id="blocksize">32 個 IP</span>
+    </div>
+    <div class="line net"><span><svg aria-hidden="true"><use href="#net"/></svg>網路位址</span><strong id="network"></strong></div>
+    <div class="line pc"><span><svg aria-hidden="true"><use href="#pc"/></svg>可用範圍</span><strong id="range"></strong></div>
+    <div class="line bc"><span><svg aria-hidden="true"><use href="#bc"/></svg>廣播位址</span><strong id="broadcast"></strong></div>
+   </section>
+  </aside>
+ </div>
+ <p id="foot" class="foot"><span class="rise"><svg aria-hidden="true"><use href="#up"/></svg>子網路切得越多</span><span class="fall"><svg aria-hidden="true"><use href="#down"/></svg>每區可用主機越少</span></p>
+ <div class="sr" id="announce" role="status" aria-live="polite" aria-atomic="true"></div>
+</main>
+<script>
+(()=>{
+'use strict';
+if(window.self!==window.top)document.documentElement.classList.add('embedded');
+const $=id=>document.getElementById(id);
+const counts=[1,2,4,8,16,32,64];
+const prefix='192.168.10.';
+const narrow=matchMedia('(max-width:579px)');
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+const icon=name=>'<svg class="ico" aria-hidden="true"><use href="#'+name+'"/></svg>';
+const steps=[
+ {q:'6 個部門各用一區，怎麼切能讓每區放最多台電腦？',answer:8},
+ {q:'每區至少 50 台電腦，最多能切幾區？',answer:4},
+ {q:'每區可用主機剛好 14 台，該選哪個遮罩？',answer:16}
+];
+const requested=Number(new URLSearchParams(location.search).get('parts'));
+let level=-1, n=counts.includes(requested)?requested:8, current=0, answered=false, solved=false;
+let saved={n,current};
+const model=k=>{
+ const size=256/k;
+ return {size,usable:size-2,prefixLength:24+counts.indexOf(k),last:256-size};
+};
+function bounds(i){
+ const {size}=model(n),start=i*size;
+ return {start,end:start+size-1};
+}
+function layout(k,small){
+ const cols=(small?[1,2,2,2,4,4,8]:[1,2,2,4,4,8,8])[counts.indexOf(k)];
+ return {cols,rows:k/cols,pcCols:(small?16:32)/cols,pcRows:(small?16:8)/(k/cols)};
+}
+function animate(el,frames,ms){
+ if(!reduced.matches&&el.animate)el.animate(frames,{duration:ms,easing:'cubic-bezier(.22,.8,.32,1)'});
+}
+function makeChoices(){
+ const masks=level===2;
+ $('prompt').textContent=masks?'子網路遮罩':'等分成幾個子網路？';
+ $('choices').classList.toggle('masks',masks);
+ $('choices').replaceChildren();
+ for(const k of masks?[4,8,16,32]:counts){
+  const btn=document.createElement('button');
+  btn.type='button';btn.dataset.n=k;
+  btn.textContent=masks?'255.255.255.'+model(k).last:k;
+  if(!masks)btn.setAttribute('aria-label',k+' 個子網路');
+  btn.addEventListener('click',()=>choose(k));
+  $('choices').append(btn);
+ }
+}
+function pressChoice(){
+ for(const btn of $('choices').children){
+  btn.setAttribute('aria-pressed',String(+btn.dataset.n===n&&(level<0||answered)));
+ }
+}
+function groupLabel(i){
+ const {start,end}=bounds(i);
+ const tag=level===0&&answered&&n===8?'<span class="tag'+(i>=6?' vacant':'')+'">'+(i>=6?'備用':'使用中')+'</span>':'<span class="zone-range">.'+start+' – .'+end+'</span>';
+ return '<span class="zone-top"><span class="zone-id">'+(i+1)+'</span>'+tag+'</span>';
+}
+function draw(move=false){
+ const field=$('field'),{size,usable}=model(n);
+ const old=move&&!reduced.matches?Array.from(field.querySelectorAll('.seats svg'),s=>s.getBoundingClientRect()):[];
+ const {cols,rows,pcCols,pcRows}=layout(n,narrow.matches);
+ field.dataset.n=n;
+ field.classList.toggle('dense',n>=32);
+ for(const [key,val] of Object.entries({cols,rows,'pc-cols':pcCols,'pc-rows':pcRows}))field.style.setProperty('--'+key,val);
+ const fragment=document.createDocumentFragment();
+ const seats='<span class="seats">'+icon('net')+icon('pc').repeat(usable)+icon('bc')+'</span>';
+ for(let i=0;i<n;i++){
+  const button=document.createElement('button');
+  const {start,end}=bounds(i);
+  button.type='button';button.className=level===0&&solved&&i>=6?'zone spare':'zone';
+  button.setAttribute('aria-label','第 '+(i+1)+' 區，'+prefix+start+' 至 '+prefix+end+'，可用 '+usable+' 台主機');
+  button.setAttribute('aria-pressed',String(i===current));
+  button.innerHTML=groupLabel(i)+seats;
+  button.addEventListener('click',()=>selectZone(i));
+  fragment.append(button);
+ }
+ field.replaceChildren(fragment);
+ if(old.length===256){
+  const items=Array.from(field.querySelectorAll('.seats svg'));
+  const now=items.map(el=>el.getBoundingClientRect());
+  items.forEach((s,i)=>{
+   const dx=old[i].left-now[i].left,dy=old[i].top-now[i].top;
+   if(Math.abs(dx)+Math.abs(dy)>1)animate(s,[{transform:'translate('+dx+'px,'+dy+'px) scale(.86)'},{transform:'translate(0,0) scale(1)'}],365);
+  });
+ }
+}
+function details(){
+ const {start,end}=bounds(current);
+ const {size,usable,last,prefixLength}=model(n);
+ $('selected').textContent='第 '+(current+1)+' 區';
+ $('blocksize').textContent=size+' 個 IP';
+ $('network').textContent=prefix+start;
+ $('range').textContent=prefix+(start+1)+' – .'+(end-1);
+ $('range').setAttribute('aria-label',prefix+(start+1)+' 到 '+prefix+(end-1));
+ $('broadcast').textContent=prefix+end;
+ $('announce').textContent=n+' 個子網路，每區可用 '+usable+' 台，遮罩 255.255.255.'+last+'，斜線 '+prefixLength+'。第 '+(current+1)+' 區，網路位址 '+prefix+start+'，主機 '+prefix+(start+1)+' 到 '+prefix+(end-1)+'，廣播位址 '+prefix+end+'。';
+}
+function selectZone(i){
+ const blocks=$('field').children;
+ blocks[current].setAttribute('aria-pressed','false');
+ current=i;
+ blocks[i].setAttribute('aria-pressed','true');
+ details();
+ animate($('inspector'),[{background:'#d7e8ff'},{background:'#fff'}],380);
+}
+// 遮罩末碼的八個位元，由左到右對應 2 的 7 次方到 0 次方。
+function showBinary(last,move){
+ const bits=last.toString(2).padStart(8,'0');
+ const exponents=[];
+ if(!$('bitRow').children.length){
+  const digit='<span class="bit">0</span>';
+  const half='<span class="nybble">'+digit.repeat(4)+'</span>';
+  $('bitRow').innerHTML=half+' '+half;
+ }
+ const digits=$('bitRow').querySelectorAll('.bit');
+ const newlyOn=[];
+ digits.forEach((digit,i)=>{
+  const on=bits[i]==='1';
+  const justLit=on&&digit.textContent!=='1'&&move&&!$('binary').hidden;
+  digit.textContent=bits[i];
+  digit.classList.toggle('on',on);
+  if(on)exponents.push(7-i);
+  if(justLit){
+   newlyOn.push(i);
+   animate(digit,[{transform:'scale(.88)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],280);
+  }
+ });
+ const eq='<span class="op">=</span>',plus='<span class="op">+</span>';
+ const terms=exponents.map(e=>'<span class="term">2<sup>'+e+'</sup></span>');
+ $('powers').classList.toggle('long',terms.length>4);
+ $('powers').innerHTML=eq+(terms.length?terms.join(plus)+eq:'')+'<span class="result">'+last+'</span>';
+ const printed=$('powers').querySelectorAll('.term');
+ for(const i of newlyOn)animate(printed[i],[{transform:'translateY(-4px)',opacity:.3},{transform:'translateY(0)',opacity:1}],300);
+ const saying=exponents.map(e=>'2 的 '+e+' 次方').join(' 加 ');
+ $('binary').setAttribute('aria-label','遮罩末碼的二進位 '+bits.split('').join(' ')+'，等於 '+(saying?saying+'，等於 ':'')+last);
+}
+$('maskToggle').addEventListener('click',()=>{
+ const expand=$('binary').hidden;
+ $('binary').hidden=!expand;
+ $('maskToggle').setAttribute('aria-expanded',String(expand));
+ $('maskToggle').title=expand?'收合二進位與次方':'展開二進位與次方';
+});
+function render(move=false){
+ const {usable,last,prefixLength}=model(n);
+ pressChoice();
+ draw(move);
+ $('host').textContent=usable;
+ $('octet').textContent=last;
+ $('prefixLength').textContent='/'+prefixLength;
+ showBinary(last,move);
+ if(move){
+  animate($('host'),[{transform:'scale(.9) translateY(5px)'},{transform:'scale(1.08) translateY(-2px)',offset:.54},{transform:'scale(1)'}],340);
+  animate($('machine'),[{transform:'translateY(0)'},{transform:'translateY(-5px)'},{transform:'translateY(0)'}],365);
+ }
+ details();
+ if(level>=0)feedback();
+}
+function choose(k){
+ const anchor=bounds(current).start,move=k!==n;
+ n=k;
+ current=level<0?Math.floor(anchor/model(k).size):0;
+ answered=true;
+ solved=level>=0&&k===steps[level].answer;
+ render(move);
+}
+function feedback(){
+ $('depts').hidden=level!==0;
+ if(level===0){
+  const used=answered?Math.min(n,6):0;
+  $('depts').innerHTML=Array.from({length:6},(_,i)=>'<span class="'+(answered?(i<used?'assigned':'missing'):'')+'">'+icon('office')+'</span>').join('');
+  $('depts').setAttribute('aria-label',answered?'已分配 '+used+' 個部門，共 6 個部門':'6 個部門');
+ }
+ let msg,sign;
+ const h=model(n).usable;
+ if(!answered){
+  msg=level===2?'點一個遮罩，看看每區能放幾台。':'先選一個數字，看看怎麼分。';
+  sign='touch';
+ }else if(solved){
+  msg=['答對了！6 區使用、2 區備用，每區可用 30 台。','答對了！4 區各有 62 台，再切就不夠了。','三關全過！遮罩末碼 240，每區可用 14 台。'][level];
+  sign='check';
+ }else{
+  sign='retry';
+  if(level===0)msg=n<6?'還有 '+(6-n)+' 個部門沒分到，試著多切幾區。':'每區只有 '+h+' 台。少切幾區，還能分給 6 個部門嗎？';
+  if(level===1)msg=h<50?'每區只有 '+h+' 台，放不下 50 台。試著少切幾區。':'放得下 50 台！還能再多切幾區嗎？';
+  if(level===2)msg='每區可用 '+h+' 台，'+(h>14?'比 14 台多。試試更大的遮罩末碼。':'比 14 台少。試試更小的遮罩末碼。');
+ }
+ $('feedback').dataset.result=!answered?'start':solved?'correct':'retry';
+ $('msg').innerHTML=icon(sign)+'<span>'+msg+'</span>';
+ $('next').hidden=!solved;
+ $('next').textContent=level===steps.length-1?'再玩一次':'下一關';
+ if(solved)animate($('next'),[{transform:'scale(.9)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],300);
+}
+function mode(stage){
+ if(level<0&&stage>=0)saved={n,current};
+ level=stage;
+ const playing=level>=0;
+ $('lab').classList.toggle('challenge',playing);
+ $('explore').setAttribute('aria-pressed',String(!playing));
+ $('challenge').setAttribute('aria-pressed',String(playing));
+ $('exercise').hidden=$('feedback').hidden=!playing;
+ $('foot').hidden=playing;
+ if(playing){
+  $('step').textContent='第 '+(level+1)+' / '+steps.length+' 關';
+  $('question').textContent=steps[level].q;
+  n=1;current=0;
+ }else {n=saved.n;current=saved.current}
+ answered=false;solved=false;
+ makeChoices();
+ render();
+}
+$('explore').addEventListener('click',()=>{if(level!==-1)mode(-1)});
+$('challenge').addEventListener('click',()=>{if(level===-1)mode(0)});
+$('next').addEventListener('click',()=>{
+ if(solved){
+  mode((level+1)%steps.length);
+  $('choices').firstElementChild.focus({preventScroll:true});
+ }
+});
+narrow.addEventListener('change',()=>draw());
+const screenBtn=$('screen');
+screenBtn.hidden=!document.fullscreenEnabled;
+screenBtn.addEventListener('click',async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch(e){screenBtn.hidden=true}
+});
+document.addEventListener('fullscreenchange',()=>{
+ const active=!!document.fullscreenElement;
+ screenBtn.innerHTML=icon(active?'shrink':'expand');
+ screenBtn.title=active?'離開全螢幕':'全螢幕';
+ screenBtn.setAttribute('aria-label',screenBtn.title);
+});
+mode(-1);
+})();
+</script>
+</body>
+</html>

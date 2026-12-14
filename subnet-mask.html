@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f1f6fe">
+<title>01 認識子網路遮罩與斜線後的數字｜毛毛桑的數位科技教室</title>
+<style>
+:root{color-scheme:light;--ink:#132f53;--blue:#165ce2;--sub:#455f7e;--line:#d8e4f2;--gold:#ffd171;--mint:#79f3d6;--sky:#a4d4ff;--num:"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f6fe radial-gradient(#d7e3f3 .82px,transparent .95px) 0 0/20px 20px;color:var(--ink);font:16px/1.5 "Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,a{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;touch-action:manipulation;cursor:pointer;text-decoration:none;transition:transform .15s,background-color .15s;user-select:none}
+button:active,a:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible{outline:3px solid #16489a;outline-offset:3px}
+button[hidden]{display:none}
+svg{flex-shrink:0}
+main{max-width:1180px;padding:32px 24px;margin:auto}
+.embedded:not(:fullscreen) main{padding:18px 16px 20px}
+h1,h2,p{margin:0}
+header,.brand,.actions,.tool,.pick,.intro,.legend,.legend span,.convert-head,.steps,.pattern,.conversion,.to-lab,.line{display:flex;align-items:center}
+header,.pick,.intro,.convert-head,.line{justify-content:space-between}
+header{gap:16px;margin-bottom:18px}
+.brand{gap:14px}
+.brand-mark{width:60px;height:60px}
+.eyebrow{color:#426181;font-weight:700;letter-spacing:.04em;font-size:.94rem}
+h1{font-size:clamp(1.7rem,3.1vw,2.15rem);line-height:1.24;font-weight:900}
+h1 em{font-family:var(--num);font-style:normal;color:var(--blue)}
+.actions{gap:10px}
+.tool,.to-lab{gap:8px;background:white;justify-content:center;border:1px solid var(--line);border-radius:12px;min-height:46px;color:#305275;padding:0 14px;white-space:nowrap}
+.tool svg,.to-lab svg{width:22px;height:22px}
+#screen{width:46px;padding:0}
+#borrow,.to-lab{background:var(--blue);color:white;border-color:#1653c6;box-shadow:0 2px 4px #17499d20}
+#borrow svg{width:20px;height:20px}
+#borrow.reset .plus,#borrow:not(.reset) .reset-icon{display:none}
+.surface{background:white;border:1px solid var(--line);border-radius:21px;box-shadow:0 4px 12px #14386906}
+.pick{gap:22px;padding:15px 21px;margin-bottom:16px}
+h2{font-size:1.15rem;line-height:1.45;font-weight:750}
+.pick h2{white-space:nowrap}
+#choices{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:1;gap:clamp(7px,1vw,14px)}
+#choices button{min-height:50px;font:750 1.35rem var(--num);border:1px solid #d7e3f1;border-radius:12px;color:#29486c;background:#f5f8fd;box-shadow:0 2px #d9e4f3}
+#choices [aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 3px #0d42a9}
+.board{position:relative;isolation:isolate;overflow:hidden;color:#fff;border-radius:22px;background:linear-gradient(121deg,#102c58 4%,#143f80);padding:22px 28px;--space:clamp(14px,2.4vw,36px)}
+.board::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.3;background-image:linear-gradient(#a0cbff30 1px,transparent 1px),linear-gradient(90deg,#a0cbff30 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(215deg,#000,transparent 75%)}
+.intro{flex-wrap:wrap;gap:10px 16px;padding-bottom:16px;border-bottom:1px solid #9caed052}
+.intro h2{font:700 clamp(1.5rem,2.8vw,2rem)/1.25 var(--num);white-space:nowrap}
+.intro h2 b{color:var(--gold);margin-left:3px}
+.intro p{font-size:clamp(1rem,1.8vw,1.18rem);font-weight:600;color:#edf4ff}
+.intro p b{font-size:1.22em}
+.intro p b:first-child{color:var(--sky)}
+.intro p b:last-child{color:var(--mint)}
+.bits-label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 4px;font-size:.98rem;color:#d5e6fb;font-weight:600}
+.octets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space);text-align:center}
+.octet{min-width:0;position:relative}
+.octet:not(:last-child)::after{content:".";position:absolute;top:0;left:calc(100% + var(--space) / 2);transform:translateX(-50%);font:700 clamp(1.5rem,3vw,2rem)/1.2 var(--num);color:#d8e9ff}
+.dec{font:700 clamp(1.5rem,3vw,2rem)/1.2 var(--num);margin-bottom:10px}
+.octet:last-child .dec{color:var(--gold)}
+.digits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(2px,.38vw,6px);font:700 clamp(.95rem,1.85vw,1.36rem)/1.8 var(--num)}
+.digits span{display:block;min-width:0;border-radius:6px;background:#94c9ff2b;color:#d3eaff;transition:background .2s,color .2s}
+.digits span.borrowed{color:#112e55;background:var(--gold)}
+.digits span.host{color:var(--mint);background:#0d665f88}
+.track{height:5px;border-radius:6px;margin-top:9px;background:var(--sky);overflow:hidden}
+.octet:last-child .track{background:var(--mint)}
+#fill{height:100%;width:0;background:var(--gold);transition:width .3s}
+.legend{justify-content:center;gap:clamp(20px,4.5vw,60px);margin-top:20px;font-size:1.02rem}
+.legend span{gap:6px;white-space:nowrap}
+.legend span:before{content:"";width:11px;height:11px;border-radius:3px;background:currentColor;margin-right:2px}
+.legend span:first-child{color:var(--sky)}.legend span:nth-child(2){color:var(--gold)}.legend span:last-child{color:var(--mint)}
+.legend b{font:700 1.28em var(--num)}
+.convert{margin-top:16px;padding:16px 22px 19px}
+.convert-head{gap:10px;flex-wrap:wrap}
+.convert-head h2{display:inline-flex;align-items:center;gap:8px}
+.convert-head h2 svg{width:22px;height:22px;color:var(--blue)}
+.steps{gap:3px;padding:4px;border-radius:12px;background:#eef4fc}
+.steps button{font-size:.96rem;color:#47617e;border-radius:9px;padding:7px 16px}
+.steps button[aria-pressed=true]{background:#fff;color:#1557c6;box-shadow:0 1px 5px #23426921}
+.line{gap:14px;margin-top:14px}
+.pattern,.conversion{flex-wrap:wrap;justify-content:center;gap:9px;font:700 clamp(1.25rem,2.05vw,1.62rem)/1.55 var(--num)}
+.pattern{gap:11px 14px}
+#binary{white-space:nowrap;display:flex;align-items:center;gap:9px;letter-spacing:.03em}
+#binary>span{display:flex;gap:3px}
+#binary b{background:#e9eff7;border-radius:6px;color:#506680;width:1.16em;text-align:center;line-height:1.56}
+#binary .lit{background:#ffdf94;color:#684006}
+.conversion{gap:7px;min-width:0}
+.conversion i{color:#637a94;font-weight:500;font-style:normal;font-size:.9em}
+.conversion strong{color:var(--blue)}
+.conversion sup{line-height:0;font-size:.69em}
+.to-lab{min-height:46px;padding:0 17px}
+.caption{margin-top:15px;text-align:center;font-size:1rem;font-weight:650;color:#405c7c}
+.caption b{color:#1757b4}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(hover:hover){
+ #choices button[aria-pressed=false]:hover,.tool:hover,.steps button[aria-pressed=false]:hover{background:#e2efff;color:#174e98}
+ #borrow:hover,.to-lab:hover{background:#0c4fcd;color:#fff}
+}
+@media(max-width:960px){
+ main,.embedded:not(:fullscreen) main{padding:16px 14px}.board{padding:18px 20px}.brand-mark{width:54px;height:54px}
+ .pick{padding:14px 16px;gap:15px}.pick h2{font-size:1rem}#choices button{font-size:1.17rem;min-height:46px}
+ .convert{padding:16px}.line{flex-wrap:wrap}.pattern{font-size:1.25rem;gap:9px}.conversion{font-size:1.28rem;gap:5px}
+ .to-lab{padding:0 12px}
+}
+@media(max-width:719px){
+ main,.embedded:not(:fullscreen) main{padding:13px 10px 16px}
+ header{margin-bottom:13px;position:relative;gap:7px}
+ .brand{gap:8px}.brand-mark{width:46px;height:46px}.eyebrow{font-size:.81rem;letter-spacing:0}
+ h1{font-size:clamp(1.32rem,4.6vw,1.63rem)}
+ .actions{gap:5px}.tool{min-height:42px;font-size:.92rem;gap:4px;padding:0 8px}
+ #screen{width:40px}
+ .pick{padding:12px;margin-bottom:11px;gap:10px;display:block;border-radius:16px}
+ .pick h2{margin-bottom:9px}#choices{gap:5px}#choices button{min-height:44px;font-size:clamp(1rem,3.4vw,1.12rem);border-radius:9px}
+ .board{padding:15px;--space:12px;border-radius:16px}.intro{gap:5px;padding-bottom:12px}.intro h2{font-size:1.32rem}.intro p{font-size:.96rem}
+ .bits-label{font-size:.89rem;margin:11px 0 6px}.dec,.octet:not(:last-child)::after{font-size:1.26rem}.dec{margin-bottom:7px}
+ .digits{font-size:clamp(.86rem,2.55vw,1.06rem);gap:1px}.digits span{border-radius:3px}
+ .legend{font-size:.92rem;gap:15px;margin-top:14px}.legend span{gap:3px}.legend span:before{width:8px;height:8px}
+ .convert{padding:13px 12px;border-radius:16px;margin-top:11px}.convert-head h2{font-size:1rem;gap:5px}.convert-head h2 svg{width:19px}
+ .steps button{font-size:.9rem;padding:7px 12px}.line{justify-content:center}
+ .caption{font-size:.91rem;margin-top:13px}.to-lab{font-size:.95rem}
+}
+@media(max-width:535px){
+ header{display:grid;grid-template-columns:1fr auto}.brand{grid-column:1}.actions{display:contents}
+ #borrow{position:absolute;right:12px;top:calc(100% + 20px);min-height:32px;font-size:.87rem;border-radius:9px;padding:0 10px}
+ #borrow svg{width:16px;height:16px}
+ .pick h2{line-height:1.55;margin-bottom:13px}
+ .board{--space:7px;padding-inline:12px}
+ .intro{justify-content:center}
+ .digits{font-size:clamp(.76rem,3.25vw,1rem);gap:0}.digits span{line-height:1.9;border-radius:0}.digits span:first-child{border-radius:5px 0 0 5px}.digits span:last-child{border-radius:0 5px 5px 0}
+ .legend{font-size:.81rem;gap:9px;flex-wrap:wrap}.legend span{gap:2px}.legend span:before{width:6px;height:7px}
+ .legend b{font-size:1.18em}
+ .line{display:grid;grid-template-columns:1fr;gap:13px}.pattern{display:grid;justify-items:center;gap:7px}.conversion{font-size:1.17rem;gap:5px}
+ .to-lab{width:100%}.steps button{padding-inline:10px}.caption{margin-inline:4px}.bits-label{font-size:.85rem}
+}
+@media(max-width:375px){
+ main,.embedded:not(:fullscreen) main{padding-inline:6px}.board{--space:5px;padding-inline:8px}.brand-mark{width:37px;height:37px}
+ .brand{gap:5px}.eyebrow{font-size:.75rem}.intro p{font-size:.87rem}
+ .legend{font-size:.77rem;gap:6px}.legend span:before{display:none}
+ .pick{padding-inline:7px}#choices{gap:3px}#choices button{font-size:.97rem}
+ .conversion{gap:4px;font-size:1.07rem}.steps button{padding-inline:8px}.convert-head h2 svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <div class="brand">
+   <svg class="brand-mark" viewBox="0 0 68 68" aria-hidden="true">
+    <rect x="2" y="2" width="64" height="64" rx="18" fill="#165ce2"/>
+    <path d="M34 29v9m-16 7v-5q0-2 2-2h28q2 0 2 2v5M34 37v8" fill="none" stroke="#f5fbff" stroke-width="3.2" stroke-linecap="round"/>
+    <rect x="20" y="12" width="28" height="19" rx="5" fill="white"/>
+    <path d="M28 20v3m12-3v3m-9 1.3q3 3 6 0" fill="none" stroke="#1456ce" stroke-width="2.7" stroke-linecap="round"/>
+    <rect x="12" y="44" width="12" height="11" rx="3.1" fill="#74f1d4"/><rect x="28" y="44" width="12" height="11" rx="3.1" fill="white"/><rect x="44" y="44" width="12" height="11" rx="3.1" fill="#ffd064"/>
+   </svg>
+   <div><div class="eyebrow">01 認識子網路遮罩與斜線後的數字</div><h1>IP 後面的 <em id="slash">/24</em> 是什麼？</h1></div>
+  </div>
+  <div class="actions">
+   <button id="borrow" class="tool" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+     <path class="plus" d="M12 5v14M5 12h14"/><path class="reset-icon" d="M3 5v6h6m-6 0a9 9 0 1 1 2 7"/>
+    </svg><span>借 1 位</span>
+   </button>
+   <button id="screen" class="tool" type="button" aria-label="全螢幕" title="全螢幕">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>
+   </button>
+  </div>
+ </header>
+ <section class="surface pick" aria-label="選擇斜線後的數字">
+  <h2>斜線後的數字</h2>
+  <div id="choices" role="group" aria-label="網路位元數"></div>
+ </section>
+ <section class="board" aria-label="32 位元的子網路遮罩">
+  <div class="intro">
+   <h2>192.168.10.0<b id="suffix">/24</b></h2>
+   <p>前 <b id="net">24</b> 位是網路，後 <b id="host">8</b> 位留給主機。</p>
+  </div>
+  <div class="bits-label"><span>子網路遮罩</span><span>IPv4 共 32 位元</span></div>
+  <div class="octets" id="octets" role="img" aria-label="255.255.255.0"></div>
+  <div class="legend">
+   <span>原有網路 <b>24</b> 位</span>
+   <span>借用 <b id="used">0</b> 位</span>
+   <span>主機 <b id="free">8</b> 位</span>
+  </div>
+ </section>
+ <section class="surface convert">
+  <div class="convert-head">
+   <h2><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M7 10h6m-3-3v6"/></svg>遮罩最後一段</h2>
+   <div class="steps" role="group" aria-label="切換次方或數值">
+    <button type="button" id="exp" aria-pressed="true">看次方</button>
+    <button type="button" id="val" aria-pressed="false">看數值</button>
+   </div>
+  </div>
+  <div class="line">
+   <div class="pattern"><span id="binary"></span><div class="conversion" id="sum"></div></div>
+   <a id="try" class="to-lab" href="subnet-split.html?parts=1">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" rx="2" width="19" height="16"/><path d="M12 2v4m0 4v4m0 4v4"/></svg>
+    <span>看分區圖</span>
+   </a>
+  </div>
+ </section>
+ <p class="caption">遮罩裡，<b>1</b> 代表網路位元，<b>0</b> 代表主機位元。</p>
+ <div id="readout" class="sr" role="status" aria-live="polite"></div>
+</main>
+<script>
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const embedded=window.self!==window.top;
+ if(embedded)document.documentElement.classList.add('embedded');
+ const requested=Number(new URLSearchParams(location.search).get('prefix'));
+ let prefix=Number.isInteger(requested)&&requested>=24&&requested<=30?requested:24;
+ let values=false;
+ for(let k=24;k<=30;k++){
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent='/'+k;
+  button.addEventListener('click',()=>update(k));
+  $('choices').append(button);
+ }
+ for(let j=0;j<4;j++){
+  const octet=document.createElement('div');
+  octet.className='octet';
+  octet.innerHTML='<div class="dec">255</div><div class="digits">'+'<span>1</span>'.repeat(8)+'</div><div class="track">'+(j===3?'<div id="fill"></div>':'')+'</div>';
+  $('octets').append(octet);
+ }
+ const tail=$('octets').lastElementChild;
+ const digits=tail.querySelectorAll('.digits span');
+ const eq='<i>=</i>';
+ function convert(){
+  $('val').setAttribute('aria-pressed',String(values));
+  $('exp').setAttribute('aria-pressed',String(!values));
+  const bits=Array.from(digits,d=>d.textContent);
+  const terms=[];
+  const groups=['',''];
+  let sum=0;
+  bits.forEach((bit,i)=>{
+   groups[i<4?0:1]+='<b class="'+(bit==='1'?'lit':'')+'">'+bit+'</b>';
+   if(bit==='1'){
+    const power=7-i;
+    sum+=2**power;
+    terms.push(values?String(2**power):'2<sup>'+power+'</sup>');
+   }
+  });
+  $('binary').innerHTML='<span>'+groups.join('</span> <span>')+'</span>';
+  const showTerms=terms.length>0&&!(values&&terms.length===1);
+  $('sum').innerHTML=eq+(showTerms?terms.map(term=>'<span>'+term+'</span>').join('<i>+</i>')+eq:'')+'<strong>'+sum+'</strong>';
+  $('readout').textContent='斜線 '+prefix+'，網路 '+prefix+' 位元，主機 '+(32-prefix)+' 位元，遮罩 255.255.255.'+sum+'。';
+ }
+ function update(p){
+  prefix=p;
+  const borrowed=prefix-24, remaining=32-prefix, last=256-2**remaining;
+  Array.from($('choices').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===borrowed)));
+  $('borrow').classList.toggle('reset',prefix===30);
+  $('borrow').querySelector('span').textContent=prefix===30?'回到 /24':'借 1 位';
+  $('slash').textContent=$('suffix').textContent='/'+prefix;
+  $('net').textContent=prefix;
+  $('host').textContent=$('free').textContent=remaining;
+  $('used').textContent=borrowed;
+  tail.querySelector('.dec').textContent=last;
+  $('octets').setAttribute('aria-label','遮罩 255.255.255.'+last+'，從左邊開始有 '+prefix+' 個 1，接著是 '+remaining+' 個 0。');
+  digits.forEach((el,i)=>{
+   const on=i<borrowed;
+   if(on&&el.textContent==='0'&&el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    el.animate([{transform:'translateY(3px)'},{transform:'translateY(-4px)'},{transform:'translateY(0)'}],320);
+   }
+   el.textContent=on?'1':'0';
+   el.className=on?'borrowed':'host';
+  });
+  $('fill').style.width=borrowed*12.5+'%';
+  const parts=2**borrowed;
+  $('try').href=embedded?'./#subnet-split-'+parts:'subnet-split.html?parts='+parts;
+  if(embedded)$('try').target='_top';
+  $('try').querySelector('span').textContent=parts===1?'看原始網段':'看 '+parts+' 個子網路';
+  convert();
+ }
+ $('borrow').onclick=()=>update(prefix===30?24:prefix+1);
+ $('val').onclick=()=>{values=true;convert()};
+ $('exp').onclick=()=>{values=false;convert()};
+ const screenBtn=$('screen');
+ screenBtn.hidden=!document.fullscreenEnabled;
+ screenBtn.onclick=async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+  catch{screenBtn.hidden=true}
+ };
+ document.addEventListener('fullscreenchange',()=>{
+  const on=!!document.fullscreenElement;
+  screenBtn.title=on?'離開全螢幕':'全螢幕';
+  screenBtn.setAttribute('aria-label',screenBtn.title);
+  screenBtn.querySelector('path').setAttribute('d',on?'M9 3v6H3M21 9h-6V3M3 15h6v6m6 0v-6h6':'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6');
+ });
+ update(prefix);
+})();
+</script>
+</body>
+</html>
