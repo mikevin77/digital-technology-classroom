@@ -32,7 +32,7 @@ nav button{color:var(--sub);padding:.56em .83em;white-space:nowrap;font-size:.96
 nav button b{font-family:var(--code);font-size:.8em;letter-spacing:.02em}
 nav [aria-current=step]{background:var(--dark);color:#fff}
 nav [aria-current=step] b{color:var(--gold)}
-nav button:hover,.ghost:hover{background:#e9eee7}
+nav button:not([aria-current=step]):hover,.ghost:hover{background:#e9eee7}
 .ghost{display:inline-flex;align-items:center;justify-content:center;gap:.35em;white-space:nowrap;padding:.53em .68em;border:1px solid #cbd5cd;background:#fffefa;font-size:.91em}
 .small{font-size:.89em}
 .muted{color:var(--sub)}
@@ -156,7 +156,7 @@ main{padding:1.42em 0 1.5em}
 .keyrow .id:not(.cover){cursor:default}
 .keyrow .pair{gap:.86em}
 .pair svg{width:2.75em;height:2.75em;flex:none}
-.keyrow p{font-size:1em}
+.keyrow p{font-size:1em;text-wrap:balance}
 #factsHint{margin-top:1em}
 .guide{border:1px solid #c5d3c9;padding:0;border-radius:1em;color:var(--ink);background:var(--white);width:min(42em,94vw);max-height:88dvh;font-size:1em}
 .guide::backdrop{background:#0f28279c}
