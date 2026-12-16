@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>披薩投票｜認識整合開發環境</title>
+<style>
+:root{
+ --paper:#f9f7ef;--ink:#1a302e;--green:#116754;--dark:#143f37;--sub:#4e645f;--line:#d4dcd3;--white:#fffefa;
+ --gold:#ffce63;--red:#c23f23;--blush:#ffebe0;--mint:#e5f4e9;--font:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",system-ui,sans-serif;
+ --code:"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:clamp(16px,1.35vw,23px);line-height:1.48}
+button{border:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;background:transparent;line-height:1.36;border-radius:.65em;touch-action:manipulation}
+button:not(:disabled):hover{filter:brightness(.94)}
+button:not(:disabled):active{transform:translateY(1px)}
+button:focus-visible,a:focus-visible{outline:3px solid #1970e1;outline-offset:4px}
+button[disabled]{cursor:default}
+[hidden]{display:none!important}
+h1,h2,h3,p,ol,ul,figure{margin:0}
+a{color:var(--green);text-underline-offset:.18em}
+svg.ico{width:1.23em;height:1.23em;flex:none;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.row{display:flex;align-items:center;gap:.58em}
+main,.top{max-width:1580px;width:91%;margin:auto}
+header{background:var(--white);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:4.05em;gap:.7em}
+.brand{font-weight:900;white-space:nowrap;gap:.45em;letter-spacing:.01em}
+.brand svg{width:2.1em;height:2.1em}
+nav{display:flex;justify-content:center;gap:.4em}
+nav button{color:var(--sub);padding:.56em .83em;white-space:nowrap;font-size:.96em;display:flex;align-items:center;gap:.47em}
+nav button b{font-family:var(--code);font-size:.8em;letter-spacing:.02em}
+nav [aria-current=step]{background:var(--dark);color:#fff}
+nav [aria-current=step] b{color:var(--gold)}
+nav button:hover,.ghost:hover{background:#e9eee7}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:.35em;white-space:nowrap;padding:.53em .68em;border:1px solid #cbd5cd;background:#fffefa;font-size:.91em}
+.small{font-size:.89em}
+.muted{color:var(--sub)}
+main{padding:1.42em 0 1.5em}
+.head{display:flex;align-items:center;justify-content:space-between;gap:1.2em;margin-bottom:1.25em}
+.head h1{font-size:clamp(1.9em,3.08vw,2.72em);line-height:1.22;font-weight:900;letter-spacing:.005em;text-wrap:balance}
+.head p{color:var(--sub);margin-top:.48em;font-size:1.08em}
+.head em{font-style:normal;color:var(--red)}
+.mainBtn,.lightBtn,.lineBtn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;border-radius:.65em;padding:.73em 1.1em;font-weight:750;flex:none;white-space:nowrap}
+.mainBtn{background:var(--dark);color:white}
+.lightBtn{background:var(--gold);color:#30260e}
+.lineBtn{border:1.5px solid #bccac0;background:var(--white)}
+.eyebrow{font-size:.88em;font-weight:800;letter-spacing:.04em}
+.lab{display:grid;grid-template-columns:.87fr 1.48fr;gap:1.24em}
+.device{background:#ffdf8c;position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;justify-items:center;padding:1.09em 1em 1.19em;border-radius:1.15em}
+.device:before,.device:after{content:"";display:block;position:absolute;z-index:-1;width:19em;height:5.3em;background:conic-gradient(#ffebb6 25%,transparent 0 50%,#ffebb6 0 75%,transparent 0);background-size:2.7em 2.7em;transform:rotate(-22deg)}
+.device:before{top:-.2em;left:-5em}
+.device:after{right:-5em;bottom:-.2em}
+.phone{min-width:13.6em;padding:.68em .9em .65em;background:#fffaf0;text-align:center;border:.4em solid #1b312e;border-radius:1.98em;box-shadow:.38em .43em 0 #1a302e2c}
+.notch{margin:0 auto .4em;width:3.4em;height:.37em;border-radius:1em;background:var(--ink)}
+.phone h2{font-size:.95em;letter-spacing:.055em}
+.food{display:block;width:7.8em;height:6em;margin:.2em auto .1em;overflow:visible}
+.flavour{font-size:.98em;font-weight:750}
+.num{display:flex;justify-content:center;gap:.4em;align-items:baseline;font-weight:750;margin:.08em 0 .64em}
+.num output{font-family:var(--code);font-size:2.95em;line-height:1.05;letter-spacing:-.03em}
+#vote{width:100%;background:var(--red);color:white;font-size:1.15em;padding:.46em .8em;border-radius:.6em;box-shadow:0 .18em 0 #8e311d;letter-spacing:.05em}
+#vote:active{box-shadow:none;transform:translateY(.16em)}
+#clearVotes{font-size:.88em;padding:.6em .2em .1em;color:var(--sub);gap:.38em;margin:.1em auto 0;display:flex;align-items:center;justify-content:center}
+.work{background:var(--white);border:1px solid var(--line);border-radius:1.15em;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.workbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45em;padding:.78em 1.3em;border-bottom:1px solid var(--line)}
+.workbar h2{font-size:1.06em;display:flex;align-items:center;gap:.45em}
+.workbar .ico{color:var(--green)}
+.mat{background:radial-gradient(#d3dfd4 .072em,transparent .08em) .14em .14em/.92em .92em,#f3f8f4;display:flex;align-items:center;justify-content:center;flex:1;padding:1.12em .75em}
+.program{align-self:center;font-size:clamp(18px,1.56vw,28px);font-weight:800;line-height:1.25;color:#fff;letter-spacing:.01em;white-space:nowrap;position:relative;margin-right:1em}
+.event{background:#966001;width:max-content;border-radius:.42em .45em .35em .03em;padding:.45em .76em .51em;box-shadow:inset 0 -.125em #744900}
+.event span,.act i{background:#0002;border-radius:.2em;padding:.07em .24em;font-style:normal}
+.bodyBlocks{border-left:.82em solid #966001}
+.end{width:7.1em;height:.71em;background:#966001;border-radius:0 .08em .45em .38em;box-shadow:inset 0 -.14em #744900}
+.act{display:flex;align-items:center;gap:.37em;width:max-content;position:relative;padding:.32em .63em .36em;background:#b9440d;border-radius:0 .34em .34em 0;box-shadow:inset 0 -.13em #0003;min-height:2.43em}
+.act::before,.end::before{content:"";position:absolute;background:inherit;bottom:-.17em;left:.89em;width:1.33em;height:.34em;box-shadow:inset 0 -.12em #0003;clip-path:polygon(0 0,100% 0,80% 100%,20% 100%);z-index:1}
+.end::before{left:1.5em}
+.act.green{background:#21714c}
+.val{background:#1e5eac;display:inline-flex;border-radius:.28em;box-shadow:inset 0 -.12em #0002;align-items:center;justify-content:center;min-width:2.05em;padding:.21em .45em .27em;outline:2px dashed #fff7cf;outline-offset:1px;position:relative}
+.val:before,.get:before{content:"";width:.36em;height:.68em;background:inherit;position:absolute;left:-.3em;top:calc(50% - .34em);clip-path:polygon(100% 0,100% 100%,0 75%,0 24%)}
+.get{position:relative;background:#b9440d;border-radius:.25em;padding:.2em .5em .23em;margin-left:.18em;box-shadow:inset 0 -.12em #0003}
+.choice{padding:.84em 1.28em .97em;border-top:1px solid var(--line)}
+.choice h3{font-size:1em;margin-bottom:.59em}
+.pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.67em}
+.pick button{border:1.5px solid #a9c2d8;background:#f0f7ff;color:#1c5491;min-height:2.5em;padding:.35em .25em;font-size:1.04em;white-space:nowrap}
+.pick button[aria-pressed=true]{color:#fff;background:#1e5eac;border-color:#1e5eac}
+.trace{display:flex;gap:1.1em;padding:.78em 1.4em;align-items:center;justify-content:space-between;border-top:1px solid var(--line);background:#f7f7f2;font-size:.94em;flex-wrap:wrap}
+#trail{font-weight:750;letter-spacing:.05em;font-variant-numeric:tabular-nums;color:var(--green)}
+.callout{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:1.1em;border-top:1px solid #c6d3c7;padding:.97em 0 .1em}
+.callout h2{font-size:1.18em;line-height:1.4}
+.callout p{margin-top:.23em;color:var(--sub)}
+.callout h2 strong{color:var(--green)}
+.callout .mainBtn{padding:.69em 1.2em}
+.reveal{display:flex;align-items:center;gap:.5em}
+.reveal .ghost{font-size:.87em}
+#mixHint{padding-left:.5em;border-left:3px solid #e9aa3c}
+@media(prefers-reduced-motion:no-preference){
+ .pop{animation:bounce .27s ease-out}
+ @keyframes bounce{35%{transform:scale(1.13)}100%{transform:scale(1)}}
+}
+.pyLab{display:grid;grid-template-columns:1.48fr .94fr;gap:1.2em}
+.editor{border-radius:1.1em;overflow:hidden;border:1px solid #253b39;min-width:0;background:#193431;color:#f4fffb;display:flex;flex-direction:column}
+.window{display:flex;align-items:center;justify-content:space-between;gap:.65em;border-bottom:1px solid #ffffff28;padding:.8em 1.3em;flex-wrap:wrap}
+.window .small{color:#daeee4}
+.switch{display:inline-flex;gap:.25em;border-radius:.65em;background:#0e2926;padding:.2em}
+.switch button{font-size:.97em;color:#dee9e4;padding:.46em .88em;border-radius:.54em}
+.switch [aria-pressed=true]{color:var(--ink);background:#fffdf5}
+.code{font:1.27em/1.8 var(--code);padding:.8em 0;letter-spacing:.012em;flex:1}
+.code div{white-space:pre;padding:0 1em}
+.code span{color:#a0b9b1;font-size:.82em;margin-right:1.32em;user-select:none}
+.code b{font-weight:600;color:#ffd986}
+.code i{font-style:normal;color:#93ebd1}
+.code .hi{background:#ffffff10}
+.runrow{padding:.7em 1.3em 1.1em;display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+.runrow button{font-size:.94em}
+.runrow .alt{color:white;font-size:.94em;text-decoration:underline;text-underline-offset:.23em}
+.console{background:#102b27;color:#e0ece7;border-top:1px solid #ffffff26;padding:.95em 1.3em;display:grid;grid-template-columns:1fr 1fr;gap:1em}
+.console p{font-size:.93em;color:#b5d0c6}
+.console output{display:block;white-space:pre-line;font-family:var(--code);font-size:1.19em;font-weight:700;margin-top:.32em;line-height:1.22;color:#ffd981}
+#firstout{min-height:3.7em}
+#secondpane{border-left:1px solid #ffffff30;padding-left:1em}
+.explanation{background:#fffefa;border:1px solid var(--line);border-radius:1em;padding:1.2em 1.42em;display:flex;flex-direction:column;gap:1em}
+.explanation h2{font-size:1.48em;color:var(--green)}
+.explanation p{margin-top:.22em}
+.explanation hr{border:0;border-top:1px solid var(--line);width:100%;margin:0}
+.note{background:#e7f3e9;padding:.85em 1.1em;line-height:1.6;border-radius:.7em;margin-top:auto}
+.codeTag{font-family:var(--code);font-weight:700}
+.quizhead .counter{font-family:var(--code);font-weight:700;font-size:1.55em;white-space:nowrap}
+.clue{padding:1.5em 1.75em 1.65em;background:var(--dark);color:white;display:grid;grid-template-columns:1fr auto;gap:1.2em;align-items:center;border-radius:1em;min-height:10.4em}
+.clue h2{font-size:1.54em;line-height:1.53;max-width:30em;text-wrap:pretty}
+.clue p{color:#ffdb81;margin-bottom:.6em;font-weight:800;font-size:1em}
+.clue .cluepic{width:6.8em;height:6.8em;color:var(--gold);margin-right:1.3em}
+.options{display:grid;grid-template-columns:repeat(5,1fr);gap:.74em;margin-top:1em}
+.options button{background:var(--white);border:2px solid var(--line);font-size:1.08em;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:.6em;padding:1.05em .25em;border-radius:.75em}
+.options button b,.key{font:700 1em var(--code);border:1px solid #c5d0c9;border-bottom-width:3px;border-radius:.4em;width:2em;height:2em;display:inline-flex;justify-content:center;align-items:center;background:#f3f5ef;color:var(--ink)}
+.options button.hit{border-color:var(--green);background:#d9f3df;color:#144e37}
+.options button.miss{border-color:var(--red);background:var(--blush)}
+.options button.hit b{color:white;background:var(--green);border-color:var(--green)}
+.options button.miss b{color:white;background:var(--red);border-color:var(--red)}
+.options button:not(:disabled):hover{border-color:var(--green)}
+#feedback{margin-top:1.1em;padding:1em .3em;min-height:5.7em}
+#feedback p{font-size:1.06em;color:var(--ink)}
+#feedback .bad{color:#ab361b}
+#quizEnd{padding:1.7em;background:var(--white);border:1px solid var(--line);border-radius:1em}
+#quizEnd h2{font-size:1.6em;color:var(--green);margin-bottom:.4em}
+#quizEnd .row{margin-top:1.6em;flex-wrap:wrap}
+#review{padding-left:1.4em;line-height:1.85}
+#review:empty{display:none}
+.keylist{background:var(--white);border:1px solid var(--line);border-radius:1em;overflow:hidden}
+.keyrow{display:grid;grid-template-columns:1.04fr .94fr 1.49fr;align-items:center;padding:1em 1.4em;gap:1.4em}
+.keyrow+.keyrow{border-top:1px solid var(--line)}
+.keyrow:first-child{background:#fff0c9}
+.keyrow strong{font-size:1.13em}
+.keyrow strong small{font-size:.84em;display:block;color:var(--sub);margin-top:.18em;font-weight:500}
+.keyrow .id{font-size:1.14em;color:#075d4d;min-height:2.5em;padding:.32em .25em;white-space:nowrap;text-align:left}
+.keyrow .id.cover{color:var(--sub);border:2px dashed #919f94;background:#f9faf5;font-size:.96em;min-height:2.95em;text-align:center}
+.keyrow .id:not(.cover){cursor:default}
+.keyrow .pair{gap:.86em}
+.pair svg{width:2.75em;height:2.75em;flex:none}
+.keyrow p{font-size:1em}
+#factsHint{margin-top:1em}
+.guide{border:1px solid #c5d3c9;padding:0;border-radius:1em;color:var(--ink);background:var(--white);width:min(42em,94vw);max-height:88dvh;font-size:1em}
+.guide::backdrop{background:#0f28279c}
+.guide .bar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:.8em;padding:.93em 1.25em;background:var(--white);border-bottom:1px solid var(--line);z-index:1}
+.guide h2{font-size:1.35em}
+.guide .inside{padding:.5em 1.35em 1.5em}
+.guide h3{margin-top:.86em;color:var(--green);font-size:1.04em}
+.guide p{margin-top:.28em;line-height:1.65}
+.guide summary{cursor:pointer;margin:.9em 0 .5em;font-weight:700}
+.links{display:flex;flex-wrap:wrap;gap:.72em 1.2em;font-size:.95em}
+@media(min-width:1100px) and (max-aspect-ratio:16/10){
+ main{padding-top:2.18em}
+ .head{margin-bottom:1.62em}
+ .mat{min-height:13em}
+ .device{padding:1.55em 1em 1.72em}
+ .callout{margin-top:1.58em}
+}
+@media(min-width:1051px) and (min-aspect-ratio:18/10){
+ body{font-size:clamp(15px,1.22vw,22px)}
+ main,.top{width:89%}
+ main{padding-top:1em}
+ .head{margin-bottom:1em}
+ .head h1{font-size:2em}
+ .lab,.pyLab{gap:1.38em}
+ .phone{min-width:14.35em}
+ .callout{margin-top:.86em;padding-top:.76em}
+}
+@media(max-width:1160px){
+ main,.top{width:93%}
+ nav{gap:.1em}
+ nav button{padding:.62em .63em}
+ .brand span{font-size:.93em}
+ .head h1{font-size:2em}
+ .workbar{padding:.77em 1em}
+ .head p{font-size:1em}
+ .program{font-size:1.15em}
+ .keyrow{gap:1em;padding:.9em 1.1em}
+ .ctrls{gap:.4em}
+ .ctrls .ghost{padding:.5em}
+}
+@media(max-width:1000px){
+ .top{flex-wrap:wrap;padding-top:.63em;gap:.52em}
+ .brand svg{width:1.9em;height:1.9em}
+ nav{order:3;width:100%;margin-bottom:.53em;gap:.5em}
+ nav button{justify-content:center;flex:1;font-size:1em}
+ .head{gap:.6em}
+ .keyrow{grid-template-columns:1.01fr 1fr 1.25fr}
+ .keyrow strong,.keyrow .id{font-size:1em}
+ .keyrow p{font-size:.95em}
+ .keyrow .pair{gap:.5em}
+ .keyrow .pair svg{width:2.1em}
+ .program{font-size:1.05em}
+ .lab{grid-template-columns:.72fr 1.27fr;gap:1em}
+ .pyLab{grid-template-columns:1.3fr 1fr;gap:.9em}
+ .code{font-size:1.14em}
+ .window,.runrow{padding:.85em}
+ .explanation{padding:1em .9em}
+ .workbar,.choice,.trace{padding:.78em .8em}
+ .trace{gap:.4em}
+ .options button{font-size:1em}
+ .clue .cluepic{width:5.15em;margin-right:.3em}
+ .callout h2{font-size:1.12em}
+ .phone{min-width:12.85em}
+}
+@media(max-width:760px){
+ main{padding:1.2em 0}
+ .head{align-items:flex-start;flex-direction:column;gap:.72em;margin-bottom:1em}
+ .head h1{font-size:1.72em}
+ .head p{font-size:.99em}
+ .head .counter{font-size:1em}
+ .lab,.pyLab{grid-template-columns:1fr;gap:.83em}
+ .device{padding:.85em}
+ .phone{display:grid;grid-template-columns:1fr 1.17fr;align-items:center;justify-items:center;column-gap:1em;row-gap:.37em;text-align:center;border-radius:1.15em;width:min(100%,25em);padding:.75em .8em;border-width:.27em;box-shadow:.27em .29em 0 #1a302e2c}
+ .notch{display:none}
+ .phone h2{font-size:.86em}
+ .phone .num{grid-area:1/2/3/3;margin:0 0 .3em;line-height:1}
+ .num output{font-size:2.45em}
+ .phone .food{width:6em;height:4.5em;grid-area:2/1/4/2;margin:0}
+ .phone .flavour{grid-area:4/1/5/2;font-size:.86em}
+ #vote{grid-area:3/2/4/3;font-size:1.07em;padding:.53em .25em;min-height:2.53em}
+ #clearVotes{grid-area:4/2/5/3;margin:.2em 0 0;padding:.42em .2em .25em}
+ .program{margin-right:.4em;font-size:clamp(14px,4.3vw,21px)}
+ .mat{padding:1.15em .5em}
+ .workbar .small{font-size:.82em}
+ .workbar h2{font-size:1em}
+ .pick{gap:.48em}
+ .pick button{font-size:.98em;min-height:2.82em}
+ .callout{flex-direction:column;align-items:stretch;gap:.85em;margin-top:.95em}
+ .callout .reveal{justify-content:space-between;flex-wrap:wrap}
+ .callout .mainBtn{flex:auto}
+ .callout p{font-size:.95em}
+ .guide{font-size:.97em}
+ nav{gap:.28em}
+ nav button{font-size:.96em;padding:.65em .13em}
+ nav button b{display:none}
+ .brand{font-size:.96em}
+ .brand svg{width:1.72em;height:1.72em}
+ .ctrls .ghost{font-size:.86em}
+ .ctrls #full{display:none}
+ .keyrow{grid-template-columns:1fr 1fr;gap:.8em .45em;padding:.9em}
+ .keyrow p{grid-column:1/-1;font-size:.98em}
+ .keyrow .id{text-align:center;font-size:1.04em;white-space:normal}
+ .keyrow .pair svg{width:1.9em;height:1.9em}
+ .keyrow strong{font-size:1em}
+ .keyrow strong small{font-size:.83em}
+ .options{grid-template-columns:1fr 1fr;gap:.62em}
+ .options button{flex-direction:row;padding:.74em .35em;gap:.5em;font-size:.94em}
+ .options button:first-child{grid-column:1/-1}
+ .options button b{font-size:.85em;flex:none}
+ .clue{padding:1em;grid-template-columns:1fr;gap:0;min-height:9.8em}
+ .clue h2{font-size:1.28em}
+ .clue .cluepic{display:none}
+ .clue p{font-size:.92em}
+ #quizEnd{padding:1em}
+ #feedback{padding:.78em 0}
+ #feedback p{font-size:1em}
+ .window{padding:.6em .75em}
+ .code{font-size:clamp(15px,4.52vw,20px)}
+ .console{padding:.85em .92em}
+ .console p{font-size:.84em}
+ .runrow{padding:.55em .78em 1.15em;gap:.65em}
+ .switch button{font-size:.96em;padding:.6em .7em}
+ .num{gap:.25em}
+}
+@media(max-width:365px){
+ .brand{font-size:.88em}
+ .head h1{font-size:1.55em}
+ .program{font-size:13px}
+ .choice h3{font-size:.95em}
+ .choice button{font-size:.9em;min-height:3.1em}
+ .workbar .ico{display:none}
+ .keyrow .pair svg{display:none}
+ .keyrow .id{font-size:.93em}
+ .runrow button{font-size:.87em}
+ .options button{font-size:.87em}
+}
+
+@media(min-width:1001px) and (min-aspect-ratio:16/10){
+ .window{padding:.57em 1.12em}
+ .code{font-size:1.22em;line-height:1.57;padding:.49em 0}
+ .runrow{padding:.4em 1.12em .77em}
+ .console{padding:.72em 1.12em}
+ .console output{font-size:1.12em;line-height:1.18;margin-top:.18em}
+ #firstout{min-height:3.55em}
+ .explanation{padding:1.04em 1.2em;gap:.78em}
+ .explanation h2{font-size:1.32em}
+ .note{padding:.65em .87em}
+ .head{margin-bottom:1em}
+ .callout{margin-top:.88em;padding-top:.8em}
+ main{padding-top:1.1em;padding-bottom:.82em}
+}
+@media(min-width:761px) and (max-height:740px){
+ .head h1{font-size:1.87em}
+ .head p{margin-top:.3em}
+ .head{margin-bottom:.85em}
+ .top{min-height:3.65em}
+ .callout{margin-top:.72em;padding-top:.66em}
+ .device{padding:.9em}
+ .food{height:5.25em}
+ .mat{padding:.8em .6em}
+ .explanation{gap:.66em;padding:.88em 1em}
+}
+@media(max-width:760px){
+ .trace{font-size:.9em}
+ .callout{padding-bottom:.75em}
+ .guide .bar{padding:.7em 1em}
+ .guide h2{font-size:1.07em}
+ .act{letter-spacing:0}
+}
+</style>
+</head>
+<body data-lesson-root>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="logo" viewBox="0 0 48 48">
+ <rect width="48" height="48" rx="14" fill="#143f37"/>
+ <path d="m17 16-8 8 8 8m14-16 8 8-8 8" fill="none" stroke="#fffefa" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="m27 12-6 24" stroke="#ffce63" stroke-width="3.6" stroke-linecap="round"/>
+</symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.2 6M3 5v7h7"/></symbol>
+<symbol id="blocks" viewBox="0 0 24 24"><path d="M14 7V3h7v7h-4M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></symbol>
+<symbol id="pizza" viewBox="0 0 164 126">
+ <g stroke-linejoin="round" stroke-linecap="round">
+ <ellipse cx="81" cy="105" rx="65" ry="10" fill="#f5d7b1"/>
+ <path d="M30 30Q83 1 139 31L102 95Q99 99 97 105L89 116Q85 122 80 117L29 36Z" fill="#e1893b" stroke="#4c3423" stroke-width="3.3"/>
+ <path d="M29 29Q77 5 138 29L105 86Q101 90 99 85L98 99Q97 108 92 101L91 107Q88 116 83 112L66 87Q63 94 59 86L57 77Z" fill="#ffda5b" stroke="#4c3423" stroke-width="3"/>
+ <path d="M34 32Q85 13 135 33L129 43Q86 22 40 42Z" fill="#dc4828"/>
+ <g stroke="#7f301f" stroke-width="2.3" fill="#e7583a"><circle cx="66" cy="51" r="12"/><circle cx="106" cy="47" r="10.7"/><circle cx="89" cy="79" r="11.5"/></g>
+ <path d="M59 51q0-6 6-7m34 4q1-6 6-7M82 79q2-6 7-7" fill="none" stroke="#ff9474" stroke-width="3.3"/>
+ <path d="M23 24Q78-7 142 23Q153 29 146 39Q141 45 131 41Q78 18 34 41Q20 47 18 35Q16 28 23 24Z" fill="#e69a46" stroke="#4c3423" stroke-width="3.5"/>
+ <path d="M26 31Q75 2 138 30" fill="none" stroke="#ffd087" stroke-width="5"/>
+ <g fill="#b76330"><ellipse cx="44" cy="28" rx="4" ry="2"/><ellipse cx="123" cy="26" rx="3.5" ry="2.3"/><circle cx="85" cy="17" r="2.3"/><circle cx="57" cy="22" r="2.4"/></g>
+ <g fill="#358654" stroke="#1f5637" stroke-width="1.7"><path d="M82 64q-7-16 12-16 0 13-12 16Z"/><path d="M76 38q11-5 15 5-11 5-15-5Z"/><path d="M103 69q1-11 12-8-1 12-12 8Z"/><path d="M67 68q9 0 8 10-10-1-8-10Z"/></g>
+ <path d="M15 58 6 62M23 70l-7 8M145 62l11 3M137 72l7 8" stroke="#d88034" fill="none" stroke-width="3.5"/>
+ </g>
+</symbol>
+<symbol id="phonepic" viewBox="0 0 56 56">
+<rect x="9" y="3" width="34" height="50" rx="8" fill="#fffdf0" stroke="#173c32" stroke-width="3"/>
+<path d="M20 9h11M23 47h6" stroke="#173c32" stroke-width="3" stroke-linecap="round"/>
+<path d="M20 20h10l3-3h7l3 3h8v9H34l-2 3H20Z" fill="#ffa820" stroke="#663803" stroke-width="2"/>
+<path d="M20 31h10l3-3h7l3 3h5v9H20Z" fill="#4ab582" stroke="#164e3e" stroke-width="2"/>
+</symbol>
+<symbol id="swiftpic" viewBox="0 0 56 56">
+ <rect x="5" y="7" width="46" height="42" rx="9" fill="#397fc5" stroke="#163d60" stroke-width="2.5"/>
+ <path d="M13 19h30M14 39h28M18 42l15-27m-3 10 10 17" fill="none" stroke="#fafdff" stroke-width="3" stroke-linecap="round"/>
+ <path d="m19 8 20 21" stroke="#1e3640" stroke-width="6" stroke-linecap="round"/>
+ <path d="m15 17 10-11q6-4 12-2l-7 7-11 10Z" fill="#cedce7" stroke="#1e3640" stroke-width="2.5"/>
+</symbol>
+<symbol id="windowpic" viewBox="0 0 56 56">
+ <rect x="3" y="8" width="50" height="40" rx="5" fill="#e8e1fb" stroke="#392654" stroke-width="2.5"/>
+ <path d="M3 19h50" stroke="#392654" stroke-width="2.5"/>
+ <path d="M10 14h1m5 0h1m5 0h1" stroke="#573c87" stroke-width="3" stroke-linecap="round"/>
+ <rect x="12" y="25" width="27" height="15" rx="3" fill="#8058bd"/>
+ <path d="m31 33 17 6-7 3 4 8-5 2-4-8-5 6Z" fill="#fff" stroke="#362753" stroke-width="2" stroke-linejoin="round"/>
+</symbol>
+<symbol id="javapic" viewBox="0 0 56 56">
+ <circle cx="32" cy="25" r="20" fill="#f8b13f"/><circle cx="27" cy="28" r="20" fill="#373050" stroke="#292440" stroke-width="2"/>
+ <path d="m5 47 12-7 11 3 9-4 15 8Z" fill="#61a87e" stroke="#1b513d" stroke-width="2.3" stroke-linejoin="round"/>
+ <path d="m11 12 2-5m5 2 3-5M6 17l-4-2" stroke="#e89324" stroke-width="2.6" stroke-linecap="round"/>
+</symbol>
+<symbol id="magnify" viewBox="0 0 96 96">
+ <circle cx="41" cy="38" r="29" stroke="#ffcf68" stroke-width="5" fill="#296055"/>
+ <circle cx="41" cy="38" r="21.7" fill="#fff9e6"/>
+ <path d="m62 60 18 18" stroke="#ffcf68" stroke-width="13" stroke-linecap="round"/>
+ <path d="m66 65 14 14" stroke="#fb8557" stroke-width="6" stroke-linecap="round"/>
+ <path d="M34 31c0-10 15-10 15-1 0 7-9 6-9 13m0 8v.5" fill="none" stroke="#16473a" stroke-width="4.7" stroke-linecap="round"/>
+ <path d="M74 14 79 5m1 17 10-3M8 68l-5 6m13 1-1 8" stroke="#ffcf68" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+</defs>
+</svg>
+<header>
+ <div class="top">
+  <div class="brand row"><svg aria-hidden="true"><use href="#logo"/></svg><span id="brandText">毛毛桑的數位科技教室</span></div>
+  <nav aria-label="教學活動">
+   <button data-page="0" aria-current="step"><b>01</b>改積木</button>
+   <button data-page="1"><b>02</b>換工具</button>
+   <button data-page="2"><b>03</b>搶答</button>
+   <button data-page="3"><b>04</b>四個線索</button>
+  </nav>
+  <div class="row ctrls">
+   <button id="help" class="ghost"><svg class="ico" aria-hidden="true"><use href="#book"/></svg>帶課小抄</button>
+   <button id="full" class="ghost" aria-label="切換全螢幕" title="切換全螢幕"><svg class="ico" aria-hidden="true"><use href="#expand"/></svg></button>
+  </div>
+ </div>
+</header>
+<main>
+<section id="lab" data-part="0" aria-labelledby="labtitle">
+ <div class="head">
+  <div><h1 id="labtitle">按了 3 次，怎麼只有 <em>1 票</em>？</h1>
+  <p>幫班上統計披薩口味。連按三次「投一票」，找出計票出錯的地方。</p></div>
+  <button class="ghost" id="startOver"><svg class="ico" aria-hidden="true"><use href="#reset"/></svg>重做實驗</button>
+ </div>
+ <div class="lab">
+  <div class="device">
+   <div class="phone">
+    <div class="notch"></div>
+    <h2>班級披薩票選</h2>
+    <svg class="food" aria-hidden="true"><use href="#pizza"/></svg>
+    <div class="flavour">義式臘腸</div>
+    <div class="num"><output id="total" aria-label="目前票數">0</output>票</div>
+    <button id="vote">投一票</button>
+    <button id="clearVotes"><svg class="ico" aria-hidden="true"><use href="#reset"/></svg>票數歸零</button>
+   </div>
+  </div>
+  <div class="work">
+   <div class="workbar"><h2><svg class="ico" aria-hidden="true"><use href="#blocks"/></svg>程式積木示意</h2><span class="small muted">票數從 0 開始</span></div>
+   <div class="mat">
+    <div class="program">
+     <div class="event">當 <span>投一票</span> 按鈕被點擊時</div>
+     <div class="bodyBlocks">
+      <div class="act">設定 <i>票數</i> 為 <span class="val" id="term">1</span></div>
+      <div class="act green">設定 <i>標籤的文字</i> 為 <span class="get">取得票數</span></div>
+     </div><div class="end"></div>
+    </div>
+   </div>
+   <div class="choice">
+    <h3>想讓每一票都算進去，藍色積木要換成哪一塊？</h3>
+    <div class="pick" role="group" aria-label="選擇計票方式，切換時會歸零">
+     <button data-calc="0" aria-pressed="true">1</button>
+     <button data-calc="1" aria-pressed="false">票數 × 1</button>
+     <button data-calc="2" aria-pressed="false">票數 ＋ 1</button>
+    </div>
+   </div>
+   <div class="trace" aria-live="polite"><span>已按 <b id="times">0</b> 次</span><span>票數變化　<span id="trail">0</span></span></div>
+  </div>
+ </div>
+ <div class="callout" id="firstAsk">
+  <div><h2>手機開發課裡，我們用哪套工具拖按鈕、拼積木？</h2>
+  <p id="mixHint" aria-live="polite">先試著改積木。每次換一塊，票數會自動歸零。</p></div>
+  <button id="showName" class="mainBtn">揭曉工具 <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+ </div>
+ <div class="callout" id="firstAns" hidden>
+  <div><h2><strong>MIT App Inventor</strong>　拼積木也是在寫程式！</h2>
+   <p>拖出按鈕和標籤是設計畫面，拼積木是決定按下去會發生什麼事。</p>
+   <p id="mixHint2" class="small" aria-live="polite"></p>
+  </div>
+  <div class="reveal"><button class="ghost" id="hideName">隱藏答案</button><button class="mainBtn" data-go="1">換成 Python <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+ </div>
+</section>
+<section data-part="1" aria-labelledby="pytitle" hidden>
+ <div class="head"><div><h1 id="pytitle">換一套工具，<em>票數會變嗎？</em></h1>
+  <p>同一份 Python 程式，先在 Spyder 模擬執行，再切換到 VS Code 試一次。</p></div>
+  <button id="pyReset" class="ghost"><svg class="ico" aria-hidden="true"><use href="#reset"/></svg>重新比較</button>
+ </div>
+ <div class="pyLab">
+  <div class="editor">
+   <div class="window"><div class="switch" role="group" aria-label="切換開發工具">
+    <button aria-pressed="true" data-ide="0">Spyder</button>
+    <button aria-pressed="false" data-ide="1">VS Code</button>
+   </div><span class="small codeTag">pizza.py</span></div>
+   <div class="code" aria-label="Python 計票程式"><div><span>1</span>votes = <b>0</b></div><div><span>2</span><i>for</i> i <i>in</i> range(<b>3</b>):</div><div class="hi"><span>3</span>    votes = <strong id="pyexpr">votes + <b>1</b></strong></div><div><span>4</span>    print(votes)</div></div>
+   <div class="runrow"><button class="lightBtn" id="run"><svg class="ico" aria-hidden="true"><use href="#play"/></svg>模擬執行</button><button id="bug" class="alt">改成每次設為 1</button></div>
+   <div class="console">
+    <div><p id="conName">IPython 主控台</p><output id="firstout" aria-live="polite">—</output></div>
+    <div id="secondpane"><p id="paneName">變數總管</p><output id="secondout">—</output></div>
+   </div>
+  </div>
+  <div class="explanation">
+   <div><span class="eyebrow muted">程式語言</span><h2>Python</h2><p>用文字寫出「連投三次，每投一次就印出票數」。</p></div>
+   <hr>
+   <div><span class="eyebrow muted">目前的開發工具</span><h2 id="ideName">Spyder</h2><p id="ideIntro">學校上 Python 課用的 IDE。看「變數總管」就知道 votes 最後是多少。</p></div>
+   <div class="note" id="runhint" aria-live="polite">先猜一猜，這三次印出來的數字會一樣嗎？</div>
+  </div>
+ </div>
+ <div class="callout">
+  <div><h2>IDE（整合開發環境）把寫程式、執行、找錯整合在一起。</h2>
+  <p>微軟的 Visual Studio 是 IDE，VS Code 則是另一套能加裝擴充功能的編輯器。</p></div>
+  <button class="mainBtn" data-go="2">全班搶答 <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+ </div>
+</section>
+<section data-part="2" aria-labelledby="quiztitle" hidden>
+ <div class="head quizhead">
+  <div><h1 id="quiztitle">線索夠了，<em>才出手！</em></h1><p>握拳代表「線索不足」，比 1 到 4 根手指選工具。答完再說出關鍵字。</p></div>
+  <div class="row"><span class="counter" id="count">1 / 7</span><button id="restart" class="ghost"><svg class="ico" aria-hidden="true"><use href="#reset"/></svg>重來</button></div>
+ </div>
+ <div id="quiz">
+  <div class="clue">
+   <div><p id="situation"></p><h2 id="question" aria-live="polite"></h2></div>
+   <svg class="cluepic" aria-hidden="true"><use href="#magnify"/></svg>
+  </div>
+  <div class="options" role="group" aria-label="選擇答案">
+   <button data-n="0"><b>0</b>線索不足</button>
+   <button data-n="1"><b>1</b>App Inventor</button>
+   <button data-n="2"><b>2</b>Xcode</button>
+   <button data-n="3"><b>3</b>Visual Studio</button>
+   <button data-n="4"><b>4</b>Eclipse</button>
+  </div>
+  <div class="callout" id="feedback">
+   <div aria-live="polite"><h2 id="verdict">倒數三秒，全班一起比手勢。</h2><p id="reason">老師可以點答案，也可以按鍵盤 0 到 4。</p></div>
+   <button id="forward" class="mainBtn" hidden><span id="forwardText">下一題</span><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+  </div>
+ </div>
+ <div id="quizEnd" hidden aria-live="polite">
+  <h2 id="score"></h2><p id="ending"></p><ol id="review"></ol>
+  <div class="row"><button id="redo" class="lineBtn">再答一次</button><button data-go="3" class="mainBtn">看四個線索 <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+ </div>
+</section>
+<section data-part="3" aria-labelledby="factstitle" hidden>
+ <div class="head"><div><h1 id="factstitle">課本四套工具，<em>各記一個畫面</em></h1>
+ <p>記住常見搭配就好。同一種程式語言，可以用不同工具來寫。</p></div>
+ <button id="conceal" class="mainBtn">遮住工具名稱</button></div>
+ <div class="keylist">
+  <div class="keyrow"><div class="pair row"><svg aria-hidden="true"><use href="#phonepic"/></svg><strong>手機拼積木<small>MIT、Android</small></strong></div>
+   <button class="id" disabled>App Inventor</button><p>Google 最早推出，後來由 MIT 接手。用瀏覽器拖元件、拼積木。</p></div>
+  <div class="keyrow"><div class="pair row"><svg aria-hidden="true"><use href="#swiftpic"/></svg><strong>蘋果寫 Swift<small>Apple、iOS</small></strong></div>
+   <button class="id" disabled>Xcode</button><p>Apple 官方開發工具，可以用 Swift 製作 iPhone 或 Mac 的 App。</p></div>
+  <div class="keyrow"><div class="pair row"><svg aria-hidden="true"><use href="#windowpic"/></svg><strong>微軟做視窗<small>C#、Windows Forms</small></strong></div>
+   <button class="id" disabled>Visual Studio</button><p>在 Windows 表單上拉出按鈕，再用 C# 寫按下去的動作。</p></div>
+  <div class="keyrow"><div class="pair row"><svg aria-hidden="true"><use href="#javapic"/></svg><strong>爪哇看日蝕<small>IBM、Java</small></strong></div>
+   <button class="id" disabled>Eclipse</button><p>想像你在爪哇島（Java）看日蝕。這套開發工具由 IBM 釋出原始碼，常用來寫 Java。</p></div>
+ </div>
+ <div class="callout" id="factsHint">
+  <div><h2>如果題目只說「可以寫 Python」，能選出唯一答案嗎？</h2>
+  <p id="exitHint">再舉出兩套可以寫 Python 的工具，說說自己在學校用哪一套。</p></div>
+  <button class="lineBtn" id="exitAnswer">看解答</button>
+ </div>
+</section>
+</main>
+<dialog class="guide" id="guide" aria-labelledby="guideTitle">
+ <div class="bar"><h2 id="guideTitle">整合開發環境｜5 分鐘帶課小抄</h2><button class="ghost" id="close">關閉</button></div>
+ <div class="inside">
+  <h3>前 2 分鐘，請一位同學救回消失的票</h3>
+  <p>連按三次，讓全班一起念「一、一、一」。問「第二次按的時候，電腦有把上一票加進去嗎？」請同學改成「票數 ＋ 1」再按三次。</p>
+  <p>先問「你在哪堂課看過這種積木？」再揭曉 MIT App Inventor。拖按鈕是設計畫面，拼積木是寫程式。找出錯誤並修正，就是除錯。</p>
+  <h3>第 3 分鐘，把剛才那塊積木換成 Python</h3>
+  <p>指著第 3 行的 votes = votes + 1，請學生說出它對應哪塊積木。先用 Spyder 模擬執行，再換 VS Code。程式和輸入相同，換編輯工具不會讓這三個數字改變。</p>
+  <h3>第 4 分鐘，全班一起比手勢</h3>
+  <p>只看到「手機 App」可以先握拳。接著分別給出「MIT 積木」和「Apple 官方、Swift」，看看有多少人改變答案。點選 0 到 4 作答，按 Enter 或點「下一題」繼續。</p>
+  <h3>最後 1 分鐘，把工具名稱遮起來</h3>
+  <p>先看四個畫面，再遮住名稱，逐列點開核對。下次上課把順序換成「老師說工具，學生說線索」，看看還記得多少。</p>
+  <details>
+   <summary>課本容易誤會的地方</summary>
+   <p>App Inventor 的積木就是程式，學生可以少打文字語法。課本提到 Android，現在也支援在 iPhone 上測試。看到「手機」還要找其他線索。</p>
+   <p>Visual Studio 和 Visual Studio Code（VS Code）都是微軟產品。兩者都能用來開發 Python。實際使用 VS Code 時，通常要準備 Python 直譯器並安裝 Python 擴充功能。</p>
+   <p>「爪哇看日蝕」只是記憶口訣。這裡的積木與程式執行都是課堂模擬，投票不會送出或儲存。</p>
+  </details>
+  <details>
+   <summary>官方資料（連線開啟）</summary>
+   <div class="links">
+    <a href="https://appinventor.mit.edu/explore/ai2/hellopurr" target="_blank" rel="noopener noreferrer">MIT 按鈕與積木</a>
+    <a href="https://appinventor.mit.edu/get-started" target="_blank" rel="noopener noreferrer">MIT 手機測試</a>
+    <a href="https://news.mit.edu/2011/center-mobile-learning" target="_blank" rel="noopener noreferrer">Google 與 MIT</a>
+    <a href="https://docs.spyder-ide.org/current/index.html" target="_blank" rel="noopener noreferrer">Spyder</a>
+    <a href="https://code.visualstudio.com/docs/languages/python" target="_blank" rel="noopener noreferrer">VS Code 與 Python</a>
+    <a href="https://visualstudio.microsoft.com/products/" target="_blank" rel="noopener noreferrer">微軟開發工具</a>
+    <a href="https://learn.microsoft.com/en-us/visualstudio/ide/create-csharp-winform-visual-studio?view=visualstudio" target="_blank" rel="noopener noreferrer">Windows Forms</a>
+    <a href="https://visualstudio.microsoft.com/vs/features/python/" target="_blank" rel="noopener noreferrer">Visual Studio 與 Python</a>
+    <a href="https://developer.apple.com/xcode/" target="_blank" rel="noopener noreferrer">Apple Xcode</a>
+    <a href="https://developer.apple.com/swift/" target="_blank" rel="noopener noreferrer">Swift</a>
+    <a href="https://newsroom.eclipse.org/eclipse-newsletter/2023/september/eclipse-loves-java-here%E2%80%99s-how-we-got-here" target="_blank" rel="noopener noreferrer">Eclipse 與 Java</a>
+   </div>
+  </details>
+ </div>
+</dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const all=sel=>Array.from(document.querySelectorAll(sel));
+const put=(id,t)=>{$(id).textContent=t};
+const on=(id,fn)=>$(id).addEventListener("click",fn);
+let page=0;
+if(window.frameElement)put("brandText","整合開發環境（IDE）");
+function activityTop(){
+ window.scrollTo(0,0);
+ if(window.frameElement && !document.fullscreenElement) window.frameElement.scrollIntoView({block:"start"});
+}
+function gotoPage(n){
+ page=n;
+ all("[data-part]").forEach((el,i)=>el.hidden=i!==page);
+ all("[data-page]").forEach((el,i)=>{if(i===page)el.setAttribute("aria-current","step");else el.removeAttribute("aria-current")});
+ activityTop();
+}
+all("[data-page]").forEach(x=>x.onclick=()=>gotoPage(+x.dataset.page));
+all("[data-go]").forEach(x=>x.onclick=()=>gotoPage(+x.dataset.go));
+on("help",()=>{$("guide").showModal();$("guide").scrollTop=0});
+on("close",()=>$("guide").close());
+$("guide").addEventListener("click",e=>{
+ const rc=$("guide").getBoundingClientRect();
+ if(e.clientX<rc.left||e.clientX>rc.right||e.clientY<rc.top||e.clientY>rc.bottom)$("guide").close();
+});
+if(!document.fullscreenEnabled)$("full").hidden=true;
+on("full",async()=>{
+ try{if(document.fullscreenElement) await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch(e){$("full").hidden=true}
+});
+let mode=0, votes=0, taps=0, historyVotes=[0];
+const formulas=["1","票數 × 1","票數 ＋ 1"];
+function refreshVotes(){
+ put("total",votes);put("times",taps);
+ put("trail",(taps>4?"… → ":"")+historyVotes.join(" → "));
+ let hint="先試著改積木。每次換一塊，票數會自動歸零。";
+ if(taps===0&&mode!==0)hint="換好積木了！重新按三次，看看能不能收到三票。";
+ if(taps>0&&taps<3)hint="再按 "+(3-taps)+" 次，注意每次的票數。";
+ if(taps>=3)hint=[
+  "每次都把票數設成 1，原來的票數就被蓋掉了。再換一塊試試。",
+  "原來是 0 票，乘以 1 還是 0 票。再換一塊試試。",
+  "修好了！先讀出原來的票數，再加 1，把新票數存回去。"
+ ][mode];
+ put("mixHint",hint);put("mixHint2",hint);
+}
+function clearVotes(){votes=0;taps=0;historyVotes=[0];refreshVotes()}
+function changeMode(n){
+ mode=n;put("term",formulas[n]);
+ all("[data-calc]").forEach((b,i)=>b.setAttribute("aria-pressed",i===n));
+ clearVotes();
+}
+all("[data-calc]").forEach(b=>b.onclick=()=>{if(mode!==+b.dataset.calc)changeMode(+b.dataset.calc)});
+on("vote",()=>{
+ votes=mode===0?1:mode===1?votes*1:votes+1;taps++;
+ historyVotes.push(votes);if(historyVotes.length>5)historyVotes.shift();
+ refreshVotes();$("total").classList.remove("pop");void $("total").offsetWidth;$("total").classList.add("pop");
+});
+on("clearVotes",clearVotes);
+function revealName(show){$("firstAsk").hidden=show;$("firstAns").hidden=!show;refreshVotes()}
+on("showName",()=>revealName(true));
+on("hideName",()=>revealName(false));
+on("startOver",()=>{changeMode(0);revealName(false)});
+let editor=0, faulty=false, ran=[false,false];
+function printPython(){
+ const lines=[];let value=0;
+ for(let step=0;step<3;step++){value=faulty?1:value+1;lines.push(value)}
+ const here=ran[editor],other=ran[1-editor];
+ put("firstout",here?lines.join(String.fromCharCode(10)):"—");
+ put("secondout",here?(editor===0?"votes = "+value:"pizza.py"):"—");
+ let hint="先猜一猜，這三次印出來的數字會一樣嗎？";
+ if(here&&other)hint=faulty?"兩邊都是 1、1、1。換工具救不了這個錯誤，要改第 3 行。":"兩邊都是 1、2、3。第 3 行就等於剛才那塊「票數 ＋ 1」。";
+ else if(here)hint="三次印出 "+lines.join("、")+"。換到 "+(editor===0?"VS Code":"Spyder")+"，猜猜結果會不會改變？";
+ else if(other)hint="程式一個字也沒改。按「模擬執行」核對你的預測。";
+ else if(faulty)hint="第 3 行換成 votes = 1，現在還會累加嗎？";
+ put("runhint",hint);
+}
+function selectTool(n){
+ editor=n;all("[data-ide]").forEach((b,i)=>b.setAttribute("aria-pressed",i===n));
+ put("ideName",editor===0?"Spyder":"VS Code");
+ put("ideIntro",editor===0?"學校上 Python 課用的 IDE。看「變數總管」就知道 votes 最後是多少。":"微軟的程式碼編輯器。裝好 Python 直譯器與擴充功能，也能跑同一份程式。");
+ put("conName",editor===0?"IPython 主控台":"終端機");
+ put("paneName",editor===0?"變數總管":"執行檔案");
+ printPython();
+}
+all("[data-ide]").forEach(b=>b.onclick=()=>selectTool(+b.dataset.ide));
+on("run",()=>{ran[editor]=true;printPython()});
+function setBug(b){
+ faulty=b;ran=[false,false];$("pyexpr").innerHTML=(b?"":"votes + ")+"<b>1</b>";
+ put("bug",b?"改回每次加 1":"改成每次設為 1");printPython();
+}
+on("bug",()=>setBug(!faulty));on("pyReset",()=>{setBug(false);selectTool(0)});
+const problems=[
+ ["班上的委託","我們要做一個手機 App，讓大家投票選披薩口味。光憑這句話，知道用哪套工具嗎？",0,"App Inventor 和 Xcode 都能做手機 App。還要問「怎麼做？」","只有「手機 App」還不夠。"],
+ ["同一個任務，多一條線索","老師打開瀏覽器，拖出投票按鈕，再拼上「當按鈕被點擊」的積木。",1,"把「手機 App」和「拼積木」合起來，就能認出 MIT App Inventor。","手機拼積木 → App Inventor"],
+ ["換個做法","這次改用 Apple 官方的開發工具，寫 Swift 程式，做出 iPhone 版投票 App。",2,"圈出「Apple 官方」和「Swift」。同樣是手機投票，這次用的是 Xcode。","Apple 官方、Swift → Xcode"],
+ ["注意這個動作","同學說他把投票按鈕拖到設計畫面上。只看「拖按鈕」，就能確定工具嗎？",0,"App Inventor 可以拖按鈕，Visual Studio 的 Windows Forms 設計工具也可以。","只有「拖按鈕」還不夠。"],
+ ["再多看兩個線索","這次把按鈕拖進 Windows Forms 表單，再用 C# 寫出加票的動作。",3,"Windows Forms 加上 C#，對應課本的 Visual Studio。VS Code 是另一套編輯器。","Windows Forms、C# → Visual Studio"],
+ ["換成 Java","學長用一套早期由 IBM 釋出原始碼的 IDE，寫 Java 程式來統計票數。",4,"想像自己站在爪哇島（Java）看日蝕（Eclipse），就能把兩個名字連起來。","IBM、Java → Eclipse"],
+ ["回到手機開發課","這套工具最早由 Google 推出，後來交給 MIT。即使不逐行打字，也能拼出計票程式。",1,"MIT App Inventor 用積木表達程式邏輯。少打了語法，還是有在寫程式。","Google、MIT、拼積木 → App Inventor"]
+];
+const names=["線索不足","MIT App Inventor","Xcode","Visual Studio","Eclipse"];
+let pos=0,done=false,missed=[];
+function ask(){
+ done=false;
+ const q=problems[pos];
+ put("count",(pos+1)+" / "+problems.length);
+ put("situation",q[0]);put("question",q[1]);
+ all("[data-n]").forEach(b=>{b.disabled=false;b.className=""});
+ $("forward").hidden=true;
+ $("verdict").className="";
+ put("verdict","倒數三秒，全班一起比手勢。");
+ put("reason","老師可以點答案，也可以按鍵盤 0 到 4。");
+}
+function choose(n){
+ if(done||pos>=problems.length)return;
+ done=true;const q=problems[pos],correct=q[2],right=correct===n;
+ if(!right)missed.push(pos);
+ all("[data-n]").forEach((b,i)=>{b.disabled=true;if(i===correct)b.className="hit";else if(i===n)b.className="miss"});
+ put("verdict",(right?"答對了！":"再看一次線索，答案是 ")+correct+"　"+names[correct]);
+ $("verdict").className=right?"":"bad";put("reason",q[3]);
+ put("forwardText",pos===problems.length-1?"看結果":"下一題");
+ $("forward").hidden=false;
+}
+function advance(){
+ if(!done||pos>=problems.length)return;
+ pos++;
+ activityTop();
+ if(pos<problems.length){ask();return}
+ $("quiz").hidden=true;$("quizEnd").hidden=false;put("count","完成");
+ put("score","答對 "+(problems.length-missed.length)+" / "+problems.length+" 題");
+ put("ending",missed.length?"再看一下剛才沒注意到的線索。":"最後換你出題！給同桌兩個線索，讓他猜一套工具。");
+ $("review").replaceChildren();
+ missed.forEach(i=>{const li=document.createElement("li");li.textContent=problems[i][4];$("review").appendChild(li)});
+}
+function restart(){pos=0;missed=[];$("quiz").hidden=false;$("quizEnd").hidden=true;ask()}
+all("[data-n]").forEach(b=>b.onclick=()=>choose(+b.dataset.n));
+on("forward",advance);on("restart",restart);on("redo",()=>{restart();activityTop()});ask();
+document.addEventListener("keydown",e=>{
+ if(page!==2||$("guide").open||e.repeat||e.altKey||e.ctrlKey||e.metaKey||pos>=problems.length)return;
+ if(/^[0-4]$/.test(e.key)){e.preventDefault();choose(+e.key);$("forward").focus({preventScroll:true})}
+ if(e.key==="Enter"&&done&&document.activeElement!==$("help")&&document.activeElement!==$("full")&&document.activeElement!==$("restart")&&(document.activeElement===document.body||document.activeElement===$("forward")||document.activeElement.disabled||document.activeElement.dataset.page==="2")){
+  e.preventDefault();advance();
+ }
+});
+const keys=all(".id"),content=keys.map(el=>el.textContent);
+function cover(i,hide){
+ const k=keys[i];k.classList.toggle("cover",hide);k.disabled=!hide;
+ k.textContent=hide?"點我揭曉":content[i];
+ put("conceal",keys.some(el=>!el.disabled)?"揭曉全部":"遮住工具名稱");
+}
+keys.forEach((k,i)=>k.onclick=()=>cover(i,false));
+let explained=false, initialExit=$("exitHint").textContent;
+function exitQuestion(answer){
+ explained=answer;put("exitHint",answer?"不能。學校用 Spyder，VS Code 和 Visual Studio 設定好 Python 環境後也都可以。":initialExit);
+ put("exitAnswer",answer?"隱藏解答":"看解答");
+}
+on("conceal",()=>{
+ const hide=keys.every(el=>el.disabled);keys.forEach((k,i)=>cover(i,hide));
+ if(hide)exitQuestion(false);
+});
+on("exitAnswer",()=>exitQuestion(!explained));
+</script>
+</body>
+</html>
