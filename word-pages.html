@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分節與頁碼｜毛毛桑的數位科技教室</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#142f51;--blue:#1557ac;--strong:#0b4797;--muted:#4c637b;--line:#c7d6e7;--green:#006846;--mint:#daf5e9}
+body{margin:0;background:#f1f6fe;color:var(--ink);font:16px/1.55 "Segoe UI","Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif}
+main{max-width:1080px;margin:auto;padding:clamp(12px,2.1vw,24px)}
+h1,p{margin:0}
+button,input{color:inherit;font:inherit}
+button,a,input,label{touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:transparent;padding:0;border:none;border-radius:8px;font-weight:650}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d4690c;outline-offset:3px}
+button:disabled{cursor:default;opacity:.55}
+svg{display:block;flex-shrink:0}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+header,.file,.task,.format-head,.settings,.controls,.message,.headline,.tabs,.caption,.stepper,.action{display:flex;align-items:center}
+header,.file,.format-head,.headline,.message,.action{justify-content:space-between}
+header{gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(23px,3.25vw,31px);letter-spacing:-.035em;line-height:1.35}
+h1 em{color:var(--blue);font-style:normal}
+.tabs{background:#e0ebfa;border-radius:10px;padding:4px;gap:2px}
+.tabs button{color:#415c7b;min-height:38px;padding:5px 15px;font-size:16px}
+.tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #233c6029;color:var(--strong)}
+.task{gap:10px;margin:10px 0 16px;font-weight:500;color:#324e6d;font-size:clamp(16px,2vw,18px)}
+.task .icon{color:var(--blue);width:23px;height:23px}
+.window{background:white;border-radius:14px;box-shadow:0 4px 16px #2547740d,0 0 0 1px #d2deed}
+.file{color:#fff;background:#205699;border-radius:14px 14px 0 0;padding:7px 14px 7px 18px;gap:8px;font-size:15px}
+.caption{gap:12px;min-width:0}
+.w{display:grid;place-items:center;background:linear-gradient(#3884e1,#104591);box-shadow:0 1px 4px #0a2b5a80,inset 0 0 0 1px #ffffff32;font:bold 20px/1 Calibri,sans-serif;border-radius:4px;width:29px;height:29px;flex:none}
+.sim{color:#e1eeff;border-left:1px solid #bad7ff80;padding-left:13px;font-size:14px}
+#reset{font-size:15px;min-height:36px;padding:4px 9px;flex:none}
+#reset:hover{background:#ffffff22}
+.desk{background:#eaf0f7;padding:16px clamp(10px,1.9vw,21px) 12px;border-bottom:1px solid #d7e1ee}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(17px,2.75vw,32px)}
+.pair{display:block;position:relative;min-width:0;padding:9px clamp(7px,1.1vw,13px) 12px;border-radius:11px;border:2px solid transparent;transition:background .16s,border-color .16s;width:100%;background:#dce6f1}
+.pair+.pair:before{content:"";position:absolute;top:1%;bottom:1%;left:calc(-2px - clamp(8.5px,1.375vw,16px));border-left:1px dashed #829ab4}
+.pair[aria-pressed=true]{background:#dcecff;border-color:#2469c7;box-shadow:0 2px 7px #245a9e14}
+.pair[aria-pressed=true] .headline{color:#0b489c}
+.pair[aria-pressed=true] .pencil{display:block}
+.pencil{display:none;width:17px;height:17px}
+.headline{gap:4px;font-size:clamp(15px,1.9vw,19px);margin:0 0 8px}
+.headline b{display:flex;align-items:center;gap:5px}
+.rule{font-size:clamp(13px,1.5vw,15px);font-weight:550;color:#41576f}
+[aria-pressed=true] .rule{color:#124e9b}
+.sheets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,1.1vw,13px)}
+.paper{display:flex;flex-direction:column;align-items:stretch;background:white;min-width:0;position:relative;border-radius:3px;box-shadow:0 1px 4px #16365924,0 0 0 1px #1c456a0c;padding:9% 9% 6%;container-type:inline-size}
+.paper .title{font-size:clamp(11px,12.6cqw,15px);letter-spacing:.05em;text-align:left;line-height:1.2;color:#294563;white-space:nowrap}
+.illustration{width:100%;height:auto;aspect-ratio:100/72;margin:8% 0 7%}
+.pagefoot{display:flex;align-items:center;justify-content:center;border-top:1px solid #dce3eb;padding-top:5%;position:relative}
+.num{font:bold clamp(25px,34cqw,37px)/1.17 'Segoe UI',Arial,sans-serif;color:#29435d;min-width:1.5em;border-radius:6px;font-variant-numeric:tabular-nums}
+[aria-pressed=true] .num{color:#094ba6;background:#e3efff}
+.paper.changed .num{background:var(--mint);color:var(--green)}
+.paper.mark .num{background:#fff0d8;color:#964207}
+.paper .num.empty{outline:2px dashed #c6741f;outline-offset:-2px;background:transparent;color:transparent}
+.docfield{display:none;background:#ffebc6;color:#773709;line-height:1.6;font-size:clamp(10px,12cqw,13px);white-space:nowrap;border-radius:3px}
+.paper.field .docfield{display:block;line-height:1.15;font-size:clamp(9px,10.9cqw,12px);margin-bottom:3%;padding:2px 0 1px}
+.paper.field .illustration{height:calc(69cqw - 16px)}
+.flip{animation:show .43s ease-out both}
+@keyframes show{0%{opacity:.35;transform:translateY(-7px)}60%{transform:translateY(2px)}100%{transform:translateY(0)}}
+.action{font-size:14px;color:#425b76;margin:9px 2px -2px;gap:7px}
+.action span,.textbutton{display:inline-flex;gap:6px;align-items:center}
+.textbutton{min-height:32px;color:#154f9e;font-size:14px}
+.textbutton:hover{text-decoration:underline}
+.action svg{height:17px;width:17px}
+.single .pair{background:#dcecff;border-color:#2469c7;border-radius:0;border-left:0;border-right:0;cursor:default}
+.single .pair:first-child{border-radius:11px 0 0 11px;border-left:2px solid #2469c7}
+.single .pair:last-child{border-radius:0 11px 11px 0;border-right:2px solid #2469c7}
+.single .pair:before,.single .pair .pencil,.single .rule{display:none}
+.single .groups{gap:0}
+.single .headline{justify-content:center}
+.testing .pair{cursor:default}
+.testing .pair .pencil{display:none}
+.more{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px;margin:10px 3px 0}
+.practice{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:#144e98;text-decoration:none;font-weight:650;min-height:40px}
+.practice:hover{text-decoration:underline}
+.more:has([open]) .practice{order:-1}
+.more details[open]{flex-basis:100%}
+@media(max-width:575px){.practice,.more summary{font-size:14px}.practice{gap:4px}.practice svg{width:17px}}
+@media(hover:hover){
+ .pair:not([aria-disabled=true]):hover{border-color:#4685d4;background:#e4f0ff}
+ .tabs button:hover{color:#003f96}
+ .option:has(input:enabled):hover,.answer:hover{border-color:#4b83c9;background:#f1f7ff}
+}
+.tools{padding:16px 22px 18px}
+.format-head{margin-bottom:12px;gap:6px;flex-wrap:wrap}
+.format-head strong{font-size:18px}
+.crumbs{color:#465d77;display:inline-flex;gap:8px;align-items:center;font-size:15px}
+.crumbs span{color:#7289a6;font:22px/1 Arial}
+.crumbs b{color:var(--blue)}
+.settings,.controls{gap:12px}
+.controls{flex:auto}
+.option{display:flex;gap:10px;align-items:center;justify-content:center;border:1px solid #bdcfe2;border-radius:9px;padding:8px 10px;height:60px;font-weight:600;white-space:nowrap;flex:1;cursor:pointer}
+.option:last-child{flex:1.4}
+.option:has(input:checked){color:var(--strong);border-color:#2469c7;background:#f0f6ff;box-shadow:inset 0 0 0 1px #2469c7}
+.option:has(input:disabled){color:#6a7786;background:#f1f3f7;cursor:default}
+input[type=radio]{width:19px;height:19px;margin:0;accent-color:var(--blue);cursor:inherit;flex:none}
+.option label{display:inline-flex;align-items:center;gap:10px;cursor:pointer;height:100%}
+.stepper{border:1px solid #b5c7de;background:white;border-radius:6px;overflow:hidden}
+.stepper button{font:22px Arial;width:36px;height:36px;border-radius:0;color:#194c8f;background:#f3f7fc}
+.stepper button:hover{background:#deedff}
+.stepper input{background:white;border:0;border-inline:1px solid #d4dfed;width:46px;min-width:0;text-align:center;padding:0;height:36px;font-weight:bold;appearance:textfield;-moz-appearance:textfield}
+.stepper :focus-visible{outline-offset:-3px}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.primary{background:var(--blue);border:1px solid #184b9f;color:white;min-width:clamp(105px,15vw,160px);min-height:50px;font-size:17px;box-shadow:0 2px 3px #16498626}
+.primary:hover{background:#0e478e}
+.message{gap:10px;line-height:1.6;padding:12px 20px;border-top:1px solid #dbe6f2;background:#f6faff;border-radius:0 0 14px 14px;min-height:61px}
+#hint{display:flex;gap:10px;align-items:flex-start;flex:1}
+#hint svg{margin-top:3px}
+.message[data-kind=good]{background:#e3f7ee;color:#075d44;border-color:#b6e6d2}
+.message[data-kind=try]{background:#fff5e4;color:#873c06;border-color:#f4dcad}
+#toQuiz{padding:7px 12px;color:#075d44;background:#fff;border:1px solid #a2d3c2;flex:none}
+#toQuiz:hover{background:#f2fffb}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 20px;gap:10px}
+.answer{padding:9px 13px;justify-content:flex-start;text-align:left;gap:13px;border:1px solid #c2d3e5}
+.answer .letter{display:grid;place-items:center;height:34px;width:34px;flex:none;border-radius:50%;color:#194e92;background:#e8f1fc;font:bold 18px Arial}
+.answer small{display:block;font-weight:500;color:#4e647d;font-size:14px}
+.answer strong{display:block;font-size:17px}
+.answer[aria-pressed=true]{background:#fff5e4;border-color:#ca731b;box-shadow:inset 0 0 0 1px #ca731b}
+.answer[aria-pressed=true] .letter{color:#fff;background:#a64c00}
+.answer[aria-pressed=true][data-key=B]{background:#edfbf5;border-color:#087755;box-shadow:inset 0 0 0 1px #087755}
+.answer[aria-pressed=true][data-key=B] .letter{background:#087755}
+details{margin:0;font-size:15px;color:#485e78}
+summary{width:fit-content;color:var(--strong);font-weight:600;cursor:pointer;padding:8px 0}
+.guide{background:white;border-radius:10px;padding:14px 18px;border:1px solid #dae5ef}
+.guide ol{margin:0;padding:0 0 0 1.4em}
+.guide li{margin:0 0 7px}
+.guide li::marker,.guide b{font-weight:bold;color:#184a83}
+.guide a{color:#1758a0}
+@media(max-width:820px){
+ .tools{padding:13px 15px 15px}
+ .pencil{display:none!important}
+ .settings,.controls,.option,.option label{gap:7px}
+ .option:last-child{flex:1.55}
+ .desk{padding:12px 10px 10px}
+ .headline{font-size:15px}
+ .rule{font-size:13px}
+ .answer{gap:8px;padding:7px 10px}
+ .groups{gap:16px}
+ .pair+.pair:before{left:-10px}
+ .pair{padding:8px}
+ .message{padding:12px 15px}
+}
+@media(max-width:710px){
+ .headline{flex-direction:column;gap:0}
+ .pair{padding:6px}
+ .tabs button{font-size:15px;padding:5px 12px}
+ .controls{flex:1}
+ .option,.primary{font-size:15px;height:52px}
+ .option label{gap:5px}
+ .primary{min-width:76px}
+ .stepper button{width:30px}
+ .stepper input{width:36px}
+ .option{padding:6px}
+ .sheets{gap:6px}
+ .paper .title{font-size:10px}
+ .paper .docfield{font-size:9px}
+ .message{font-size:15px}
+ .sim{font-size:13px}
+}
+@media(max-width:575px){
+ main{padding:10px 6px}
+ header{padding:0 3px;gap:9px}
+ h1{font-size:clamp(19px,5.6vw,24px);width:100%}
+ .tabs{width:100%;padding:3px}
+ .tabs button{flex:1;min-height:36px}
+ .task{font-size:15px;gap:6px;margin:9px 4px 12px;align-items:flex-start}
+ .task .icon{width:18px;height:18px;margin-top:3px}
+ .caption{font-size:13px;gap:7px}
+ .sim{display:none}
+ .w{height:23px;width:23px;font-size:16px}
+ .file{padding:5px 7px 5px 10px}
+ #reset{padding:4px;font-size:14px;gap:4px}
+ .desk{padding:10px 6px 8px}
+ .groups{gap:8px}
+ .pair{border-radius:7px;padding:5px 3px 6px}
+ .pair+.pair:before{left:-6px}
+ .headline{font-size:14px;margin-bottom:5px;gap:1px;line-height:1.4}
+ .headline b{gap:0}
+ .rule{font-size:12px}
+ .sheets{gap:4px}
+ .paper{padding:12% 6% 9%}
+ .paper .title{display:none}
+ .paper .illustration{margin:4% 0 9%}
+ .paper.field .docfield{font-size:clamp(9px,24cqw,13px);white-space:normal;text-wrap:balance;line-height:1.15;position:absolute;top:6%;left:4%;right:4%;z-index:1}
+ .paper.field .illustration{visibility:hidden;height:auto}
+ .pagefoot{padding-top:10%}
+ .num{font-size:clamp(20px,6cqw + 17px,25px);border-radius:4px}
+ .action,.textbutton{font-size:13px}
+ .action{gap:4px;margin:6px 2px -4px}
+ .action span,.textbutton{gap:4px}
+ .tools{padding:10px}
+ .format-head{margin-bottom:9px}
+ .format-head strong{font-size:16px}
+ .crumbs{font-size:13px;gap:4px}
+ .settings{flex-direction:column;align-items:stretch;gap:9px}
+ .controls{flex-wrap:wrap}
+ .option{flex-basis:100%;height:46px;justify-content:flex-start;gap:8px;padding:6px 12px;font-size:16px}
+ .option:last-child{flex-basis:100%;justify-content:space-between;height:54px}
+ .option label{gap:8px}
+ .primary{height:44px;min-height:44px;font-size:16px}
+ .stepper button{width:36px}
+ .stepper input{width:44px}
+ .message{flex-wrap:wrap;gap:6px;padding:10px;min-height:58px}
+ #hint{flex-basis:100%;gap:7px}
+ #toQuiz{margin-left:27px}
+ .answers{grid-template-columns:1fr;padding:10px;gap:7px}
+ .answer{gap:11px;padding:5px 10px;line-height:1.4}
+ .answer small{font-size:13px}
+ .answer strong{font-size:16px}
+ .answer .letter{height:30px;width:30px;font-size:16px}
+ .guide{padding:12px}
+}
+@media(max-width:365px){
+ .groups{gap:5px}
+ .pair{padding-inline:2px}
+ .pair+.pair:before{display:none}
+ .headline b{font-size:clamp(11px,4.12vw,13px);letter-spacing:-.025em;white-space:nowrap}
+ .num.triple{font-size:16px}
+ .rule{font-size:11px}
+ .action svg{display:none}
+ .action,.textbutton{font-size:12px}
+ .caption{gap:4px}
+ .sheets{gap:3px}
+ .paper .docfield{font-size:9px}
+ .crumbs{font-size:12px}
+ .format-head strong{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="pen" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4.5-1L21 6.5a2 2 0 0 0 0-3l-.5-.5a2 2 0 0 0-3 0L5 15.5Z"/></symbol>
+ <symbol id="pointer" viewBox="0 0 24 24"><path d="m5 4 15 7-7 2-2 7zM14 14l6 6"/></symbol>
+ <symbol id="test" viewBox="0 0 24 24"><path d="M9 4H5v17h14V4h-4M9 2h6v5H9zM8 14l3 3 5-6"/></symbol>
+ <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 .7 6"/></symbol>
+ <symbol id="goal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="tip" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7v.5"/></symbol>
+ <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+ <symbol id="splitIcon" viewBox="0 0 24 24"><path d="M8 5H3v14h5M16 5h5v14h-5M12 2v3m0 4v5m0 4v4"/></symbol>
+</svg>
+<main data-lesson-root>
+ <header>
+  <h1 id="heading">第 3 張紙，頁碼怎麼<em>從 1 開始</em>？</h1>
+  <div class="tabs" role="group" aria-label="切換練習">
+   <button id="lab" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#pointer"/></svg>動手試</button>
+   <button id="quiz" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#test"/></svg>第 21 題</button>
+  </div>
+ </header>
+ <div class="task"><svg class="icon" aria-hidden="true"><use href="#goal"/></svg>
+  <p id="mission">前言保留 1、2，正文從 1 開始，附錄接著編。</p>
+  <p id="question" hidden>在 Microsoft Word 中，若要更改某一分節的頁碼格式，例如從 1 開始，而其他分節仍保持連續頁碼，應如何操作？</p>
+ </div>
+ <div class="window" id="window">
+  <div class="file">
+   <div class="caption"><span class="w" aria-hidden="true">W</span><span>215 班手搖飲調查.docx</span><span class="sim">Word 操作模擬</span></div>
+   <button id="reset"><svg class="icon" aria-hidden="true"><use href="#resetIcon"/></svg>重來</button>
+  </div>
+  <div class="desk">
+   <div id="groups" class="groups" role="group" aria-label="六張紙的頁碼預覽"></div>
+   <div class="action">
+    <span><svg class="icon" aria-hidden="true"><use href="#tip"/></svg><span id="prompt">點選任一節來設定頁碼</span></span>
+    <button class="textbutton" id="split"><svg class="icon" aria-hidden="true"><use href="#splitIcon"/></svg><span id="toggleText">試試未分節</span></button>
+   </div>
+  </div>
+  <form id="format" class="tools" novalidate>
+   <div class="format-head">
+    <strong id="selection">第 2 節・正文</strong>
+    <div class="crumbs" aria-label="Word 操作路徑">插入 <span>›</span> 頁碼 <span>›</span> <b>頁碼格式</b></div>
+   </div>
+   <div class="settings">
+    <div class="controls" role="group" aria-label="頁碼編排方式">
+     <label class="option"><input type="radio" name="numbering" id="follow" value="follow" checked>接續前一節</label>
+     <div class="option" id="startOption">
+      <label><input type="radio" name="numbering" id="restart" value="restart">起始頁碼</label>
+      <div class="stepper">
+       <button type="button" id="minus" aria-label="起始頁碼減一">−</button>
+       <input id="start" type="number" inputmode="numeric" min="0" max="99" value="1" aria-label="起始頁碼數值">
+       <button type="button" id="plus" aria-label="起始頁碼加一">+</button>
+      </div>
+     </div>
+    </div>
+    <button class="primary" type="submit">確定</button>
+   </div>
+  </form>
+  <div id="choices" class="answers" role="group" aria-labelledby="question" hidden>
+   <button class="answer" data-key="A" aria-pressed="false"><span class="letter">A</span><span><small>頁首及頁尾工具 › 文件資訊</small><strong>設定「文件標題」</strong></span></button>
+   <button class="answer" data-key="B" aria-pressed="false"><span class="letter">B</span><span><small>插入 › 頁碼格式</small><strong>設定起始頁碼</strong></span></button>
+   <button class="answer" data-key="C" aria-pressed="false"><span class="letter">C</span><span><small>頁首頁尾 › 頁碼格式</small><strong>接續前一節</strong></span></button>
+   <button class="answer" data-key="D" aria-pressed="false"><span class="letter">D</span><span><small>頁首及頁尾工具</small><strong>首頁不同</strong></span></button>
+  </div>
+  <div class="message" id="message">
+   <div id="hint" role="status" aria-live="polite" aria-atomic="true"><svg class="icon" aria-hidden="true"><use id="hintIcon" href="#tip"/></svg><p id="result"></p></div>
+   <button id="toQuiz" hidden>挑戰第 21 題 →</button>
+  </div>
+ </div>
+ <div class="more">
+ <details id="guide">
+  <summary>在 Word 裡怎麼做？</summary>
+  <div class="guide">
+   <p style="margin-bottom:8px"><b>練習檔已分好三節。</b>用桌面版 Word 開啟檔案，翻到「票選結果」，直接做第 2 步。</p>
+   <ol>
+    <li><b>先分節。</b>若是自己的文件，在正文和附錄開頭各插入一次「版面配置 › 分隔設定 › 分節符號 › 下一頁」。若該處已有分頁符號，請用分節符號取代它。</li>
+    <li><b>改正文。</b>在正文裡點一下，選「插入 › 頁碼 › 頁碼格式」，勾選「起始頁碼」，輸入 1，再按「確定」。</li>
+    <li><b>看附錄。</b>附錄的「頁碼格式」選「接續前一節」，就會從正文最後一頁的下一號接下去。</li>
+   </ol>
+   <p>本例已在頁尾插入頁碼。若頁尾還是空白，先用「插入 › 頁碼」選顯示位置。若還想更換頁首或頁尾的內容，再調整「連結到前一節」。</p>
+   <p style="margin-top:8px">桌面版 Word 的選單名稱會因版本略有不同。<a href="https://support.microsoft.com/zh-tw/word/customize-page-numbers-and-their-formats-in-different-word-document-sections" target="_blank" rel="noopener noreferrer">Microsoft 分節頁碼說明 ↗</a></p>
+  </div>
+ </details>
+ <a href="word-pages-practice.docx" download="215班手搖飲調查_分節頁碼練習.docx" class="practice"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12M6 9l6 6 6-6M3 16v4h18v-4"/></svg>下載 Word 練習檔</a>
+ </div>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const sectionNames = ['前言','正文','附錄'];
+const titles = ['調查緣起','調查方法','票選結果','甜度分析','調查問卷','原始票數'];
+const strokes = (widths,x,y,step=8) => widths.map((width,i) =>
+  '<rect x="'+x+'" y="'+(y+i*step)+'" width="'+width+'" height="3" rx="1.5" fill="#c4d0e0"/>').join('');
+const drawings = [
+  '<g stroke="#996342" stroke-width="2.5" stroke-linejoin="round"><path d="M70 20 76 3h5l-6 19" fill="#fff1db"/><path d="M51 21h40l-5 45H57Z" fill="#ffefd3"/><path d="M54 33q8 4 17 0t17 0l-4 31H59Z" fill="#edb875" stroke="none"/><rect x="48" y="16" width="46" height="7" rx="3" fill="#fbdfb4"/></g><g fill="#795039"><circle cx="64" cy="57" r="3.4"/><circle cx="73" cy="58" r="3.4"/><circle cx="81" cy="56" r="3.4"/><circle cx="69" cy="50" r="3.4"/><circle cx="77" cy="49" r="3.4"/></g>'+strokes([39,35,38,31,36,26],0,12,9),
+  '<g fill="#6fa8c4"><circle cx="8" cy="12" r="6"/><circle cx="8" cy="35" r="6"/><circle cx="8" cy="58" r="6"/></g>'+[8,31,54].map(y=>strokes([79,58],20,y)).join(''),
+  '<path d="M2 6v57h96" stroke="#aebed2" fill="none" stroke-width="2"/><rect x="12" y="31" width="15" height="31" fill="#8cb8ec"/><rect x="34" y="11" width="15" height="51" fill="#2769bc"/><rect x="56" y="22" width="15" height="40" fill="#36aa9e"/><rect x="78" y="43" width="15" height="19" fill="#f1b263"/>',
+  '<g fill="none" stroke-width="15" transform="rotate(-90 33 36)"><circle cx="33" cy="36" r="23" stroke="#f1b263"/><circle cx="33" cy="36" r="23" stroke="#36aa9e" stroke-dasharray="112 145"/><circle cx="33" cy="36" r="23" stroke="#2769bc" stroke-dasharray="64 145"/></g>'+strokes([28,25,29],71,21,13),
+  [5,24,43].map((y,i)=>'<rect x="3" y="'+y+'" width="10" height="10" rx="2" stroke="#7a98b9" stroke-width="2" fill="none"/>'+strokes([i===2?49:73],22,y+4)).join('')+'<path d="m4 27 4 5 10-12" fill="none" stroke="#158574" stroke-width="3"/>'+strokes([93],2,64),
+  '<rect x="2" y="5" width="96" height="59" fill="#f5f8fe" stroke="#b0c1d6"/><path fill="#85addb" d="M2 5h96v13H2z"/><path d="M2 33h96M2 48h96M45 18v46M72 18v46" fill="none" stroke="#b0c1d6"/>'+[24,39,54].map(y=>strokes([28],9,y)+strokes([12],52,y)+strokes([12],79,y)).join('')
+];
+// 每兩張紙是一節。null 表示接續，0 也是合法的起始頁碼。
+const original = () => [1,null,null];
+let settings = original(), selected = 1, wholeStart = 1;
+let divided = true, testing = false, choice = '';
+const labTitle = el('heading').innerHTML;
+const mission = el('mission').textContent;
+const groups = sectionNames.map((name,i)=>{
+  const button = document.createElement('button');
+  button.className = 'pair';
+  button.innerHTML = '<span class="headline"><b><svg class="icon pencil" aria-hidden="true"><use href="#pen"/></svg><span class="name"></span></b><span class="rule"></span></span>'+
+    '<span class="sheets">'+[2*i,2*i+1].map(k =>
+      '<span class="paper"><span class="docfield">手搖飲調查</span><span class="title">'+titles[k]+'</span>'+
+      '<svg class="illustration" viewBox="0 0 100 72" aria-hidden="true">'+drawings[k]+'</svg>'+
+      '<span class="pagefoot"><span class="num"></span></span></span>').join('')+'</span>';
+  el('groups').append(button);
+  button.addEventListener('click',()=>{
+    if(testing || !divided || i===selected) return;
+    selected = i;
+    render();
+    explain();
+  });
+  return button;
+});
+const papers = [...document.querySelectorAll('.paper')];
+const answers = [...document.querySelectorAll('.answer')];
+const splitMode = () => testing || divided;
+const active = () => testing ? 1 : (divided ? selected : 0);
+function numbers(){
+  const rules = testing ? [1, choice==='B'?1:null, null] : (divided ? settings : [wholeStart,null,null]);
+  const pages = [];
+  for (const rule of rules){
+    const first = rule === null ? pages[pages.length-1]+1 : rule;
+    pages.push(first,first+1);
+  }
+  return {pages,rules};
+}
+function render(){
+  const {pages,rules} = numbers(), split = splitMode(), which = active();
+  el('window').classList.toggle('single',!split);
+  el('window').classList.toggle('testing',testing);
+  el('lab').setAttribute('aria-pressed',String(!testing));
+  el('quiz').setAttribute('aria-pressed',String(testing));
+  el('mission').hidden = el('format').hidden = el('split').hidden = testing;
+  el('question').hidden = el('choices').hidden = !testing;
+  el('heading').innerHTML = testing ? '第 21 題｜Word 分節與頁碼' : (split ? labTitle : '沒有分節，會從哪張紙開始改？');
+  el('mission').textContent = split ? mission : '把起始頁碼改成 5，看看正文會從幾開始。';
+  el('toggleText').textContent = split ? '試試未分節' : '回到已分節';
+  el('prompt').textContent = testing ? ({
+    A:'頁首出現標題，頁碼沒變。',B:'正文從 1 開始，附錄接著從 3 開始。',C:'正文接在 2 後面，仍然從 3 開始。',D:'第 3 張沒顯示頁碼，第 4 張仍是 4。'
+  }[choice] || '選一個操作，看正文的頁碼怎麼變。') : (split ? '點選任一節來設定頁碼' : '整份報告只有一節');
+  groups.forEach((button,i)=>{
+    button.setAttribute('aria-pressed',String(split ? which===i : true));
+    button.setAttribute('aria-disabled',String(testing || !split));
+    button.tabIndex = testing || !split ? -1 : 0;
+    const name = (split ? '第 '+(i+1)+' 節・' : '') + sectionNames[i];
+    const rule = rules[i]===null ? '接續前一節' : '從 '+rules[i]+' 開始';
+    button.querySelector('.name').textContent = name;
+    button.querySelector('.rule').textContent = rule;
+    const pair = (testing && choice==='D' && i===1) ? '首頁未顯示、4' : pages.slice(i*2,i*2+2).join('、');
+    button.setAttribute('aria-label',name+'，'+(split ? rule+'，' : '')+'頁碼 '+pair);
+  });
+  papers.forEach((paper,i)=>{
+    const body = i===2 || i===3;
+    const omit = testing && choice==='D' && i===2;
+    const field = testing && choice==='A' && body;
+    const mark = testing && body && (choice==='C'||choice==='D');
+    const changed = pages[i]!==i+1;
+    const number = paper.querySelector('.num');
+    const old = number.textContent;
+    const current = omit ? '–' : String(pages[i]);
+    paper.classList.toggle('field',field);
+    paper.classList.toggle('mark',mark);
+    paper.classList.toggle('changed',changed);
+    number.textContent = current;
+    number.classList.toggle('empty',omit);
+    number.classList.toggle('triple',current.length===3);
+    if(old && old!==current){
+      number.classList.remove('flip');
+      void number.offsetWidth;
+      number.classList.add('flip');
+    }
+  });
+  answers.forEach(a=>a.setAttribute('aria-pressed',String(a.dataset.key===choice)));
+  el('selection').textContent = split ? '第 '+(which+1)+' 節・'+sectionNames[which] : '整份文件';
+  el('follow').disabled = which===0;
+  el('follow').checked = rules[which]===null;
+  el('restart').checked = !el('follow').checked;
+  el('start').value = rules[which] ?? 1;
+  stepBounds();
+}
+function tell(text,kind='info',offer=false){
+  el('message').dataset.kind = kind;
+  el('hintIcon').setAttribute('href',kind==='good'?'#done':'#tip');
+  el('result').textContent = text;
+  el('toQuiz').hidden = !offer;
+}
+function explain(){
+  if(!divided) return tell('沒有分節符號，Word 會從第一張紙開始編號。');
+  const {pages} = numbers();
+  if(selected===0) return tell('這是第一節，前面沒有其他節。改改起始頁碼，觀察後面兩節。');
+  const start = selected*2;
+  if(settings[selected]===null) tell(sectionNames[selected]+'接著'+sectionNames[selected-1]+'的 '+pages[start-1]+'，所以從 '+pages[start]+' 開始。試著換個設定，再按「確定」。');
+  else tell(sectionNames[selected]+'指定從 '+pages[start]+' 開始。改選「接續前一節」再按「確定」，看看會變成幾。');
+}
+function feedback(){
+  const {pages} = numbers();
+  if(!divided) return tell('第一張紙從 '+pages[0]+' 開始，第三張就是 '+pages[2]+'。回到已分節，才能單獨設定正文。');
+  if(settings[0]===1 && settings[1]===1 && settings[2]===null) {
+    return tell('成功！前言仍是 1、2，正文從 1 重編，附錄接著變成 3、4。','good',true);
+  }
+  if(selected===1 && settings[1]===null) return tell('「接續前一節」會接在 '+pages[1]+' 後面，正文就從 '+pages[2]+' 開始。想從 1 開始，試試「起始頁碼」。','try');
+  if(settings[0]!==1) return tell('前言現在從 '+pages[0]+' 開始。點第 1 節，把起始頁碼改回 1。','try');
+  if(settings[1]!==1) {
+    const appendix = settings[2]===null ? '附錄接著從 '+pages[4]+' 開始。' : '附錄已指定從 '+pages[4]+' 開始。';
+    return tell('正文是 '+pages[2]+'、'+pages[3]+'，'+appendix+'要完成任務，點第 2 節，將起始頁碼設為 1。');
+  }
+  tell('正文已從 1 開始。附錄目前指定從 '+pages[4]+' 開始，請在第 3 節選「接續前一節」。','try');
+}
+function stepBounds(){
+  const n = el('start').valueAsNumber;
+  el('minus').disabled = n<=0;
+  el('plus').disabled = n>=99;
+}
+function chooseStart(){
+  el('restart').checked = true;
+  stepBounds();
+}
+el('startOption').addEventListener('click',chooseStart);
+el('start').addEventListener('focus',chooseStart);
+el('start').addEventListener('input',chooseStart);
+for(const [id,delta] of [['minus',-1],['plus',1]]){
+  el(id).onclick = ()=>{
+    const n = el('start').valueAsNumber;
+    el('start').value = Math.max(0,Math.min(99,(Number.isFinite(n)?Math.trunc(n):1)+delta));
+    chooseStart();
+  };
+}
+el('format').onsubmit = event =>{
+  event.preventDefault();
+  const n = el('start').valueAsNumber;
+  if(el('restart').checked && (!Number.isInteger(n) || n<0 || n>99)) {
+    tell('這個練習請輸入 0 到 99 的整數。','try');
+    el('start').focus();
+    return;
+  }
+  if(divided) settings[selected] = el('follow').checked ? null : n;
+  else wholeStart = n;
+  render();
+  feedback();
+};
+el('split').onclick = ()=>{
+  divided = !divided;
+  render();
+  explain();
+};
+const responses = {
+  A:'A 加入的是文件標題。看正文上方多了「手搖飲調查」，下方的頁碼仍是 3、4。再試一次。',
+  B:'答對了！在正文選「插入 › 頁碼 › 頁碼格式」，將起始頁碼設為 1。附錄維持「接續前一節」，就從 3 開始。',
+  C:'C 讓正文接著前言的 2，所以會從 3 開始。要讓正文重新編號，換一個設定試試。',
+  D:'D 讓本節首頁使用不同的頁首和頁尾。這裡首頁的頁尾留白，這一頁仍算第 3 頁，下一頁依舊是 4。'
+};
+function showQuiz(){
+  render();
+  if(choice) tell(responses[choice],choice==='B'?'good':'try');
+  else tell('試試四個選項。每次都從原稿開始，不會改到「動手試」的設定。');
+}
+answers.forEach(button=>button.onclick=()=>{
+  choice = button.dataset.key;
+  showQuiz();
+});
+el('lab').onclick = ()=>{
+  if(!testing) return;
+  testing = false;
+  render();
+  explain();
+};
+el('quiz').onclick = ()=>{
+  if(testing) return;
+  testing = true;
+  el('guide').open = false;
+  showQuiz();
+};
+el('toQuiz').onclick = ()=>{
+  el('quiz').click();
+  el('quiz').focus({preventScroll:true});
+  el('heading').scrollIntoView({block:'start'});
+};
+el('reset').onclick = ()=>{
+  if(testing){
+    choice = '';
+    showQuiz();
+  }else{
+    selected = 1;
+    settings = original();
+    divided = true;
+    wholeStart = 1;
+    render();
+    explain();
+  }
+};
+render();
+explain();
+</script>
+</body>
+</html>
