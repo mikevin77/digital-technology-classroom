@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word 目錄更新與自訂｜毛毛桑的數位科技教室</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f6fe;color:#16365c;font-family:system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1060px;margin:auto;padding:clamp(10px,2vw,24px)}
+h1{font-size:clamp(19px,3.15vw,30px);line-height:1.4;margin:0 0 15px}
+@media(max-width:520px){main{padding:9px 4px}h1{margin:0 4px 10px}}
+</style>
+<style>
+#wtlab{--paper:#fff;--desk:#edf0f4;--ribbon:#f8f9fc;--ink:#182538;--gray:#506076;--line:#d1d9e5;--word:#21599c;--brand:#174e98;--soft:#e4efff;--call:#145db9;--warn:#963c0b;--wash:#ffebce;--ok:#096345;--mint:#ddf5e9;--on:#fff;--shadow:#172e4a24;color:var(--ink);font:15px/1.5 'Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif;container-type:inline-size}
+#wtlab *{box-sizing:border-box}
+#wtlab [hidden]{display:none!important}
+#wtlab .window{border-radius:10px;background:var(--desk);position:relative;isolation:isolate}
+#wtlab button{appearance:none;color:inherit;font:inherit;background:transparent;margin:0;border:1px solid transparent;border-radius:5px;padding:6px 11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;letter-spacing:normal;white-space:normal}
+#wtlab button:hover{background:var(--soft);border-color:var(--brand);color:var(--brand)}
+#wtlab button:active{transform:translateY(1px)}
+#wtlab .blue{color:var(--on);background:var(--call);border-color:var(--call);font-weight:600}
+#wtlab .blue:hover{background:var(--word);color:var(--on)}
+#wtlab .titlebar{display:flex;align-items:center;gap:11px;background:var(--word);color:var(--on);border-radius:10px 10px 0 0;padding:11px 15px;font-size:14px;min-height:50px}
+#wtlab .logo{background:linear-gradient(180deg,#3381e4,#12458c);box-shadow:0 1px 4px #081e4880;display:grid;place-items:center;width:28px;height:28px;border-radius:4px;font:bold 19px/1 'Segoe UI',sans-serif;flex:none}
+#wtlab .sim{font-size:13px;border-left:1px solid #ffffff70;padding-left:12px;color:#eef6ff}
+#wtlab .tools{display:grid;grid-template-columns:1fr 1.17fr .78fr 1.1fr;padding:9px 4px;background:var(--ribbon);border:1px solid var(--line);border-top:0;gap:0}
+#wtlab .tool{display:flex;flex-direction:column;align-items:center;gap:4px;padding:3px 4px;border-radius:4px;min-height:62px;font-weight:600;position:relative}
+#wtlab .tool+.tool:before{content:"";position:absolute;top:7px;bottom:7px;left:-1px;border-left:1px solid var(--line)}
+#wtlab .path{font-size:13px;color:var(--gray);font-weight:400}
+#wtlab .command{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#wtlab .letter{font:600 14px/1 "Segoe UI",sans-serif;background:var(--soft);color:var(--brand);border-radius:4px;border:1px solid color-mix(in srgb,var(--brand) 28%,transparent);display:grid;place-items:center;width:24px;height:24px}
+#wtlab .tool:hover .letter,#wtlab .tool.chosen .letter{color:var(--on);background:var(--call)}
+#wtlab .tool.chosen{color:var(--brand);background:var(--soft)}
+#wtlab kbd{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-bottom:3px solid var(--line);border-radius:5px;padding:2px 12px;font:600 15px/1.2 'Segoe UI',sans-serif}
+#wtlab .spread{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2cqw,22px);padding:clamp(10px,2cqw,22px);border-inline:1px solid var(--line)}
+#wtlab .sheet{background:var(--paper);box-shadow:0 1px 4px var(--shadow);border:1px solid var(--line);padding:clamp(10px,2.2cqw,24px);min-width:0;position:relative}
+#wtlab .sheethead{display:flex;align-items:center;justify-content:space-between;gap:3px;min-height:43px;margin:0 0 11px;border-bottom:1px solid var(--line);padding-bottom:10px}
+#wtlab .docname{font-size:clamp(18px,2.6cqw,23px);letter-spacing:.08em;font-weight:600;color:var(--brand);white-space:nowrap}
+#wtlab .badge{color:var(--ok);background:var(--mint);font-size:13px;padding:3px 8px;border-radius:4px;font-weight:500;white-space:nowrap}
+#wtlab .badge.diff{background:var(--wash);color:var(--warn)}
+#wtlab #wt-edit{font-size:14px;padding:5px 10px;min-height:33px}
+#wtlab #wt-edit:not(.blue){border-color:var(--line);color:var(--brand)}
+#wtlab .entry{display:flex;align-items:baseline;white-space:nowrap;gap:4px;font-size:clamp(15px,2.15cqw,19px);padding:9px 0;letter-spacing:0;font-variant-numeric:tabular-nums}
+#wtlab .chapter{color:var(--gray);font-size:.9em;margin-right:3px}
+#wtlab .num,#wtlab .name{padding:1px 3px;border-radius:3px}
+#wtlab .num{font-weight:600;min-width:1.45em;text-align:center}
+#wtlab .lead{flex:1;min-width:4px}
+#wtlab .toc .lead,#wtlab .sample .lead{border-bottom:2px dotted var(--gray);transform:translateY(-2px)}
+#wtlab .bodyrows .num{color:var(--gray);font-size:.92em;font-weight:500}
+#wtlab .toc .outdated{color:var(--warn);background:var(--wash);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+#wtlab .bodyrows .actual{color:var(--brand);background:var(--soft);font-weight:600}
+#wtlab .fresh{color:var(--ok);background:var(--mint)}
+#wtlab .toc{display:block;width:100%;padding:0;text-align:left;border:0;border-radius:1px}
+#wtlab .toc:hover{color:inherit;background:var(--ribbon);box-shadow:0 0 0 3px var(--ribbon)}
+#wtlab .toc:focus-visible,#wtlab .toc.selected{background:var(--ribbon);box-shadow:0 0 0 1px var(--line)}
+#wtlab .foot{border:1px solid var(--line);background:var(--paper);border-radius:0 0 10px 10px;display:flex;align-items:center;gap:12px;padding:11px 16px;justify-content:space-between}
+#wtlab .feedback{display:flex;gap:8px;align-items:center;font-weight:500}
+#wtlab .feedback[data-kind=diff]{color:var(--warn)}
+#wtlab .feedback[data-kind=good]{color:var(--ok)}
+#wtlab #wt-quiz{border-color:var(--line);color:var(--brand);white-space:nowrap;font-weight:600}
+#wtlab .veil{position:absolute;inset:0;z-index:4;background:#0a1d3938;border-radius:10px;display:grid;place-items:center;padding:7px}
+#wtlab .popup{width:min(368px,100%);background:var(--ribbon);color:var(--ink);box-shadow:0 8px 28px #091d4540;border-radius:8px;border:1px solid var(--line);overflow:hidden}
+#wtlab .popuphead{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--paper);font-size:16px;padding:5px 6px 5px 16px;border-bottom:1px solid var(--line);font-weight:600}
+#wtlab .popuphead button{padding:0 10px;font-size:20px}
+#wtlab .popbody{padding:14px 18px 16px}
+#wtlab .actions{margin-top:14px;display:flex;gap:8px;justify-content:flex-end}
+#wtlab .actions button{min-width:76px}
+#wtlab .plain{border-color:var(--line);background:var(--paper)}
+#wtlab .opt{display:flex;gap:8px;align-items:center;padding:8px 0}
+#wtlab input{width:17px;height:17px;accent-color:var(--call);margin:0}
+#wtlab .sample{background:var(--paper);border:1px solid var(--line);padding:8px 12px;margin:5px 0 10px}
+#wtlab .sample .entry{font-size:15px;padding:4px 0}
+
+#wtlab .sample[data-leader=dashed] .lead{border-bottom-style:dashed}
+#wtlab .sample[data-leader=solid] .lead{border-bottom:1px solid var(--gray)}
+#wtlab .sample[data-leader=none] .lead{border-color:transparent}
+#wtlab .sample.nopg .lead,#wtlab .sample.nopg .num{display:none}
+#wtlab .setting{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#wtlab select{background:var(--paper);border:1px solid var(--line);color:inherit;font:inherit;border-radius:4px;min-height:36px;padding:4px 8px;min-width:100px}
+#wtlab .small{color:var(--gray);font-size:13px}
+#wtlab .answers{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+#wtlab .answers button{justify-content:flex-start;padding:6px;font-size:14px}
+#wtlab #wt-result{min-height:24px;font-weight:500}
+#wtlab #wt-result[data-kind=diff]{color:var(--warn)}
+#wtlab #wt-result[data-kind=good]{color:var(--ok)}
+#wtlab .veil.menu{background:transparent;justify-items:start;padding-inline-start:7%}
+#wtlab .menu .popup{width:auto;background:var(--paper)}
+#wtlab .menu .popuphead{display:none}
+#wtlab #wt-context{padding:4px}
+#wtlab #wt-context button{padding:8px 15px}
+#wtlab .mobile{display:none}
+@media(prefers-reduced-motion:no-preference){#wtlab .changed{animation:wtmove .38s ease-out}@keyframes wtmove{from{transform:translateY(-6px) scale(1.07)}to{transform:translateY(0) scale(1)}}}
+@container (max-width:640px){
+#wtlab .tools{grid-template-columns:1fr 1fr;padding:4px}
+#wtlab .tool{min-height:58px;gap:2px;padding:4px}
+#wtlab .tool:nth-child(3):before{display:none}
+#wtlab .tool:nth-child(n+3){border-top:1px solid var(--line);border-radius:0}
+#wtlab .sheet{padding:10px}
+#wtlab .entry{gap:2px}
+#wtlab .chapter{margin-right:0}
+#wtlab .foot{font-size:14px;padding:10px}
+#wtlab .sim{display:none}
+#wtlab .titlebar{font-size:13px}
+#wtlab .bodyrows .unit{display:none}
+}
+@container (max-width:515px){
+#wtlab .spread{gap:6px;padding:8px 6px}
+#wtlab .sheet{padding:8px}
+#wtlab .sheethead{flex-direction:column;gap:5px;min-height:78px;justify-content:space-between;margin-bottom:4px;padding-bottom:7px}
+#wtlab .chapter{display:none}
+#wtlab .entry{font-size:15px;padding:8px 0;gap:2px}
+#wtlab .name,#wtlab .num{padding:1px 2px}
+#wtlab .bodyrows .num{font-size:1em}
+#wtlab .foot{gap:6px}
+#wtlab #wt-quiz{padding:6px 8px}
+#wtlab .feedback{gap:4px}
+#wtlab .bio{display:none}
+#wtlab .titlebar{padding-left:10px;gap:6px}
+}
+@container (max-width:375px){
+#wtlab .titlebar{padding-right:10px}
+#wtlab .titlebar .extra{display:none}
+#wtlab .name,#wtlab .num{padding:1px}
+#wtlab .entry{font-size:14px}
+#wtlab .sheet{padding:6px}
+#wtlab .tool{font-size:14px}
+#wtlab .command{gap:5px}
+#wtlab .path{font-size:12px}
+#wtlab .popbody{padding:10px}
+#wtlab .answers{grid-template-columns:1fr}
+#wtlab .answers button{padding:6px 12px}
+}
+@media(pointer:coarse){
+#wtlab button,#wtlab #wt-edit,#wtlab .opt,#wtlab select{min-height:44px}
+#wtlab select{font-size:16px}
+}
+
+#wtlab .cursor-interaction{cursor:pointer}
+#wtlab .tool:focus-visible,#wtlab button:focus-visible,#wtlab input:focus-visible,#wtlab select:focus-visible{outline:3px solid #1970da;outline-offset:2px}
+#wtlab .foot{min-height:68px}
+#wtlab .veil{min-height:0}
+#wtlab .popup{font-size:16px}
+#wtlab .sheethead .badge{font-size:14px}
+#wtlab .titlebar{font-size:15px}
+#wtlab .tool{font-size:16px}
+#wtlab .path{font-size:14px}
+#wtlab .window{border:1px solid #d5deeb}
+#wtlab #wt-edit{min-height:40px;font-size:15px}
+#wtlab .entry{align-items:baseline}
+#wtlab .bodyrows .entry{line-height:1.5}
+#wtlab .bodyrows .num{font-size:1em}
+#wtlab .sample .lead{min-width:18px}
+@container (min-width:720px){
+ #wtlab .tool{font-size:17px}
+ #wtlab .feedback,#wtlab #wt-quiz,#wtlab #wt-edit{font-size:16px}
+ #wtlab .sheethead{min-height:54px}
+ #wtlab .entry{padding-block:12px}
+}
+@container (max-width:515px){
+ #wtlab .sheethead{min-height:80px}
+ #wtlab .foot{min-height:80px}
+ #wtlab .tool{font-size:14px}
+ #wtlab .path{font-size:13px}
+ #wtlab .sheethead .badge{font-size:13px}
+ #wtlab .titlebar{font-size:14px}
+ #wtlab .entry{gap:1px}
+}
+@container (max-width:342px){
+ #wtlab .entry{font-size:13px}
+ #wtlab .sheet{padding:6px 3px}
+ #wtlab .spread{padding:7px 3px;gap:4px}
+ #wtlab .tool{font-size:13px}
+ #wtlab .path{font-size:12px}
+ #wtlab .feedback{font-size:13px}
+ #wtlab .sample .entry{font-size:14px}
+}
+</style>
+</head>
+<body>
+<main data-lesson-root>
+<h1>報告改了，目錄會跟著變嗎？</h1>
+<div id="wtlab" lang="zh-Hant-TW">
+
+<div class="window">
+  <div id="wt-main">
+    <div class="titlebar"><span class="logo" aria-hidden="true">W</span><span><span class="extra">215 班</span>手搖飲調查.docx</span><span class="sim">Word 操作模擬</span></div>
+    <div class="tools" role="group" aria-label="試試第 19 題　Word 目錄的四個操作">
+      <button type="button" class="tool cursor-interaction" data-op="A"><span class="path">參考資料</span><span class="command"><span class="letter">A</span>更新目錄</span></button>
+      <button type="button" class="tool cursor-interaction" data-op="B"><span class="path">在目錄按右鍵</span><span class="command"><span class="letter">B</span>更新功能變數</span></button>
+      <button type="button" class="tool cursor-interaction" data-op="C"><span class="path">點進目錄</span><span class="command"><span class="letter">C</span><kbd>F9</kbd></span></button>
+      <button type="button" class="tool cursor-interaction" data-op="D"><span class="path">參考資料 › 目錄</span><span class="command"><span class="letter">D</span>自訂目錄…</span></button>
+    </div>
+    <div class="spread">
+      <section class="sheet" id="wt-left" aria-label="自動目錄">
+        <div class="sheethead"><span class="docname">目錄</span><span class="badge" id="wt-match">✓ 與本文相符</span></div>
+        <button class="toc cursor-interaction" type="button" aria-label="選取目錄，可按 F9 或按滑鼠右鍵" id="wt-toc"></button>
+      </section>
+      <section class="sheet" aria-label="報告本文的章節與起始頁">
+        <div class="sheethead"><span class="docname">本文</span><button id="wt-edit" class="blue cursor-interaction" type="button"><span>修改報告</span></button></div>
+        <div class="bodyrows" id="wt-body"></div>
+      </section>
+    </div>
+    <div class="foot">
+      <div class="feedback" id="wt-status" role="status" aria-live="polite">先按「修改報告」，幫第二章加 2 頁、第三章改名。</div>
+      <button class="cursor-interaction" id="wt-quiz" type="button">考考我</button>
+    </div>
+  </div>
+  <div id="wt-veil" class="veil" hidden>
+    <div class="popup" role="dialog" aria-modal="true" aria-labelledby="wt-dtitle">
+      <div class="popuphead"><span id="wt-dtitle"></span><button type="button" class="cursor-interaction" id="wt-x" aria-label="關閉">×</button></div>
+      <div id="wt-update" class="popbody" hidden>
+        <label class="opt cursor-interaction"><input type="radio" name="wt-mode" id="wt-pages" checked>只更新頁碼</label>
+        <label class="opt cursor-interaction"><input type="radio" name="wt-mode" id="wt-all">更新整個目錄</label>
+        <div class="actions"><button type="button" class="blue cursor-interaction" id="wt-apply">確定</button><button type="button" class="plain cursor-interaction" data-close>取消</button></div>
+      </div>
+      <div id="wt-custom" class="popbody" hidden>
+        <div class="small">列印預覽（試著把點線改成實線）</div>
+        <div class="sample" id="wt-sample">
+          <div class="entry"><span>第一章　研究動機</span><span class="lead"></span><span class="num">1</span></div>
+          <div class="entry"><span>第二章　研究方法</span><span class="lead"></span><span class="num">3</span></div>
+        </div>
+        <label class="setting">前置字元<select id="wt-style" class="cursor-interaction"><option value="dotted">⋯⋯ 點線</option><option value="dashed">- - - 虛線</option><option value="solid">—— 實線</option><option value="none">無</option></select></label>
+        <label class="opt cursor-interaction"><input type="checkbox" checked id="wt-show">顯示頁碼</label>
+        <div class="actions"><button type="button" class="blue cursor-interaction" id="wt-back">關閉預覽</button></div>
+      </div>
+      <div id="wt-context" hidden><button type="button" class="cursor-interaction" id="wt-field">更新功能變數</button></div>
+      <div id="wt-test" class="popbody" hidden>
+        <div>修改報告後，哪個操作<strong>無法直接更新</strong>目錄內容？</div>
+        <div class="answers">
+          <button type="button" class="plain cursor-interaction" data-answer="A"><span class="letter">A</span>更新目錄</button>
+          <button type="button" class="plain cursor-interaction" data-answer="B"><span class="letter">B</span>更新功能變數</button>
+          <button type="button" class="plain cursor-interaction" data-answer="C"><span class="letter">C</span>按 F9</button>
+          <button type="button" class="plain cursor-interaction" data-answer="D"><span class="letter">D</span>自訂目錄</button>
+        </div>
+        <div id="wt-result" role="status" aria-live="polite"></div>
+        <div class="actions"><button type="button" data-close class="plain cursor-interaction">回到報告</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('wtlab'),get=id=>root.querySelector('#wt-'+id);
+const old=[['研究動機',1],['研究方法',3],['問卷分析',5],['研究結論',8]];
+const revised=[['研究動機',1],['研究方法',3],['消費行為分析',7],['研究結論',10]];
+let content=old,toc=old,layer='',last=null,cmd='';
+const tell=(s,k='')=>{get('status').textContent=s;get('status').dataset.kind=k};
+const pick=c=>{cmd=c;root.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('chosen',b.dataset.op===c))};
+function draw(previous=null){
+ let count=0;
+ function rows(ary,left){
+ return ary.map(([name,p],i)=>{
+ const entry=document.createElement('span');entry.className='entry';
+ function cell(type,value,idx){
+ const el=document.createElement('span');el.className=type;
+ const mismatch=toc[i][idx]!==content[i][idx],change=previous&&previous[i][idx]!==ary[i][idx];
+ if(mismatch){el.classList.add(left?'outdated':'actual');if(left)count++}
+ if(change){el.classList.add('changed');if(left&&!mismatch)el.classList.add('fresh')}
+ if(!left&&idx===1)el.innerHTML='<span class="unit">第 </span>'+value+'<span class="unit"> 頁</span>';
+ else el.textContent=value;
+ entry.append(el);
+ }
+ const chapter=document.createElement('span');chapter.className='chapter';chapter.textContent='第'+'一二三四'[i]+'章';entry.append(chapter);
+ cell('name',name,0);
+ const lead=document.createElement('span');lead.className='lead';entry.append(lead);
+ cell('num',p,1);
+ return entry;
+ });
+ }
+ get('toc').replaceChildren(...rows(toc,true));get('body').replaceChildren(...rows(content,false));
+ get('match').classList.toggle('diff',!!count);
+ get('match').textContent=count?count+' 處不同':'✓ 與本文相符';
+ get('edit').querySelector('span').textContent=content===old?'修改報告':count?'還原報告':'再試一次';
+ get('edit').classList.toggle('blue',content===old||!count);
+ return count;
+}
+function selectTOC(on){get('toc').classList.toggle('selected',on)}
+get('edit').onclick=()=>{
+ pick('');selectTOC(false);
+ if(content===old){
+ content=revised;draw(old);tell('試試 A～D，讓左邊的目錄跟右邊的本文一致。','diff');
+ }else if(get('match').classList.contains('diff')){
+ toc=content=old;draw();tell('先按「修改報告」，幫第二章加 2 頁、第三章改名。');
+ }else{
+ toc=old;draw();tell('換一種方法，讓目錄跟本文一致。','diff');
+ }
+};
+function show(mode,title,focus){
+ if(!layer)last=document.activeElement;
+ layer=mode;get('main').inert=true;
+ get('veil').hidden=false;get('veil').classList.toggle('menu',mode==='context');
+ get('dtitle').textContent=title;
+ ['context','custom','update','test'].forEach(id=>get(id).hidden=id!==mode);
+ get(focus).focus({preventScroll:true});
+}
+function hide(){
+ const was=layer;layer='';get('veil').hidden=true;get('main').inert=false;
+ if(last&&last.isConnected&&root.contains(last))last.focus({preventScroll:true});
+ if(was==='custom')tell('D 讓你預覽目錄外觀。試試看，哪些按鈕會開啟「更新目錄」？');
+}
+function openOption(c){
+ selectTOC(false);pick(c);
+ if(c==='D'){
+ get('style').value='dotted';get('show').checked=true;preview();
+ show('custom','自訂目錄','style');
+ }else{
+ get('pages').checked=true;show('update','更新目錄','pages');
+ }
+}
+root.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>openOption(b.dataset.op));
+get('apply').onclick=()=>{
+ const full=get('all').checked,prev=toc;
+ toc=content.map(([t,p],i)=>[full?t:toc[i][0],p]);
+ hide();const n=draw(prev);
+ if(n)tell('頁碼對了！再試一次，這回連第三章的標題也要改。','diff');
+ else if(content===old)tell(cmd+' 開啟了「更新目錄」。先修改報告，就能看見差異。');
+ else tell('✓ '+cmd+' 更新成功！第三章「消費行為分析」在第 7 頁。','good');
+};
+function preview(){
+ get('sample').dataset.leader=get('style').value;
+ get('sample').classList.toggle('nopg',!get('show').checked);
+ get('style').disabled=!get('show').checked;
+}
+get('show').onchange=preview;get('style').onchange=preview;
+get('toc').onblur=()=>selectTOC(false);
+get('toc').onclick=()=>{get('toc').focus({preventScroll:true});selectTOC(true);pick('');tell('已選取目錄，可按 F9 或滑鼠右鍵，也可以點上方的 B 或 C。')};
+get('left').oncontextmenu=e=>{e.preventDefault();get('toc').focus({preventScroll:true});selectTOC(true);show('context','目錄快顯功能表','field')};
+get('field').onclick=()=>openOption('B');
+get('quiz').onclick=()=>{get('result').textContent='';show('test','第 19 題　Word 目錄','x')};
+root.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{
+ const answer=b.dataset.answer,ok=answer==='D';
+ get('result').dataset.kind=ok?'good':'diff';
+ get('result').textContent=ok?'答對了！D 開啟格式設定，A、B、C 都能叫出「更新目錄」。':answer+' 可以叫出「更新目錄」，再選一次。';
+});
+get('veil').onclick=e=>{if(e.target===get('veil'))hide()};
+root.querySelectorAll('[data-close],#wt-x,#wt-back').forEach(b=>b.onclick=hide);
+root.addEventListener('keydown',e=>{
+ if(layer){
+ if(e.key==='Escape'){e.preventDefault();hide()}
+ else if(layer==='update'&&e.key==='Enter'&&e.target.type==='radio'){e.preventDefault();get('apply').click()}
+ }else if(e.key==='F9'&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&!e.metaKey){
+ e.preventDefault();
+ if(e.target===get('toc'))openOption('C');
+ else tell('先點一下目錄，再按 F9。');
+ }
+});
+
+draw();
+})();
+</script>
+</div>
+</main>
+</body>
+</html>
