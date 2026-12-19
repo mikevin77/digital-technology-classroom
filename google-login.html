@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Google 帳戶的四種登入方式｜數應第 7 章</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#163451;font:17px/1.65 system-ui,"Microsoft JhengHei",sans-serif}main{padding:clamp(12px,3vw,32px);max-width:1120px;margin:auto}header{border-radius:18px;background:#14365a;color:white;padding:22px}small{color:#88e5d6;font-weight:bold;letter-spacing:.08em}h1,h2,p{margin:6px 0 12px}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:22px}button,a{font:inherit;color:#12577b;font-weight:650}button{cursor:pointer;background:white;border:1px solid #bdcede;border-radius:10px;padding:10px}button:hover{border-color:#09766d;background:#e4f7f3}button[aria-pressed=true],.action{background:#096e67;color:white}.action:hover{background:#12544e}nav,#answers,.codes{display:grid;gap:8px;grid-template-columns:repeat(4,1fr);margin:16px 0}article,section,details{padding:clamp(14px,2vw,24px);border:1px solid #d9e3ec;border-radius:16px;background:white;margin-bottom:16px}article{display:grid;grid-template-columns:1fr 1fr;gap:20px}figure{margin:0;text-align:center;align-self:center}img{width:100%;height:320px;object-fit:contain;display:block}figcaption,footer{font-size:14px;color:#496278}aside{background:#e8f7f4;border-left:4px solid #12867b;padding:14px;margin:12px 0}output{display:block;font-weight:bold;color:#09645d;margin-top:8px}.codes{grid-template-columns:1fr 1fr}.codes button{padding:4px;font:16px/1.6 monospace}button:disabled{text-decoration:line-through;color:#677887;background:#eee;cursor:default}summary{cursor:pointer;font-weight:bold}strong{color:#09675f}progress{width:100%;accent-color:#08766f}b{font-variant-numeric:tabular-nums}footer a{display:inline-block;margin-right:12px}#answers{grid-template-columns:1fr 1fr}
+@media(max-width:780px){article{grid-template-columns:1fr}nav{grid-template-columns:1fr 1fr}img{height:auto;max-height:310px}body{font-size:16px}}
+</style>
+<main><header><small>數位科技應用　／　第 7 章</small><h1>手機不見了，還能登入 Google 嗎？</h1>你在電腦教室要交作業，卻卡在登入畫面。先看看四種方式各需要什麼。</header>
+<nav aria-label="登入方式"></nav>
+<article><div><strong id="tag"></strong><h2 id="title"></h2><p id="story"></p><aside id="hint"></aside><div id="try"></div><output id="msg"></output></div>
+<figure><a id="full" target="_blank" rel="noopener"><img id="shot"></a><figcaption><span id="caption"></span><br>點圖放大｜<a target="_blank" rel="noopener" id="source"></a></figcaption></figure></article>
+<p>操作皆為模擬，請勿提供自己的驗證碼。實際畫面依裝置與版本而異。</p>
+<section><h2>換你判斷｜現在該用哪一種？</h2><strong id="score"></strong><p id="question"></p><div id="answers"></div><output id="result"></output><button id="next" class="action" hidden>下一題 →</button></section>
+<details><summary>回到第 13 題｜為什麼「不包含哪一項」有爭議？</summary>
+<p>若題目問「哪一項不需要讀取或輸入數字驗證碼？」答案就是 <strong>C 指紋辨識</strong>。A 等簡訊、B 看 App、D 找預先保存的備用碼。</p><p>原題只問「登入方式」，四種都可能用到。A、B、D 可在輸入密碼後完成第二步驗證。C 可在支援的裝置上解鎖密碼金鑰，直接登入。指紋由裝置核對，Google 不會收到你的指紋。</p></details>
+<footer>Google 官方說明　<a target="_blank" rel="noopener" href="https://support.google.com/accounts/answer/10956730?hl=zh-Hant">兩步驟驗證</a><a target="_blank" rel="noopener" href="https://support.google.com/accounts/answer/1066447?hl=zh-Hant">Authenticator</a><a target="_blank" rel="noopener" href="https://support.google.com/accounts/answer/6208650?hl=zh-Hant">密碼金鑰</a><a target="_blank" rel="noopener" href="https://support.google.com/accounts/answer/1187538?hl=zh-Hant">備用碼</a></footer></main>
+<script>
+const el=id=>document.getElementById(id),data=[
+['A 簡訊','等手機收到簡訊','你在教室電腦輸入密碼後，Google 要確認是你本人。','看圖下方的紅框。Google 把六位數驗證碼傳到你設定的手機號碼。','sms.jpg','簡訊通知與六位數輸入欄','臺大計資中心','https://www.cc.ntu.edu.tw/chinese/epaper/home/20151220_003503.html'],
+['B Authenticator','打開 App，看倒數','手機開了飛航模式，教室電腦仍可上網。已設定好的 Google Authenticator 還能產生驗證碼。','看數字旁的小圓圈。時間一到就換碼，記得看對帳號。','app.png','同一個 App 可顯示多個帳號的驗證碼','All Things Auth','https://allthingsauth.com/2018/04/05/totp-way-more-secure-than-sms-but-more-annoying-than-push/'],
+['C 指紋辨識','用指紋解鎖密碼金鑰','自己的手機已設定 Google 密碼金鑰。登入時，手機請你確認身分。','看左圖的「使用您的密碼金鑰」。依裝置設定，也能用臉部辨識或螢幕鎖定 PIN 碼。右圖是改用其他方式的選單。','key.png','密碼金鑰登入提示與其他選項','瓦特兄弟','https://wattbrother.com/369297'],
+['D 備用碼','手機不見了，拿出備用碼','手機不見了，簡訊收不到，App 也打不開。還好你事先把備用碼印出來，放在安全的地方。','紅框 Backup codes 是設定入口。輸入密碼後，選擇其他驗證方式，再從清單挑一組未用過的八位數備用碼。','backup.jpg','紅框標出備用碼設定位置','TechRepublic','https://www.techrepublic.com/article/how-to-retrieve-your-google-2fa-backup-codes-and-make-more/']];
+function btn(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
+let timer,used=new Set();
+function show(i){
+ clearInterval(timer);const d=data[i],box=el('try'),msg=el('msg');box.replaceChildren();msg.textContent='';
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ ['tag','title','story','hint'].forEach((k,j)=>el(k).textContent=d[j]);el('shot').src=el('full').href='google-login/'+d[4];el('shot').alt=el('caption').textContent=d[5];el('source').textContent=d[6];el('source').href=d[7];
+ if(i===0)box.append(btn('模擬收到簡訊',()=>msg.textContent='簡訊「G-517230 是您的 Google 驗證碼。」在自己開啟的登入頁輸入 517230。'));
+ if(i===1){let n=5,c=742378;box.innerHTML='<b id="demo"></b><progress max="30" id="bar"></progress>';function tick(){el('demo').textContent='示範碼 '+c+'　剩 '+n+' 秒';el('bar').value=n;if(--n<1){n=30;c=c===742378?396051:742378;msg.textContent='換碼了！請使用最新的一組。'}}tick();timer=setInterval(tick,1000)}
+ if(i===2)box.append(btn('模擬按下指紋感應器',()=>msg.textContent='裝置確認指紋 → 解鎖密碼金鑰 → 登入成功。這個練習不會讀取指紋。'));
+ if(i===3){box.append('點一組試試看，用過的就不能再選。');let list=document.createElement('div');list.className='codes';['3194 6208','4827 0359','8730 4912','6305 2481','2058 7364','7824 0593','5906 1428','8346 9025','4619 3280','9273 8651'].forEach(code=>{let b=btn(code,()=>{used.add(code);b.disabled=true;count()});b.disabled=used.has(code);list.append(b)});function count(){msg.textContent=used.size===10?'已用完。實際帳戶需重新產生一組備用碼。':'示範清單剩下 '+(10-used.size)+' 組，每組只能用一次。'}count();box.append(list,btn('重設練習',()=>{used.clear();show(3)}))}
+}
+data.forEach((d,i)=>document.querySelector('nav').append(btn(d[0],()=>show(i))));show(0);
+const questions=[['手機和 SIM 卡都遺失了，你手上只有事先印好的八位數清單。',3,'每組備用碼只能用一次。'],['手機離線，畫面上的六位數卻會隨倒數自動改變。',1,'App 能在手機離線時產生驗證碼。'],['手機請你用手指解鎖密碼金鑰。',2,'裝置在本機核對指紋。'],['登入頁說已把驗證碼傳到尾數 27 的電話號碼。',0,'到手機的簡訊收件匣查看。']];
+let q=0;
+function quiz(){const [prompt,answer,why]=questions[q];el('question').textContent=prompt;el('score').textContent='第 '+(q+1)+' / 4 題';el('result').textContent='';el('next').hidden=true;el('answers').replaceChildren(...data.map((d,j)=>btn(d[0],()=>{if(j!==answer){el('result').textContent='再想想，'+['簡訊要能收到訊息。','Authenticator 要能開啟已設定的 App。','指紋需要裝置上的感應器。','備用碼要事先保存。'][j];return}el('result').textContent='答對了！'+why+(q===3?'　四題都完成了！':'');el('answers').querySelectorAll('button').forEach((b,k)=>{b.onclick=null;b.setAttribute('aria-pressed',k===j)});el('next').hidden=false;el('next').textContent=q===3?'再玩一次':'下一題 →'})))}
+el('next').onclick=()=>{q=(q+1)%4;quiz()};quiz();
+</script></html>
