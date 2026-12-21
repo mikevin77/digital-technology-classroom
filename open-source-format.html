@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>開放原始碼軟體 vs. 開放檔案格式：一秒破題實驗室</title>
+    <!-- 引入 Tailwind CSS -->
+    <style>
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sticky{position:sticky}.top-0{top:0}.z-30{z-index:30}.mx-auto{margin-left:auto;margin-right:auto}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mr-1{margin-right:.25rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.inline-block{display:inline-block}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-2\.5{height:.625rem}.h-full{height:100%}.min-h-\[210px\]{min-height:210px}.min-h-screen{min-height:100vh}.w-1\/4{width:25%}.w-\[37\.5\%\]{width:37.5%}.w-full{width:100%}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.rotate-45{--tw-rotate:45deg}.rotate-45,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-200>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(226 232 240/var(--tw-divide-opacity,1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-emerald-100{--tw-border-opacity:1;border-color:rgb(209 250 229/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-400\/40{border-color:rgba(52,211,153,.4)}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.border-fuchsia-400{--tw-border-opacity:1;border-color:rgb(232 121 249/var(--tw-border-opacity,1))}.border-indigo-100{--tw-border-opacity:1;border-color:rgb(224 231 255/var(--tw-border-opacity,1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254/var(--tw-border-opacity,1))}.border-indigo-400{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.border-indigo-400\/40{border-color:rgba(129,140,248,.4)}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-700\/80{border-color:rgba(51,65,85,.8)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50\/40{background-color:rgba(255,251,235,.4)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-50\/40{background-color:rgba(236,253,245,.4)}.bg-emerald-50\/60{background-color:rgba(236,253,245,.6)}.bg-emerald-50\/70{background-color:rgba(236,253,245,.7)}.bg-emerald-500\/20{background-color:rgba(16,185,129,.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-900\/40{background-color:rgba(6,78,59,.4)}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.bg-indigo-50\/40{background-color:rgba(238,242,255,.4)}.bg-indigo-50\/60{background-color:rgba(238,242,255,.6)}.bg-indigo-50\/70{background-color:rgba(238,242,255,.7)}.bg-indigo-500\/20{background-color:rgba(99,102,241,.2)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-indigo-900\/50{background-color:rgba(49,46,129,.5)}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-rose-950{--tw-bg-opacity:1;background-color:rgb(76 5 25/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/20{background-color:hsla(0,0%,100%,.2)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-emerald-600{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgba(5,150,105,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-indigo-500{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgba(99,102,241,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-indigo-700{--tw-gradient-from:#4338ca var(--tw-gradient-from-position);--tw-gradient-to:rgba(67,56,202,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-rose-600{--tw-gradient-from:#e11d48 var(--tw-gradient-from-position);--tw-gradient-to:rgba(225,29,72,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-emerald-500{--tw-gradient-to:#10b981 var(--tw-gradient-to-position)}.to-purple-700{--tw-gradient-to:#7e22ce var(--tw-gradient-to-position)}.to-red-700{--tw-gradient-to:#b91c1c var(--tw-gradient-to-position)}.to-teal-600{--tw-gradient-to:#0d9488 var(--tw-gradient-to-position)}.p-2\.5{padding:.625rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-6xl{font-size:3.75rem;line-height:1}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-emerald-100{--tw-text-opacity:1;color:rgb(209 250 229/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-100{--tw-text-opacity:1;color:rgb(224 231 255/var(--tw-text-opacity,1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254/var(--tw-text-opacity,1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252/var(--tw-text-opacity,1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-indigo-900{--tw-text-opacity:1;color:rgb(49 46 129/var(--tw-text-opacity,1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75/var(--tw-text-opacity,1))}.text-rose-100{--tw-text-opacity:1;color:rgb(255 228 230/var(--tw-text-opacity,1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/95{color:hsla(0,0%,100%,.95)}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-inner{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-sm,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.hover\:border-emerald-400:hover{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.hover\:border-indigo-400:hover{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.hover\:border-rose-500:hover{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.hover\:bg-amber-50\/80:hover{background-color:rgba(255,251,235,.8)}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-emerald-800:hover{--tw-bg-opacity:1;background-color:rgb(6 95 70/var(--tw-bg-opacity,1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.hover\:bg-indigo-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.hover\:bg-indigo-800:hover{--tw-bg-opacity:1;background-color:rgb(55 48 163/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95}.active\:scale-95:active,.active\:scale-\[0\.99\]:active{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99}@media (min-width:640px){.sm\:flex-none{flex:none}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:justify-between{justify-content:space-between}}@media (min-width:1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:px-8{padding-left:2rem;padding-right:2rem}}
+</style>
+    <!-- 引入 Noto Sans TC 繁體中文字型 -->
+    
+    
+    
+    <style>
+        body {
+            font-family: 'Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* 劇烈震動動畫（用於亂改檔案格式的紅色警報） */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            15%, 45%, 75% { transform: translateX(-10px); }
+            30%, 60%, 90% { transform: translateX(10px); }
+        }
+        .animate-shake {
+            animation: shake 0.55s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* 彈出微動畫 */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.3s ease-out forwards;
+        }
+
+        /* 客製化彩虹漸層邊框效果 */
+        .custom-mod-bg {
+            background: linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #ec4899 100%);
+        }
+    </style>
+</head>
+<body class="text-slate-800"><div data-lesson-root class="w-full">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <div class="bg-gradient-to-br from-indigo-500 to-emerald-500 p-2.5 rounded-2xl shadow-md text-2xl">
+                        ⚖️
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-black tracking-wide text-white">
+                            開放原始碼軟體 <span class="text-amber-400">vs.</span> 開放檔案格式
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-300 font-medium">
+                            一秒破題實驗室 · 徹底終結統測「都能開放，為何一個能改、一個不能改？」大混亂！
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs sm:text-sm font-bold">
+                    <span class="bg-indigo-500/20 text-indigo-300 border border-indigo-400/40 px-3 py-1 rounded-full">
+                        🏎️ 開源軟體＝改裝車（歡迎客製）
+                    </span>
+                    <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-3 py-1 rounded-full">
+                        🔌 開放格式＝標準插座（嚴禁亂改）
+                    </span>
+                </div>
+            </div>
+
+            <!-- 三大分頁切換按鈕 -->
+            <nav class="flex flex-wrap gap-2 mt-4 pt-3 border-t border-slate-700/80" role="tablist">
+                <button onclick="switchTab('lab')" id="tab-btn-lab" class="tab-btn flex-1 sm:flex-none px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md">
+                    <span>🧪</span> 1. 實戰模擬實驗室
+                </button>
+                <button onclick="switchTab('compare')" id="tab-btn-compare" class="tab-btn flex-1 sm:flex-none px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+                    <span>📊</span> 2. 一秒看懂對照表
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-btn-quiz" class="tab-btn flex-1 sm:flex-none px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+                    <span>🎯</span> 3. 隨堂破題挑戰 (5題)
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ======================================================== -->
+        <!-- 分頁一：實戰模擬實驗室（改裝車 vs. 標準插座） -->
+        <!-- ======================================================== -->
+        <section id="tab-lab" class="tab-content animate-pop">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+
+                <!-- 左側：開放原始碼軟體實驗區（靛藍／紫色系） -->
+                <div class="bg-white rounded-3xl shadow-xl border-2 border-indigo-200 flex flex-col overflow-hidden">
+                    <!-- 頂部標題列 -->
+                    <div class="bg-gradient-to-r from-indigo-700 to-purple-700 text-white p-5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-black uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-lg">Open Source Software</span>
+                                <h2 class="text-xl sm:text-2xl font-black mt-1.5">🏎️ 開放原始碼軟體</h2>
+                            </div>
+                            <div class="text-right">
+                                <span class="inline-block bg-amber-400 text-slate-900 text-xs font-black px-3 py-1 rounded-full">比喻：公開食譜 / 改裝車</span>
+                            </div>
+                        </div>
+                        <!-- 範例軟體切換按鈕 -->
+                        <div class="flex flex-wrap items-center gap-2 mt-4">
+                            <span class="text-xs font-bold text-indigo-200 mr-1">選擇範例軟體：</span>
+                            <button onclick="selectOS('Android')" id="os-btn-Android" class="os-selector px-3.5 py-1.5 rounded-xl text-sm font-black transition bg-white text-indigo-800 shadow">🤖 Android</button>
+                            <button onclick="selectOS('Firefox')" id="os-btn-Firefox" class="os-selector px-3.5 py-1.5 rounded-xl text-sm font-bold transition bg-indigo-900/50 text-indigo-100 hover:bg-indigo-800">🦊 Firefox</button>
+                            <button onclick="selectOS('LibreOffice')" id="os-btn-LibreOffice" class="os-selector px-3.5 py-1.5 rounded-xl text-sm font-bold transition bg-indigo-900/50 text-indigo-100 hover:bg-indigo-800">📄 LibreOffice</button>
+                        </div>
+                    </div>
+
+                    <!-- 視覺展示舞台 -->
+                    <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
+                        <div id="os-stage" class="rounded-2xl border-2 border-indigo-100 bg-indigo-50/60 p-5 min-h-[210px] flex flex-col justify-center items-center text-center transition-all">
+                            <!-- 動態填入內容 -->
+                        </div>
+
+                        <!-- 三個互動操作按鈕 -->
+                        <div class="space-y-2.5">
+                            <div class="text-xs font-black text-indigo-600 uppercase tracking-wider">👇 點擊測試開源軟體能做什麼：</div>
+                            <button onclick="testOS('customize')" class="w-full text-left p-3.5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 hover:bg-indigo-100 hover:border-indigo-400 active:scale-[0.99] transition flex items-center justify-between gap-3">
+                                <span class="font-black text-indigo-950 text-sm sm:text-base">🔧 修改程式碼・發行客製版</span>
+                                <span class="text-xs font-bold bg-indigo-600 text-white px-2.5 py-1 rounded-lg shrink-0">測試看看</span>
+                            </button>
+                            <button onclick="testOS('commercial')" class="w-full text-left p-3.5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 hover:bg-indigo-100 hover:border-indigo-400 active:scale-[0.99] transition flex items-center justify-between gap-3">
+                                <span class="font-black text-indigo-950 text-sm sm:text-base">💰 商業用途／收費提供服務</span>
+                                <span class="text-xs font-bold bg-indigo-600 text-white px-2.5 py-1 rounded-lg shrink-0">測試看看</span>
+                            </button>
+                            <button onclick="testOS('everyday')" class="w-full text-left p-3.5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 hover:bg-indigo-100 hover:border-indigo-400 active:scale-[0.99] transition flex items-center justify-between gap-3">
+                                <span class="font-black text-indigo-950 text-sm sm:text-base">👨‍👩‍👧‍👦 給一般人安裝使用</span>
+                                <span class="text-xs font-bold bg-indigo-600 text-white px-2.5 py-1 rounded-lg shrink-0">測試看看</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：開放檔案格式實驗區（翡翠綠／青色系） -->
+                <div id="format-panel" class="bg-white rounded-3xl shadow-xl border-2 border-emerald-200 flex flex-col overflow-hidden transition-all">
+                    <!-- 頂部標題列 -->
+                    <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-black uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-lg">Open File Format</span>
+                                <h2 class="text-xl sm:text-2xl font-black mt-1.5">🔌 開放檔案格式</h2>
+                            </div>
+                            <div class="text-right">
+                                <span class="inline-block bg-amber-400 text-slate-900 text-xs font-black px-3 py-1 rounded-full">比喻：國際標準插座 / Type-C</span>
+                            </div>
+                        </div>
+                        <!-- 範例格式切換按鈕 -->
+                        <div class="flex flex-wrap items-center gap-2 mt-4">
+                            <span class="text-xs font-bold text-emerald-100 mr-1">選擇範例格式：</span>
+                            <button onclick="selectFormat('.pdf')" id="fmt-btn-.pdf" class="fmt-selector px-3.5 py-1.5 rounded-xl text-sm font-black transition bg-white text-emerald-800 shadow">📕 .pdf</button>
+                            <button onclick="selectFormat('.odt')" id="fmt-btn-.odt" class="fmt-selector px-3.5 py-1.5 rounded-xl text-sm font-bold transition bg-emerald-900/40 text-emerald-100 hover:bg-emerald-800">📘 .odt</button>
+                            <button onclick="selectFormat('.png')" id="fmt-btn-.png" class="fmt-selector px-3.5 py-1.5 rounded-xl text-sm font-bold transition bg-emerald-900/40 text-emerald-100 hover:bg-emerald-800">🖼️ .png</button>
+                        </div>
+                    </div>
+
+                    <!-- 視覺展示舞台 -->
+                    <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
+                        <div id="fmt-stage" class="rounded-2xl border-2 border-emerald-100 bg-emerald-50/60 p-5 min-h-[210px] flex flex-col justify-center items-center text-center transition-all">
+                            <!-- 動態填入內容 -->
+                        </div>
+
+                        <!-- 三個互動操作按鈕 -->
+                        <div class="space-y-2.5">
+                            <div class="text-xs font-black text-emerald-700 uppercase tracking-wider">👇 點擊測試開放格式能做什麼：</div>
+                            <button onclick="testFormat('crossapp')" class="w-full text-left p-3.5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 hover:bg-emerald-100 hover:border-emerald-400 active:scale-[0.99] transition flex items-center justify-between gap-3">
+                                <span class="font-black text-emerald-950 text-sm sm:text-base">💻 跨軟體開啟測試</span>
+                                <span class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-lg shrink-0">測試看看</span>
+                            </button>
+                            <button onclick="testFormat('commercial')" class="w-full text-left p-3.5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 hover:bg-emerald-100 hover:border-emerald-400 active:scale-[0.99] transition flex items-center justify-between gap-3">
+                                <span class="font-black text-emerald-950 text-sm sm:text-base">🏢 公司商業用途使用</span>
+                                <span class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-lg shrink-0">測試看看</span>
+                            </button>
+                            <button onclick="testFormat('customize')" class="w-full text-left p-3.5 rounded-2xl border-2 border-rose-300 bg-rose-50 hover:bg-rose-100 hover:border-rose-500 active:scale-[0.99] transition flex items-center justify-between gap-3">
+                                <span class="font-black text-rose-900 text-sm sm:text-base">⚠️ 自行客製化・亂改檔案格式</span>
+                                <span class="text-xs font-black bg-rose-600 text-white px-2.5 py-1 rounded-lg shrink-0 animate-pulse">考題陷阱!</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- 分頁二：一秒看懂對照表 -->
+        <!-- ======================================================== -->
+        <section id="tab-compare" class="tab-content hidden animate-pop space-y-6">
+
+            <!-- 頂部：統測最邪惡陷阱 (C) 選項大對決 -->
+            <div class="bg-gradient-to-br from-rose-600 to-red-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="text-3xl sm:text-4xl">🚨</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black">統測最邪惡陷阱：兩題的 (C) 選項大對決！</h2>
+                        <p class="text-rose-100 text-sm sm:text-base">同樣都寫「客製化」，為什麼一題對、一題錯？</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <!-- 第 5 題 (C) -->
+                    <div class="bg-white text-slate-800 rounded-2xl p-5 border-4 border-emerald-400 shadow-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-black bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-lg">第 5 題：開放原始碼軟體</span>
+                            <span class="text-sm font-black bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">✅ 敘述正確</span>
+                        </div>
+                        <p class="font-black text-lg text-slate-900 mb-2">「(C) 可以自行修改發佈客製化版本」</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            <strong>為什麼對？</strong>開源軟體就像<strong>「公開食譜」</strong>，作者把程式碼公開，本來就歡迎大家拿去自由改裝、加上新功能，做成自己的客製版（例如三星、小米拿 Android 改裝成自己的系統）。
+                        </p>
+                    </div>
+
+                    <!-- 第 7 題 (C) -->
+                    <div class="bg-white text-slate-800 rounded-2xl p-5 border-4 border-rose-400 shadow-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-black bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">第 7 題：開放檔案格式</span>
+                            <span class="text-sm font-black bg-rose-100 text-rose-800 px-3 py-1 rounded-full">❌ 敘述錯誤 (本題答案!)</span>
+                        </div>
+                        <p class="font-black text-lg text-slate-900 mb-2">「(C) 支援讓使用者客製化與自行定義檔案格式」</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            <strong>為什麼錯？</strong>開放檔案格式就像<strong>「國際標準 Type-C 插座」</strong>，它的目的是讓全世界軟體都能互通。如果每個人都自己客製化亂改格式，別人的電腦就全都打不開了！
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下方：完整對照表 -->
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50">
+                    <h3 class="text-xl font-black text-slate-800">📋 考前必背：完整差異對照表</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-sm sm:text-base">
+                                <th class="p-4 sm:p-5 font-black border-b border-slate-200 w-1/4">比較項目</th>
+                                <th class="p-4 sm:p-5 font-black border-b border-slate-200 text-indigo-800 bg-indigo-50/70 w-[37.5%]">🏎️ 開放原始碼軟體</th>
+                                <th class="p-4 sm:p-5 font-black border-b border-slate-200 text-emerald-800 bg-emerald-50/70 w-[37.5%]">🔌 開放檔案格式</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-sm sm:text-base">
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-4 sm:p-5 font-black text-slate-700">生活比喻</td>
+                                <td class="p-4 sm:p-5 font-bold text-indigo-900">公開食譜 / 改裝車</td>
+                                <td class="p-4 sm:p-5 font-bold text-emerald-900">國際標準插座 / USB Type-C</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-4 sm:p-5 font-black text-slate-700">核心目的</td>
+                                <td class="p-4 sm:p-5 text-slate-700">公開程式碼，讓大家自由研究、修改與分享改進版本。</td>
+                                <td class="p-4 sm:p-5 text-slate-700">公開規格標準，讓檔案跨軟體互通、不被單一廠商綁死。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-4 sm:p-5 font-black text-slate-700">常見例子</td>
+                                <td class="p-4 sm:p-5 text-slate-700">Linux、Android、Firefox、LibreOffice、VLC 播放器</td>
+                                <td class="p-4 sm:p-5 text-slate-700">.pdf、.odf (.odt / .ods / .odp)、.png、.html、.txt</td>
+                            </tr>
+                            <tr class="bg-amber-50/40 hover:bg-amber-50/80">
+                                <td class="p-4 sm:p-5 font-black text-rose-700">能不能自行客製化？</td>
+                                <td class="p-4 sm:p-5 font-black text-emerald-700">✅ 可以！自由修改客製版是核心特色。</td>
+                                <td class="p-4 sm:p-5 font-black text-rose-600">❌ 不行！規格必須統一，亂改別人就打不開。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-4 sm:p-5 font-black text-slate-700">能不能商業用途？</td>
+                                <td class="p-4 sm:p-5 font-bold text-emerald-700">✅ 可以！（開源不等於禁止商用）</td>
+                                <td class="p-4 sm:p-5 font-bold text-emerald-700">✅ 可以！（公司用 PDF、PNG 做生意完全合法）</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-4 sm:p-5 font-black text-slate-700">是否一定免費？</td>
+                                <td class="p-4 sm:p-5 text-slate-700"><strong>不一定！</strong>可能需要付費（例如購買技術支援、企業服務或光碟包裝）。</td>
+                                <td class="p-4 sm:p-5 text-slate-700"><strong>規格免費公開！</strong>軟體廠商不用付昂貴專利費就能寫程式支援它。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- 分頁三：隨堂破題挑戰（內建原考題＋延伸題） -->
+        <!-- ======================================================== -->
+        <section id="tab-quiz" class="tab-content hidden animate-pop">
+            <div class="max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
+                <!-- 測驗進度列 -->
+                <div id="quiz-header" class="mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="quiz-progress-text" class="text-sm font-black text-indigo-700 bg-indigo-50 px-3.5 py-1 rounded-full">第 1 題 / 共 5 題</span>
+                        <span id="quiz-score-badge" class="text-sm font-black text-emerald-700 bg-emerald-50 px-3.5 py-1 rounded-full">目前得分：0 分</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                        <div id="quiz-progress-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 20%;"></div>
+                    </div>
+                </div>
+
+                <!-- 題目顯示區 -->
+                <div id="quiz-question-container">
+                    <div id="quiz-tag" class="inline-block text-xs font-black bg-rose-100 text-rose-700 px-3 py-1 rounded-lg mb-3"></div>
+                    <h2 id="quiz-question" class="text-xl sm:text-2xl font-black text-slate-800 leading-snug mb-6"></h2>
+
+                    <div id="quiz-options" class="space-y-3"></div>
+
+                    <!-- 解析區 -->
+                    <div id="quiz-explanation" class="hidden mt-6 p-5 rounded-2xl border-2 animate-pop">
+                        <div id="quiz-exp-title" class="font-black text-lg mb-1.5"></div>
+                        <p id="quiz-exp-text" class="text-slate-700 text-sm sm:text-base leading-relaxed"></p>
+                        <div class="mt-4 text-right">
+                            <button onclick="nextQuestion()" id="btn-next-q" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-2.5 rounded-xl shadow-md transition active:scale-95">
+                                下一題 ➜
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 結算畫面 -->
+                <div id="quiz-result" class="hidden text-center py-6 animate-pop">
+                    <div id="result-emoji" class="text-6xl mb-4">🏆</div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-800"></h2>
+                    <p id="result-score-text" class="text-lg font-bold text-indigo-600 mt-2"></p>
+                    <p id="result-desc" class="text-slate-600 mt-3 max-w-md mx-auto leading-relaxed"></p>
+                    <div class="mt-8 flex flex-wrap justify-center gap-3">
+                        <button onclick="restartQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-3 rounded-xl shadow-md transition active:scale-95">
+                            🔄 重新測驗一次
+                        </button>
+                        <button onclick="switchTab('compare')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-black px-6 py-3 rounded-xl transition active:scale-95">
+                            📊 複習一秒看懂對照表
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="text-center py-4 text-xs text-slate-400">
+        開放原始碼軟體 vs. 開放檔案格式：一秒破題實驗室 · 台灣高職／統測計算機概論互動教具
+    </footer></div>
+
+    <script>
+        // ========================================================
+        // 1. 分頁切換邏輯
+        // ========================================================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+        }
+
+        // ========================================================
+        // 2. 左側：開放原始碼軟體實驗區邏輯
+        // ========================================================
+        let currentOS = 'Android';
+        const osMeta = {
+            Android: { icon: '🤖', desc: '全球最多人使用的開源手機作業系統' },
+            Firefox: { icon: '🦊', desc: '知名開源網頁瀏覽器，一般人天天都在用' },
+            LibreOffice: { icon: '📄', desc: '免費開源的文書處理套裝軟體' }
+        };
+
+        function selectOS(name) {
+            currentOS = name;
+            document.querySelectorAll('.os-selector').forEach(btn => {
+                btn.className = 'os-selector px-3.5 py-1.5 rounded-xl text-sm font-bold transition bg-indigo-900/50 text-indigo-100 hover:bg-indigo-800';
+            });
+            document.getElementById(`os-btn-${name}`).className = 'os-selector px-3.5 py-1.5 rounded-xl text-sm font-black transition bg-white text-indigo-800 shadow';
+
+            const stage = document.getElementById('os-stage');
+            stage.className = 'rounded-2xl border-2 border-indigo-100 bg-indigo-50/60 p-5 min-h-[210px] flex flex-col justify-center items-center text-center transition-all animate-pop';
+            stage.innerHTML = `
+                <div class="text-5xl mb-2">${osMeta[name].icon}</div>
+                <div class="text-xl font-black text-indigo-950">${name}（原始官方版）</div>
+                <p class="text-sm text-slate-600 mt-1">${osMeta[name].desc}</p>
+                <p class="text-xs font-bold text-indigo-600 mt-3 bg-indigo-100 px-3 py-1 rounded-full">👇 請點擊下方按鈕進行互動測試</p>
+            `;
+        }
+
+        function testOS(action) {
+            const stage = document.getElementById('os-stage');
+            const icon = osMeta[currentOS].icon;
+
+            if (action === 'customize') {
+                stage.className = 'rounded-2xl border-4 border-fuchsia-400 custom-mod-bg text-white p-5 min-h-[210px] flex flex-col justify-center items-center text-center shadow-lg animate-pop';
+                stage.innerHTML = `
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-4xl">${icon}</span>
+                        <span class="text-3xl">✨🔧</span>
+                    </div>
+                    <div class="inline-block bg-emerald-400 text-slate-900 font-black text-sm px-3 py-1 rounded-full mb-2">✅ 成功！客製化版本發行！</div>
+                    <div class="text-lg font-black">${currentOS} 專屬魔改豪華版</div>
+                    <p class="text-xs sm:text-sm text-white/95 mt-1.5 leading-relaxed">
+                        <strong>開源軟體的核心精神就是「自由修改」！</strong><br>
+                        就像公開食譜，你可以自己加料發行客製版（對應第 5 題 C 正確）。
+                    </p>
+                `;
+            } else if (action === 'commercial') {
+                stage.className = 'rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-5 min-h-[210px] flex flex-col justify-center items-center text-center animate-pop';
+                stage.innerHTML = `
+                    <div class="text-4xl mb-2">🏢 💼 💰</div>
+                    <div class="inline-block bg-emerald-600 text-white font-black text-sm px-3 py-1 rounded-full mb-2">✅ 合法！可用於商業用途＆收費服務！</div>
+                    <div class="text-base font-black text-slate-800">企業導入 ${currentOS} ＋ 付費技術支援</div>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                        <strong>開源 ≠ 免費，也不代表禁止商用！</strong><br>
+                        公司可以安心使用，廠商也能針對技術支援收費（對應第 5 題 A、D 正確）。
+                    </p>
+                `;
+            } else if (action === 'everyday') {
+                stage.className = 'rounded-2xl border-2 border-indigo-400 bg-indigo-50 p-5 min-h-[210px] flex flex-col justify-center items-center text-center animate-pop';
+                stage.innerHTML = `
+                    <div class="text-4xl mb-2">👨‍👩‍👧‍👦 📱 😊</div>
+                    <div class="inline-block bg-emerald-600 text-white font-black text-sm px-3 py-1 rounded-full mb-2">✅ 超適合一般人安裝使用！</div>
+                    <div class="text-base font-black text-slate-800">阿公阿嬤、高中生都在輕鬆用 ${currentOS}！</div>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                        <strong>打破迷思！</strong>開源軟體不是只有工程師能用。<br>
+                        說它「不適合一般使用者安裝使用」是<strong>大錯特錯</strong>（對應第 5 題 B 錯誤）！
+                    </p>
+                `;
+            }
+        }
+
+        // ========================================================
+        // 3. 右側：開放檔案格式實驗區邏輯
+        // ========================================================
+        let currentFmt = '.pdf';
+        const fmtMeta = {
+            '.pdf': { icon: '📕', name: '企劃書.pdf', desc: '國際標準的可攜式文件格式 (ISO 32000)' },
+            '.odt': { icon: '📘', name: '公文報告.odt', desc: '政府極力推行的開放文件格式 (ODF)' },
+            '.png': { icon: '🖼️', name: '活動海報.png', desc: '跨平台通用的無失真開放圖片格式' }
+        };
+
+        function selectFormat(ext) {
+            currentFmt = ext;
+            document.querySelectorAll('.fmt-selector').forEach(btn => {
+                btn.className = 'fmt-selector px-3.5 py-1.5 rounded-xl text-sm font-bold transition bg-emerald-900/40 text-emerald-100 hover:bg-emerald-800';
+            });
+            document.getElementById(`fmt-btn-${ext}`).className = 'fmt-selector px-3.5 py-1.5 rounded-xl text-sm font-black transition bg-white text-emerald-800 shadow';
+
+            const stage = document.getElementById('fmt-stage');
+            stage.className = 'rounded-2xl border-2 border-emerald-100 bg-emerald-50/60 p-5 min-h-[210px] flex flex-col justify-center items-center text-center transition-all animate-pop';
+            stage.innerHTML = `
+                <div class="text-5xl mb-2">${fmtMeta[ext].icon}</div>
+                <div class="text-xl font-black text-emerald-950">${fmtMeta[ext].name}</div>
+                <p class="text-sm text-slate-600 mt-1">${fmtMeta[ext].desc}</p>
+                <p class="text-xs font-bold text-emerald-700 mt-3 bg-emerald-100 px-3 py-1 rounded-full">👇 請點擊下方按鈕進行互動測試</p>
+            `;
+        }
+
+        function testFormat(action) {
+            const stage = document.getElementById('fmt-stage');
+            const panel = document.getElementById('format-panel');
+            const fileName = fmtMeta[currentFmt].name;
+
+            if (action === 'crossapp') {
+                stage.className = 'rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-5 min-h-[210px] flex flex-col justify-center items-center text-center animate-pop';
+                stage.innerHTML = `
+                    <div class="flex flex-wrap justify-center gap-2 mb-3">
+                        <span class="bg-white border border-emerald-300 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black text-emerald-800 shadow-sm">🌐 Chrome ✅ 開啟</span>
+                        <span class="bg-white border border-emerald-300 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black text-emerald-800 shadow-sm">📝 Word ✅ 開啟</span>
+                        <span class="bg-white border border-emerald-300 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black text-emerald-800 shadow-sm">📄 LibreOffice ✅ 開啟</span>
+                    </div>
+                    <div class="inline-block bg-emerald-600 text-white font-black text-sm px-3 py-1 rounded-full mb-1.5">✅ 全部順利開啟！</div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        <strong>不需要綁定特定軟體，且支援的軟體超多！</strong><br>
+                        就像 Type-C 插孔，各家手機都能通用（對應第 7 題 B、D 正確）。
+                    </p>
+                `;
+            } else if (action === 'commercial') {
+                stage.className = 'rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-5 min-h-[210px] flex flex-col justify-center items-center text-center animate-pop';
+                stage.innerHTML = `
+                    <div class="text-4xl mb-2">🏢 📄 🤝</div>
+                    <div class="inline-block bg-emerald-600 text-white font-black text-sm px-3 py-1 rounded-full mb-2">✅ 沒問題！完全可用於商業用途！</div>
+                    <div class="text-base font-black text-slate-800">公司寄送商業合約 ${fileName}</div>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                        企業用 .pdf 簽約、用 .png 做廣告海報完全合法，<br>
+                        開放檔案格式本來就能用在商業用途（對應第 7 題 A 正確）。
+                    </p>
+                `;
+            } else if (action === 'customize') {
+                // 觸發整個右側面板劇烈震動
+                panel.classList.remove('animate-shake');
+                void panel.offsetWidth;
+                panel.classList.add('animate-shake');
+
+                stage.className = 'rounded-2xl border-4 border-rose-500 bg-rose-100 p-5 min-h-[210px] flex flex-col justify-center items-center text-center shadow-inner animate-pop';
+                stage.innerHTML = `
+                    <div class="flex items-center gap-3 text-3xl sm:text-4xl mb-2">
+                        <span class="transform rotate-45 inline-block">🔌</span>
+                        <span class="text-rose-600 font-black">❌⚡</span>
+                        <span>🔲</span>
+                    </div>
+                    <div class="inline-block bg-rose-600 text-white font-black text-sm px-3.5 py-1 rounded-full mb-2">
+                        🚨 警告！檔案損毀／亂碼，別人的電腦打不開！
+                    </div>
+                    <div class="font-mono text-xs bg-rose-950 text-rose-300 px-3 py-1 rounded-lg mb-2">
+                        Error: 無法讀取 ${fileName} (亂碼 0x8F@#%!)
+                    </div>
+                    <p class="text-xs sm:text-sm text-rose-950 font-bold leading-relaxed">
+                        開放檔案格式是「共通標準」，<strong>絕對不能讓使用者自行客製化或亂改格式！</strong><br>
+                        （對應第 7 題 C 錯誤！千萬別跟開源軟體搞混！）
+                    </p>
+                `;
+            }
+        }
+
+        // ========================================================
+        // 4. 分頁三：隨堂破題挑戰 (5 題測驗)
+        // ========================================================
+        const quizQuestions = [
+            {
+                tag: '🔥 歷屆原考題（第 5 題）',
+                q: '有關開放原始碼軟體的敘述，下列何者錯誤？',
+                options: [
+                    '(A) 可能需要付費',
+                    '(B) 不適合一般使用者安裝使用',
+                    '(C) 可以自行修改發佈客製化版本',
+                    '(D) 可以在商業用途中使用'
+                ],
+                ans: 1,
+                exp: '正確答案是 (B)！像 Android、Firefox、LibreOffice 都是開放原始碼軟體，一般使用者天天都在用，非常適合安裝！<br>👉 (A) 開源不等於免費，可能需付費買支援服務；(C) 歡迎自行修改客製版；(D) 可以用於商業用途。'
+            },
+            {
+                tag: '🔥 歷屆原考題（第 7 題）',
+                q: '有關開放檔案格式的敘述，下列何者錯誤？',
+                options: [
+                    '(A) 可以用在商業用途',
+                    '(B) 相較封閉檔案格式有更多支援的軟體',
+                    '(C) 支援讓使用者客製化與自行定義檔案格式',
+                    '(D) 不需要綁定特定軟體即可開啟'
+                ],
+                ans: 2,
+                exp: '正確答案是 (C)！開放檔案格式就像「國際標準插座」，規格必須統一才能讓全世界軟體互通，絕對不能讓使用者自行客製化或亂改格式，否則別人的電腦會打不開！'
+            },
+            {
+                tag: '🏛️ 觀念延伸題',
+                q: '為什麼台灣政府機關近年來大力推行使用 ODF（如 .odt、.ods）等「開放檔案格式」？',
+                options: [
+                    '(A) 因為開放檔案格式可以讓每個公務員自行客製化亂改格式',
+                    '(B) 因為它不需要綁定特定商業軟體就能開啟，避免被單一廠商壟斷',
+                    '(C) 因為開放檔案格式禁止用在商業用途，所以比較安全',
+                    '(D) 因為只有工程師才能打開 ODF 檔案，一般民眾看不到'
+                ],
+                ans: 1,
+                exp: '正確答案是 (B)！政府推行 ODF（開放文件格式）的最大目的，就是讓民眾不用花大錢買特定商業文書軟體，也能用各種免費軟體（如 LibreOffice）輕鬆打開政府公文與表單。'
+            },
+            {
+                tag: '💼 實戰應用題',
+                q: '小明下載了一套「開放原始碼軟體」，自己修改了裡面的功能後，想拿來用在自己開的公司裡。下列敘述何者正確？',
+                options: [
+                    '(A) 違反規定，開源軟體絕對不能用在商業用途',
+                    '(B) 違反規定，開源軟體不能自行修改程式碼',
+                    '(C) 合法！開源軟體允許自行修改客製化，也可用於商業用途（需遵守對應授權條款）',
+                    '(D) 只要是開源軟體，全世界都規定絕對不可以收任何一毛錢'
+                ],
+                ans: 2,
+                exp: '正確答案是 (C)！開放原始碼軟體允許自由修改客製化版本，也能用在商業用途，甚至可以針對客製化開發或技術支援收費喔！'
+            },
+            {
+                tag: '🔍 名詞辨識終極題',
+                q: '下列哪一組「全部都是」開放原始碼軟體，而不是開放檔案格式？',
+                options: [
+                    '(A) .pdf、.odt、.png',
+                    '(B) Android、Firefox、LibreOffice',
+                    '(C) Linux、.html、.txt',
+                    '(D) Microsoft Word、.pdf、VLC'
+                ],
+                ans: 1,
+                exp: '正確答案是 (B)！Android、Firefox、LibreOffice 全都是「軟體」且開放原始碼；而 .pdf、.odt、.png、.html、.txt 都是「檔案格式」（副檔名）。'
+            }
+        ];
+
+        let currentQIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        function renderQuestion() {
+            answered = false;
+            const qObj = quizQuestions[currentQIndex];
+
+            document.getElementById('quiz-progress-text').textContent = `第 ${currentQIndex + 1} 題 / 共 ${quizQuestions.length} 題`;
+            document.getElementById('quiz-score-badge').textContent = `目前得分：${score} 分`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQIndex + 1) / quizQuestions.length) * 100}%`;
+
+            document.getElementById('quiz-tag').textContent = qObj.tag;
+            document.getElementById('quiz-question').textContent = `${currentQIndex + 1}. ${qObj.q}`;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            qObj.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-400 font-bold text-slate-800 text-base sm:text-lg transition-all';
+                btn.textContent = optText;
+                btn.onclick = () => selectAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('quiz-explanation').classList.add('hidden');
+        }
+
+        function selectAnswer(selectedIdx, clickedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const qObj = quizQuestions[currentQIndex];
+            const allBtns = document.getElementById('quiz-options').children;
+            const expBox = document.getElementById('quiz-explanation');
+            const expTitle = document.getElementById('quiz-exp-title');
+            const expText = document.getElementById('quiz-exp-text');
+
+            for (let i = 0; i < allBtns.length; i++) {
+                allBtns[i].disabled = true;
+                allBtns[i].classList.remove('hover:bg-indigo-50', 'hover:border-indigo-400');
+                if (i === qObj.ans) {
+                    allBtns[i].classList.remove('bg-slate-50', 'border-slate-200');
+                    allBtns[i].classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950');
+                }
+            }
+
+            if (selectedIdx === qObj.ans) {
+                score += 20;
+                document.getElementById('quiz-score-badge').textContent = `目前得分：${score} 分`;
+                expBox.className = 'mt-6 p-5 rounded-2xl border-2 border-emerald-400 bg-emerald-50 animate-pop';
+                expTitle.textContent = '🎉 答對了！完全沒掉進陷阱！';
+                expTitle.className = 'font-black text-lg mb-1.5 text-emerald-800';
+            } else {
+                clickedBtn.classList.remove('bg-slate-50', 'border-slate-200');
+                clickedBtn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-950');
+                expBox.className = 'mt-6 p-5 rounded-2xl border-2 border-rose-400 bg-rose-50 animate-pop';
+                expTitle.textContent = '❌ 哎呀，答錯囉！來看看解析：';
+                expTitle.className = 'font-black text-lg mb-1.5 text-rose-800';
+            }
+
+            expText.innerHTML = qObj.exp;
+            document.getElementById('btn-next-q').textContent = (currentQIndex === quizQuestions.length - 1) ? '查看最終成績 🏆' : '下一題 ➜';
+            expBox.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < quizQuestions.length - 1) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-header').classList.add('hidden');
+            document.getElementById('quiz-question-container').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+
+            let emoji = '🏆', title = '統測破題大師！', desc = '太厲害了！「改裝車 vs. 標準插座」的觀念已經刻進腦袋裡，這兩題以後絕對穩拿分數！';
+            if (score >= 60 && score < 100) {
+                emoji = '👏';
+                title = '觀念很不錯喔！';
+                desc = '差一點就滿分了！建議再看一眼「兩題 (C) 選項大對決」，下次一定 100 分！';
+            } else if (score < 60) {
+                emoji = '🌱';
+                title = '再練習一下就通了！';
+                desc = '別擔心！回到「1. 實戰模擬實驗室」按一下「亂改檔案格式」的紅色警報，保證馬上秒懂！';
+            }
+
+            document.getElementById('result-emoji').textContent = emoji;
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-score-text').textContent = `最終得分：${score} / 100 分`;
+            document.getElementById('result-desc').textContent = desc;
+        }
+
+        function restartQuiz() {
+            currentQIndex = 0;
+            score = 0;
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('quiz-question-container').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            renderQuestion();
+        }
+
+        // 初始化頁面
+        window.onload = function() {
+            selectOS('Android');
+            selectFormat('.pdf');
+            renderQuestion();
+        };
+    </script>
+</body>
+</html>

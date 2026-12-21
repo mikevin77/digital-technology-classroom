@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大小寫大作戰：有分 vs. 沒分 互動實驗室</title>
+    <!-- 引入 Tailwind CSS -->
+    <style>
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.sticky{position:sticky}.top-0{top:0}.z-30{z-index:30}.mx-auto{margin-left:auto;margin-right:auto}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-2\.5{height:.625rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-full{width:100%}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.scale-\[1\.01\]{--tw-scale-x:1.01;--tw-scale-y:1.01}.scale-\[1\.01\],.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-100>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249/var(--tw-divide-opacity,1))}.overflow-hidden{overflow:hidden}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-t-4{border-top-width:4px}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-400\/40{border-color:rgba(52,211,153,.4)}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.border-emerald-700{--tw-border-opacity:1;border-color:rgb(4 120 87/var(--tw-border-opacity,1))}.border-indigo-600{--tw-border-opacity:1;border-color:rgb(79 70 229/var(--tw-border-opacity,1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-400\/40{border-color:rgba(251,113,133,.4)}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-rose-700{--tw-border-opacity:1;border-color:rgb(190 18 60/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-700\/80{border-color:rgba(51,65,85,.8)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/90{background-color:rgba(255,251,235,.9)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-500\/20{background-color:rgba(16,185,129,.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-500\/20{background-color:rgba(244,63,94,.2)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgba(245,158,11,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgba(16,185,129,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-amber-500{--tw-gradient-to:rgba(245,158,11,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#f59e0b var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-orange-600{--tw-gradient-to:#ea580c var(--tw-gradient-to-position)}.to-rose-500{--tw-gradient-to:#f43f5e var(--tw-gradient-to-position)}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pt-1{padding-top:.25rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-6xl{font-size:3.75rem;line-height:1}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tighter{letter-spacing:-.05em}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199/var(--tw-text-opacity,1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-emerald-100{--tw-text-opacity:1;color:rgb(209 250 229/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-rose-100{--tw-text-opacity:1;color:rgb(255 228 230/var(--tw-text-opacity,1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-md,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.ring-4{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-indigo-300{--tw-ring-opacity:1;--tw-ring-color:rgb(165 180 252/var(--tw-ring-opacity,1))}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.hover\:border-indigo-300:hover{--tw-border-opacity:1;border-color:rgb(165 180 252/var(--tw-border-opacity,1))}.hover\:border-indigo-400:hover{--tw-border-opacity:1;border-color:rgb(129 140 248/var(--tw-border-opacity,1))}.hover\:bg-emerald-200:hover{--tw-bg-opacity:1;background-color:rgb(167 243 208/var(--tw-bg-opacity,1))}.hover\:bg-emerald-50:hover{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.hover\:bg-indigo-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.hover\:bg-rose-200:hover{--tw-bg-opacity:1;background-color:rgb(254 205 211/var(--tw-bg-opacity,1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.focus\:border-indigo-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241/var(--tw-border-opacity,1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95}.active\:scale-95:active,.active\:scale-\[0\.99\]:active{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99}@media (min-width:640px){.sm\:flex-none{flex:none}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:p-5{padding:1.25rem}.sm\:p-7{padding:1.75rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:768px){.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:justify-between{justify-content:space-between}}@media (min-width:1024px){.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:px-8{padding-left:2rem;padding-right:2rem}}
+</style>
+    <!-- 引入 Google Fonts (Noto Sans TC 繁體中文) -->
+    
+    
+    
+    <style>
+        body {
+            font-family: 'Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;
+            background-color: #f1f5f9;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono',Consolas,'Microsoft JhengHei',monospace;
+        }
+
+        /* 錯誤／嚴格區分震動動畫 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            15%, 45%, 75% { transform: translateX(-8px); }
+            30%, 60%, 90% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* 成功發光脈衝動畫 */
+        @keyframes successPulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+            70% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .animate-success {
+            animation: successPulse 0.75s ease-out;
+        }
+
+        /* 淡入彈出動畫 */
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(6px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-pop {
+            animation: popIn 0.28s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800"><div data-lesson-root class="w-full">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <div class="bg-gradient-to-br from-emerald-500 via-amber-500 to-rose-500 p-2.5 rounded-2xl shadow-md text-2xl font-black tracking-tighter">
+                        Aa
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-black tracking-wide text-white">
+                            大小寫大作戰：有分 <span class="text-amber-400">vs.</span> 沒分 互動實驗室
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-300 font-medium">
+                            高職統測「數位科技概論＆應用」必考整理 · 教室投影互動教具
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 色彩圖例 -->
+                <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
+                    <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-3 py-1 rounded-full">
+                        🟢 不分大小寫 (Case-Insensitive)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 bg-rose-500/20 text-rose-300 border border-rose-400/40 px-3 py-1 rounded-full">
+                        🔴 嚴格區分 (Case-Sensitive)
+                    </span>
+                </div>
+            </div>
+
+            <!-- 三大分頁切換按鈕 -->
+            <nav class="flex flex-wrap gap-2 mt-4 pt-3 border-t border-slate-700/80" role="tablist">
+                <button onclick="switchTab('lab')" id="tab-btn-lab" class="tab-btn flex-1 sm:flex-none px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md">
+                    <span>🧪</span> 1. 實戰測試實驗室
+                </button>
+                <button onclick="switchTab('cheatsheet')" id="tab-btn-cheatsheet" class="tab-btn flex-1 sm:flex-none px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+                    <span>📋</span> 2. 統測必考總整理
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-btn-quiz" class="tab-btn flex-1 sm:flex-none px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white">
+                    <span>🎯</span> 3. 隨堂破題挑戰 (6題)
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ======================================================== -->
+        <!-- 分頁一：實戰測試實驗室 (Interactive Simulator) -->
+        <!-- ======================================================== -->
+        <section id="tab-lab" class="tab-content animate-pop">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- 左側：8 大統測情境選擇清單 (佔 5 欄) -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-xl border border-slate-200">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+                        <h2 class="text-lg font-black text-slate-800 flex items-center gap-2">
+                            <span>📂</span> 選擇 8 大統測經典情境
+                        </h2>
+                        <span class="text-xs font-bold bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-full">點擊切換</span>
+                    </div>
+                    <div id="scenario-list" class="space-y-2.5">
+                        <!-- 由 JS 動態渲染 8 個情境按鈕 -->
+                    </div>
+                </div>
+
+                <!-- 右側：互動測試舞台 (佔 7 欄) -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div id="playground-card" class="bg-white rounded-3xl p-6 sm:p-7 shadow-xl border-2 border-slate-200 transition-all">
+                        <!-- 情境標題與標籤 -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+                            <div>
+                                <span id="pg-badge" class="inline-block text-xs sm:text-sm font-black px-3 py-1 rounded-full mb-2"></span>
+                                <h3 id="pg-title" class="text-2xl font-black text-slate-900"></h3>
+                            </div>
+                            <button onclick="toggleCaseAndRun()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-2 text-sm sm:text-base">
+                                <span>🔄</span> 切換大小寫並測試
+                            </button>
+                        </div>
+
+                        <!-- Excel 雙模式切換器 (僅在選擇情境 7 Excel 時顯示) -->
+                        <div id="excel-mode-bar" class="hidden mb-5 bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5">
+                            <div class="text-xs font-black text-amber-800 mb-2">⚠️ Excel 雙胞胎陷阱切換：請選擇要比對的公式類型</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button onclick="setExcelSubMode('insensitive')" id="excel-btn-ins" class="px-3 py-2 rounded-xl font-black text-sm transition border-2">
+                                    🟢 一般公式：=SUM() / "A"="a" / SEARCH()
+                                </button>
+                                <button onclick="setExcelSubMode('sensitive')" id="excel-btn-sens" class="px-3 py-2 rounded-xl font-black text-sm transition border-2">
+                                    🔴 嚴格函數：=EXACT("A","a") / FIND()
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 雙輸入框測試區 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                            <div>
+                                <label for="input-a" class="block text-xs font-black text-slate-500 uppercase tracking-wider mb-1.5">測試項目 A（原始值）</label>
+                                <input id="input-a" type="text" oninput="runComparison(false)" class="w-full font-mono-code text-base sm:text-lg font-bold px-4 py-3 rounded-2xl border-2 border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:outline-none transition">
+                            </div>
+                            <div>
+                                <label for="input-b" class="block text-xs font-black text-slate-500 uppercase tracking-wider mb-1.5">測試項目 B（比對值）</label>
+                                <input id="input-b" type="text" oninput="runComparison(false)" class="w-full font-mono-code text-base sm:text-lg font-bold px-4 py-3 rounded-2xl border-2 border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:outline-none transition">
+                            </div>
+                        </div>
+
+                        <!-- 執行測試按鈕 -->
+                        <div class="flex flex-wrap gap-3 mb-6">
+                            <button onclick="runComparison(true)" class="flex-1 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-black py-3 px-5 rounded-2xl shadow transition text-base">
+                                ▶ 執行比對測試
+                            </button>
+                            <button onclick="resetCurrentScenario()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-4 rounded-2xl transition text-sm">
+                                還原範例
+                            </button>
+                        </div>
+
+                        <!-- 測試結果即時回饋看板 -->
+                        <div id="pg-result-box" class="rounded-2xl p-5 border-2 transition-all">
+                            <div class="flex items-start gap-3.5">
+                                <div id="pg-result-icon" class="text-3xl sm:text-4xl shrink-0"></div>
+                                <div class="flex-1">
+                                    <div id="pg-result-title" class="text-lg sm:text-xl font-black"></div>
+                                    <div id="pg-result-detail" class="text-sm sm:text-base mt-1 leading-relaxed"></div>
+                                    <!-- ASCII 補充顯示區 -->
+                                    <div id="pg-ascii-bar" class="hidden mt-3 p-3 bg-slate-900 text-amber-300 font-mono-code text-xs sm:text-sm rounded-xl"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 統測考點解析 -->
+                        <div class="mt-5 bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-4 sm:p-5">
+                            <div class="flex items-center gap-2 text-amber-900 font-black text-sm sm:text-base mb-1.5">
+                                <span>💡</span> 統測必考重點解析
+                            </div>
+                            <p id="pg-exam-tip" class="text-amber-950 text-sm sm:text-base leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- 分頁二：統測必考總整理 (Master Cheat Sheet) -->
+        <!-- ======================================================== -->
+        <section id="tab-cheatsheet" class="tab-content hidden animate-pop space-y-6">
+
+            <!-- 頂部：⚠️ 統測最愛考的 3 大雙胞胎陷阱 -->
+            <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="text-3xl sm:text-4xl">⚠️</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black">統測最愛考的「3 大雙胞胎陷阱」</h2>
+                        <p class="text-amber-100 text-sm sm:text-base">長得超像，但一個有分、一個沒分！考前一定要看這三組！</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- 陷阱 1 -->
+                    <div class="bg-white text-slate-800 rounded-2xl p-5 shadow-lg border-t-4 border-slate-800">
+                        <div class="text-xs font-black text-amber-700 bg-amber-100 inline-block px-2.5 py-1 rounded-lg mb-2">陷阱 1：作業系統檔名</div>
+                        <h3 class="font-black text-lg text-slate-900 mb-3">Windows vs. Linux</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                                <span class="font-black text-emerald-700">🟢 Windows 檔名：不分</span>
+                                <p class="text-slate-600 text-xs mt-0.5"><code class="font-mono-code">A.txt</code> 與 <code class="font-mono-code">a.txt</code> 視為同檔，不能並存。</p>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+                                <span class="font-black text-rose-700">🔴 Linux 檔名：嚴格區分</span>
+                                <p class="text-slate-600 text-xs mt-0.5"><code class="font-mono-code">A.txt</code> 與 <code class="font-mono-code">a.txt</code> 是兩個不同檔案，可並存！</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 陷阱 2 -->
+                    <div class="bg-white text-slate-800 rounded-2xl p-5 shadow-lg border-t-4 border-slate-800">
+                        <div class="text-xs font-black text-amber-700 bg-amber-100 inline-block px-2.5 py-1 rounded-lg mb-2">陷阱 2：Excel 函數比對</div>
+                        <h3 class="font-black text-lg text-slate-900 mb-3">一般公式 vs. EXACT / FIND</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                                <span class="font-black text-emerald-700">🟢 = / SEARCH()：不分</span>
+                                <p class="text-slate-600 text-xs mt-0.5"><code class="font-mono-code">="A"="a"</code> 結果為 <strong>TRUE</strong>。</p>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+                                <span class="font-black text-rose-700">🔴 EXACT() / FIND()：有分</span>
+                                <p class="text-slate-600 text-xs mt-0.5"><code class="font-mono-code">=EXACT("A","a")</code> 結果為 <strong>FALSE</strong>！</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 陷阱 3 -->
+                    <div class="bg-white text-slate-800 rounded-2xl p-5 shadow-lg border-t-4 border-slate-800">
+                        <div class="text-xs font-black text-amber-700 bg-amber-100 inline-block px-2.5 py-1 rounded-lg mb-2">陷阱 3：網址 (URL) 前後段</div>
+                        <h3 class="font-black text-lg text-slate-900 mb-3">網域名稱 vs. 後方路徑</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                                <span class="font-black text-emerald-700">🟢 前半段網域：不分</span>
+                                <p class="text-slate-600 text-xs mt-0.5"><code class="font-mono-code">WWW.MOE.EDU.TW</code> 等同小寫。</p>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+                                <span class="font-black text-rose-700">🔴 後半段路徑/檔名：可能有分</span>
+                                <p class="text-slate-600 text-xs mt-0.5">若網站架在 Linux 主機，<code class="font-mono-code">/About.html</code> 打錯大小寫會 404！</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 篩選列 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow border border-slate-200">
+                <div class="font-black text-slate-800 text-base sm:text-lg">🔍 快速篩選檢視：</div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterCheatSheet('all')" id="cs-filter-all" class="cs-filter-btn px-4 py-2 rounded-xl font-bold text-sm bg-slate-900 text-white transition">全部顯示</button>
+                    <button onclick="filterCheatSheet('insensitive')" id="cs-filter-insensitive" class="cs-filter-btn px-4 py-2 rounded-xl font-bold text-sm bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">🟢 只看不分大小寫</button>
+                    <button onclick="filterCheatSheet('sensitive')" id="cs-filter-sensitive" class="cs-filter-btn px-4 py-2 rounded-xl font-bold text-sm bg-rose-100 text-rose-800 hover:bg-rose-200 transition">🔴 只看嚴格區分</button>
+                </div>
+            </div>
+
+            <!-- 兩欄式完整總整理 -->
+            <div id="cs-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 左欄：🟢 不分大小寫 -->
+                <div id="cs-col-insensitive" class="bg-white rounded-3xl shadow-xl border-2 border-emerald-300 overflow-hidden">
+                    <div class="bg-emerald-600 text-white p-5">
+                        <h3 class="text-xl font-black flex items-center gap-2">
+                            <span>🟢</span> 不分大小寫 (Case-Insensitive)
+                        </h3>
+                        <p class="text-emerald-100 text-sm mt-1">打大寫、打小寫，電腦都當作「同一個東西」！</p>
+                    </div>
+                    <div class="p-5 divide-y divide-slate-100 space-y-3">
+                        <div class="pt-1">
+                            <div class="font-black text-slate-900 text-base">1. 電子郵件地址 (Email)</div>
+                            <p class="text-sm text-slate-600 mt-0.5"><code class="font-mono-code bg-emerald-50 text-emerald-800 px-1.5 rounded">Student@Gmail.com</code> ＝ <code class="font-mono-code bg-emerald-50 text-emerald-800 px-1.5 rounded">student@gmail.com</code>（統測最愛考！）</p>
+                        </div>
+                        <div class="pt-3">
+                            <div class="font-black text-slate-900 text-base">2. 網域名稱 (Domain Name)</div>
+                            <p class="text-sm text-slate-600 mt-0.5">網址前半段如 <code class="font-mono-code bg-emerald-50 text-emerald-800 px-1.5 rounded">WWW.GOOGLE.COM</code> 不分大小寫。</p>
+                        </div>
+                        <div class="pt-3">
+                            <div class="font-black text-slate-900 text-base">3. Windows 檔案名稱與資料夾</div>
+                            <p class="text-sm text-slate-600 mt-0.5">同一個資料夾內不能同時存在 <code class="font-mono-code">Report.docx</code> 與 <code class="font-mono-code">report.docx</code>。</p>
+                        </div>
+                        <div class="pt-3">
+                            <div class="font-black text-slate-900 text-base">4. HTML 標籤與屬性名稱</div>
+                            <p class="text-sm text-slate-600 mt-0.5"><code class="font-mono-code">&lt;H1&gt;</code>、<code class="font-mono-code">&lt;h1&gt;</code>、<code class="font-mono-code">&lt;Body&gt;</code> 瀏覽器都能正常解析（但習慣上建議全小寫）。</p>
+                        </div>
+                        <div class="pt-3">
+                            <div class="font-black text-slate-900 text-base">5. SQL 資料庫關鍵字</div>
+                            <p class="text-sm text-slate-600 mt-0.5"><code class="font-mono-code">SELECT * FROM users</code> 與 <code class="font-mono-code">select * from users</code> 效果相同。</p>
+                        </div>
+                        <div class="pt-3">
+                            <div class="font-black text-slate-900 text-base">6. Excel 一般公式、函數名、= 與 SEARCH()</div>
+                            <p class="text-sm text-slate-600 mt-0.5"><code class="font-mono-code">=sum(a1:a5)</code>、<code class="font-mono-code">="A"="a"</code>、<code class="font-mono-code">SEARCH("a","Apple")</code> 皆不分大小寫。</p>
+                        </div>
+                        <div class="pt-3">
+                            <div class="font-black text-slate-900 text-base">7. Google 搜尋關鍵字</div>
+                            <p class="text-sm text-slate-600 mt-0.5">搜尋 <code class="font-mono-code">PYTHON</code> 與 <code class="font-mono-code">python</code> 找到的結果是一樣的。</p>
+                        </div>
+                        <div class="pt-3">
+                            <div class="font-black text-slate-900 text-base">8. 十六進位數值 (Hexadecimal)</div>
+                            <p class="text-sm text-slate-600 mt-0.5">色碼 <code class="font-mono-code">#FF00AA</code> 與 <code class="font-mono-code">#ff00aa</code>，或 <code class="font-mono-code">0xFF</code> 與 <code class="font-mono-code">0xff</code> 數值完全相同。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右欄：🔴 嚴格區分大小寫 -->
+                <div id="cs-col-sensitive" class="bg-white rounded-3xl shadow-xl border-2 border-rose-300 overflow-hidden">
+                    <div class="bg-rose-600 text-white p-5">
+                        <h3 class="text-xl font-black flex items-center gap-2">
+                            <span>🔴</span> 嚴格區分大小寫 (Case-Sensitive)
+                        </h3>
+                        <p class="text-rose-100 text-sm mt-1">差一個大小寫，電腦就當作「完全不同的東西」或直接報錯！</p>
+                    </div>
+                    <div class="p-5 divide-y divide-slate-100 space-y-3">
+                        <div class="pt-1">
+                            <div class="font-black text-slate-900 text-base">1. 系統與網站密碼 (Password)</div>
+                            <p class="text-sm text-slate-600 mt-0.5">密碼 <code class="font-mono-code bg-rose-50 text-rose-800 px-1.5 rounded">Abc1234</code> 打成 <code class="font-mono-code bg-rose-50 text-rose-800 px-1.5 rounded">abc1234</code> 會直接登入失敗（提升安全性）。</p>
+                        </div>
+                        <div class="pt-3">
+                            <div class="font-black text-slate-900 text-base">2. 程式語言變數與關鍵字 (Python / C / C++ / Java / JS)</div>
+                            <p class="text-sm text-slate-600 mt-0.5"><code class="font-mono-code">score</code> 與 <code class="font-mono-code">Score</code> 是兩個不同的變數；Python 的 <code class="font-mono-code">True</code> 不能寫成 <code class="font-mono-code">true</code>。</p>
+                        </div>
+                        <div class="pt-3">
+                            <div class="font-black text-slate-900 text-base">3. Linux / Unix 檔案名稱</div>
+                            <p class="text-sm text-slate-600 mt-0.5"><code class="font-mono-code">Report.txt</code> 與 <code class="font-mono-code">report.txt</code> 可以在同一資料夾和平共存。</p>
+                        </div>
+                        <div class="pt-3">
+                            <div class="font-black text-slate-900 text-base">4. 網址 (URL) 後方的路徑與檔名（Linux 伺服器）</div>
+                            <p class="text-sm text-slate-600 mt-0.5"><code class="font-mono-code">example.com/News.html</code> 與 <code class="font-mono-code">/news.html</code> 可能指向不同頁面或 404。</p>
+                        </div>
+                        <div class="pt-3">
+                            <div class="font-black text-slate-900 text-base">5. ASCII / Unicode 字元編碼</div>
+                            <p class="text-sm text-slate-600 mt-0.5"><code class="font-mono-code">'A'</code> 的十進位碼是 <strong>65</strong>，<code class="font-mono-code">'a'</code> 是 <strong>97</strong>，兩者相差 <strong>32</strong>（必背數字！）。</p>
+                        </div>
+                        <div class="pt-3">
+                            <div class="font-black text-slate-900 text-base">6. Excel 的 EXACT() 與 FIND() 函數</div>
+                            <p class="text-sm text-slate-600 mt-0.5"><code class="font-mono-code">=EXACT("A","a")</code> 回傳 <strong>FALSE</strong>；<code class="font-mono-code">=FIND("a","Apple")</code> 會回傳 <strong>#VALUE!</strong> 錯誤。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- 分頁三：隨堂破題挑戰 (6 題測驗) -->
+        <!-- ======================================================== -->
+        <section id="tab-quiz" class="tab-content hidden animate-pop">
+            <div class="max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
+                <!-- 測驗進度列 -->
+                <div id="quiz-header" class="mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="quiz-progress-text" class="text-sm font-black text-indigo-700 bg-indigo-50 px-3.5 py-1 rounded-full">第 1 題 / 共 6 題</span>
+                        <span id="quiz-score-badge" class="text-sm font-black text-emerald-700 bg-emerald-50 px-3.5 py-1 rounded-full">答對題數：0 / 6</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                        <div id="quiz-progress-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 16.6%;"></div>
+                    </div>
+                </div>
+
+                <!-- 題目顯示區 -->
+                <div id="quiz-question-container">
+                    <div id="quiz-tag" class="inline-block text-xs font-black bg-rose-100 text-rose-700 px-3 py-1 rounded-lg mb-3"></div>
+                    <h2 id="quiz-question" class="text-xl sm:text-2xl font-black text-slate-800 leading-snug mb-6"></h2>
+
+                    <div id="quiz-options" class="space-y-3"></div>
+
+                    <!-- 解析區 -->
+                    <div id="quiz-explanation" class="hidden mt-6 p-5 rounded-2xl border-2 animate-pop">
+                        <div id="quiz-exp-title" class="font-black text-lg mb-1.5"></div>
+                        <p id="quiz-exp-text" class="text-slate-700 text-sm sm:text-base leading-relaxed"></p>
+                        <div class="mt-4 text-right">
+                            <button onclick="nextQuestion()" id="btn-next-q" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-2.5 rounded-xl shadow-md transition active:scale-95">
+                                下一題 ➜
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 結算畫面 -->
+                <div id="quiz-result" class="hidden text-center py-6 animate-pop">
+                    <div id="result-emoji" class="text-6xl mb-4">🏆</div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-800"></h2>
+                    <p id="result-score-text" class="text-lg font-bold text-indigo-600 mt-2"></p>
+                    <p id="result-desc" class="text-slate-600 mt-3 max-w-md mx-auto leading-relaxed"></p>
+                    <div class="mt-8 flex flex-wrap justify-center gap-3">
+                        <button onclick="restartQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-3 rounded-xl shadow-md transition active:scale-95">
+                            🔄 重新挑戰一次
+                        </button>
+                        <button onclick="switchTab('cheatsheet')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-black px-6 py-3 rounded-xl transition active:scale-95">
+                            📋 複習統測必考總整理
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="text-center py-4 text-xs text-slate-400">
+        大小寫大作戰：有分 vs. 沒分 互動實驗室 · 台灣高職統測數位科技概論與應用教學專用
+    </footer></div>
+
+    <script>
+        // ========================================================
+        // 1. 分頁切換邏輯
+        // ========================================================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+        }
+
+        // ========================================================
+        // 2. 分頁一：8 大統測情境模擬資料與邏輯
+        // ========================================================
+        const scenarios = [
+            {
+                id: 'email',
+                icon: '📧',
+                name: '1. 電子郵件 (Email)',
+                sensitive: false,
+                defaultA: 'Student@Gmail.com',
+                defaultB: 'student@gmail.com',
+                matchMsg: '寄到同一個信箱！兩者完全相同。',
+                diffMsg: '這是兩個不同的電子郵件地址（字母內容不同）。',
+                tip: '統測超高頻考題！電子郵件地址的英文字「不分大小寫」，無論收件人打大寫或小寫，都會寄到同一個信箱。'
+            },
+            {
+                id: 'domain',
+                icon: '🌐',
+                name: '2. 網站網域名稱 (Domain)',
+                sensitive: false,
+                defaultA: 'WWW.MOE.EDU.TW',
+                defaultB: 'www.moe.edu.tw',
+                matchMsg: '連到同一個網站！DNS 系統不區分網域大小寫。',
+                diffMsg: '網域名稱不同，會連到不同網站。',
+                tip: '網域名稱（網址前半段）不分大小寫！⚠️ 但請注意陷阱：網址「後半段的路徑與檔名」（例如 /About.html）若架在 Linux 主機上，就會嚴格區分大小寫！'
+            },
+            {
+                id: 'winfile',
+                icon: '🪟',
+                name: '3. Windows 檔案名稱',
+                sensitive: false,
+                defaultA: 'Report.docx',
+                defaultB: 'report.docx',
+                matchMsg: 'Windows 視為「同一個檔案」！無法在同一資料夾並存。',
+                diffMsg: '檔案名稱不同，可以在同一資料夾並存。',
+                tip: 'Windows 檔案系統（NTFS / FAT32）預設「不分大小寫」，所以同一個資料夾裡不能同時放 Report.docx 和 report.docx。'
+            },
+            {
+                id: 'linuxfile',
+                icon: '🐧',
+                name: '4. Linux 檔案名稱',
+                sensitive: true,
+                defaultA: 'Report.txt',
+                defaultB: 'report.txt',
+                matchMsg: '完全一模一樣（大小寫也相同），視為同一個檔案。',
+                diffMsg: 'Linux 嚴格區分大小寫！這是「兩個完全不同的檔案」，可以並存！',
+                tip: '統測雙胞胎陷阱！與 Windows 相反，Linux 作業系統「嚴格區分大小寫」，Report.txt 與 report.txt 可以和平共存於同一個資料夾中。'
+            },
+            {
+                id: 'code',
+                icon: '🐍',
+                name: '5. 程式語言變數 (Python/C/JS)',
+                sensitive: true,
+                defaultA: 'score',
+                defaultB: 'Score',
+                matchMsg: '變數名稱完全相同，程式可正常存取！',
+                diffMsg: 'NameError 報錯！程式語言嚴格區分大小寫，score 與 Score 是不同變數！',
+                tip: 'Python、C、C++、Java、JavaScript 全部「嚴格區分大小寫」！定義了 score = 100，若寫 print(Score) 會直接跳出 NameError 錯誤！'
+            },
+            {
+                id: 'html',
+                icon: '🏷️',
+                name: '6. HTML 標籤',
+                sensitive: false,
+                defaultA: '<H1>標題</H1>',
+                defaultB: '<h1>標題</h1>',
+                matchMsg: '瀏覽器都能正常顯示大標題！HTML 標籤不分大小寫。',
+                diffMsg: '標籤或文字內容不同。',
+                tip: 'HTML 標籤與屬性名稱「不分大小寫」，寫 <H1> 或 <h1> 瀏覽器都看得懂（但 W3C 標準與實務上建議統一使用小寫）。'
+            },
+            {
+                id: 'excel',
+                icon: '📊',
+                name: '7. Excel 函數與比對',
+                sensitive: false, // 可動態切換 subMode
+                isExcel: true,
+                defaultA: 'A',
+                defaultB: 'a',
+                tip: '統測最愛考的 Excel 陷阱！一般公式（如 =SUM(a1:a5)、="A"="a"、SEARCH()）皆「不分大小寫」；但只要用到 =EXACT() 或 =FIND()，就會「嚴格區分大小寫」！'
+            },
+            {
+                id: 'ascii',
+                icon: '🔐',
+                name: '8. ASCII 編碼 & 系統密碼',
+                sensitive: true,
+                isAscii: true,
+                defaultA: 'A',
+                defaultB: 'a',
+                matchMsg: '編碼完全一致，密碼驗證通過！',
+                diffMsg: '編碼不同！系統密碼嚴格區分大小寫，直接拒絕登入！',
+                tip: '必背統測數字：ASCII 編碼中，大寫 \'A\' = 65，小寫 \'a\' = 97，兩者相差 32！這也是為什麼電腦系統密碼一定嚴格區分大小寫。'
+            }
+        ];
+
+        let currentScenarioIdx = 0;
+        let excelSubMode = 'insensitive'; // 'insensitive' or 'sensitive'
+
+        function renderScenarioList() {
+            const container = document.getElementById('scenario-list');
+            container.innerHTML = '';
+            scenarios.forEach((sc, idx) => {
+                const isActive = idx === currentScenarioIdx;
+                const dot = sc.isExcel ? '⚠️' : (sc.sensitive ? '🔴' : '🟢');
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left px-4 py-3 rounded-2xl border-2 transition-all flex items-center justify-between gap-2 ${
+                    isActive
+                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-md scale-[1.01]'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300'
+                }`;
+                btn.innerHTML = `
+                    <span class="font-bold text-sm sm:text-base flex items-center gap-2">
+                        <span>${sc.icon}</span> ${sc.name}
+                    </span>
+                    <span class="text-sm shrink-0">${dot}</span>
+                `;
+                btn.onclick = () => selectScenario(idx);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectScenario(idx) {
+            currentScenarioIdx = idx;
+            const sc = scenarios[idx];
+            renderScenarioList();
+
+            document.getElementById('pg-title').textContent = `${sc.icon} ${sc.name}`;
+            document.getElementById('pg-exam-tip').textContent = sc.tip;
+            document.getElementById('input-a').value = sc.defaultA;
+            document.getElementById('input-b').value = sc.defaultB;
+
+            // Excel 模式條顯示控制
+            const excelBar = document.getElementById('excel-mode-bar');
+            if (sc.isExcel) {
+                excelBar.classList.remove('hidden');
+                setExcelSubMode(excelSubMode, false);
+            } else {
+                excelBar.classList.add('hidden');
+            }
+
+            updateScenarioBadge();
+            runComparison(false);
+        }
+
+        function setExcelSubMode(mode, triggerAnim = true) {
+            excelSubMode = mode;
+            const btnIns = document.getElementById('excel-btn-ins');
+            const btnSens = document.getElementById('excel-btn-sens');
+
+            if (mode === 'insensitive') {
+                btnIns.className = 'px-3 py-2 rounded-xl font-black text-sm transition border-2 bg-emerald-600 text-white border-emerald-700 shadow';
+                btnSens.className = 'px-3 py-2 rounded-xl font-bold text-sm transition border-2 bg-white text-rose-700 border-rose-200 hover:bg-rose-50';
+            } else {
+                btnSens.className = 'px-3 py-2 rounded-xl font-black text-sm transition border-2 bg-rose-600 text-white border-rose-700 shadow';
+                btnIns.className = 'px-3 py-2 rounded-xl font-bold text-sm transition border-2 bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50';
+            }
+
+            updateScenarioBadge();
+            runComparison(triggerAnim);
+        }
+
+        function isCurrentSensitive() {
+            const sc = scenarios[currentScenarioIdx];
+            if (sc.isExcel) return excelSubMode === 'sensitive';
+            return sc.sensitive;
+        }
+
+        function updateScenarioBadge() {
+            const badge = document.getElementById('pg-badge');
+            const sensitive = isCurrentSensitive();
+            if (sensitive) {
+                badge.className = 'inline-block text-xs sm:text-sm font-black px-3 py-1 rounded-full mb-2 bg-rose-100 text-rose-800 border border-rose-300';
+                badge.textContent = '🔴 嚴格區分大小寫 (Case-Sensitive)';
+            } else {
+                badge.className = 'inline-block text-xs sm:text-sm font-black px-3 py-1 rounded-full mb-2 bg-emerald-100 text-emerald-800 border border-emerald-300';
+                badge.textContent = '🟢 不分大小寫 (Case-Insensitive)';
+            }
+        }
+
+        function toggleCaseAndRun() {
+            const inputB = document.getElementById('input-b');
+            const val = inputB.value;
+            // 將英文字母大小寫反轉
+            let toggled = '';
+            for (let ch of val) {
+                if (ch >= 'a' && ch <= 'z') toggled += ch.toUpperCase();
+                else if (ch >= 'A' && ch <= 'Z') toggled += ch.toLowerCase();
+                else toggled += ch;
+            }
+            inputB.value = toggled;
+            runComparison(true);
+        }
+
+        function resetCurrentScenario() {
+            const sc = scenarios[currentScenarioIdx];
+            document.getElementById('input-a').value = sc.defaultA;
+            document.getElementById('input-b').value = sc.defaultB;
+            runComparison(true);
+        }
+
+        function runComparison(animate = true) {
+            const sc = scenarios[currentScenarioIdx];
+            const valA = document.getElementById('input-a').value;
+            const valB = document.getElementById('input-b').value;
+            const sensitive = isCurrentSensitive();
+
+            const isMatch = sensitive
+                ? (valA === valB)
+                : (valA.toLowerCase() === valB.toLowerCase());
+
+            const resultBox = document.getElementById('pg-result-box');
+            const iconEl = document.getElementById('pg-result-icon');
+            const titleEl = document.getElementById('pg-result-title');
+            const detailEl = document.getElementById('pg-result-detail');
+            const asciiBar = document.getElementById('pg-ascii-bar');
+
+            // 移除舊動畫
+            resultBox.classList.remove('animate-shake', 'animate-success');
+            if (animate) void resultBox.offsetWidth;
+
+            if (isMatch) {
+                resultBox.className = 'rounded-2xl p-5 border-2 border-emerald-400 bg-emerald-50 transition-all';
+                if (animate) resultBox.classList.add('animate-success');
+                iconEl.textContent = '✅';
+                if (sc.isExcel) {
+                    titleEl.textContent = excelSubMode === 'insensitive'
+                        ? `比對結果：TRUE（="${valA}"="${valB}" 視為相同！）`
+                        : `比對結果：TRUE（=EXACT("${valA}","${valB}") 完全一致！）`;
+                    detailEl.textContent = excelSubMode === 'insensitive'
+                        ? 'Excel 一般等號比對與 SEARCH() 不分大小寫，所以回傳 TRUE。'
+                        : 'EXACT() 嚴格區分大小寫，因為兩者大小寫完全相同，所以回傳 TRUE。';
+                } else {
+                    titleEl.textContent = '判定結果：相同 / 通過！';
+                    detailEl.textContent = sc.matchMsg;
+                }
+                titleEl.className = 'text-lg sm:text-xl font-black text-emerald-900';
+                detailEl.className = 'text-sm sm:text-base mt-1 leading-relaxed text-emerald-800';
+            } else {
+                resultBox.className = 'rounded-2xl p-5 border-2 border-rose-400 bg-rose-50 transition-all';
+                if (animate) resultBox.classList.add('animate-shake');
+                iconEl.textContent = '❌';
+                if (sc.isExcel) {
+                    titleEl.textContent = excelSubMode === 'sensitive'
+                        ? `比對結果：FALSE（=EXACT("${valA}","${valB}") 判定不同！）`
+                        : `比對結果：FALSE（文字內容不同）`;
+                    detailEl.textContent = excelSubMode === 'sensitive'
+                        ? 'EXACT() 與 FIND() 嚴格區分大小寫！只要大小寫不同就回傳 FALSE 或報錯！'
+                        : '兩邊的文字內容不同，所以回傳 FALSE。';
+                } else {
+                    titleEl.textContent = '判定結果：不相同 / 報錯！';
+                    detailEl.textContent = sc.diffMsg;
+                }
+                titleEl.className = 'text-lg sm:text-xl font-black text-rose-900';
+                detailEl.className = 'text-sm sm:text-base mt-1 leading-relaxed text-rose-800';
+            }
+
+            // 如果是 ASCII 情境，即時計算第一個字元的 ASCII 碼
+            if (sc.isAscii && valA.length > 0 && valB.length > 0) {
+                const codeA = valA.charCodeAt(0);
+                const codeB = valB.charCodeAt(0);
+                const diff = Math.abs(codeA - codeB);
+                asciiBar.classList.remove('hidden');
+                asciiBar.textContent = `首字元 ASCII 碼：'${valA[0]}' = ${codeA}  |  '${valB[0]}' = ${codeB}  |  相差：${diff}`;
+            } else {
+                asciiBar.classList.add('hidden');
+            }
+        }
+
+        // ========================================================
+        // 3. 分頁二：總整理篩選邏輯
+        // ========================================================
+        function filterCheatSheet(mode) {
+            const colIns = document.getElementById('cs-col-insensitive');
+            const colSens = document.getElementById('cs-col-sensitive');
+            const grid = document.getElementById('cs-grid');
+
+            document.querySelectorAll('.cs-filter-btn').forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-indigo-300');
+            });
+            document.getElementById(`cs-filter-${mode}`).classList.add('ring-4', 'ring-indigo-300');
+
+            if (mode === 'all') {
+                colIns.classList.remove('hidden');
+                colSens.classList.remove('hidden');
+                grid.className = 'grid grid-cols-1 lg:grid-cols-2 gap-6';
+            } else if (mode === 'insensitive') {
+                colIns.classList.remove('hidden');
+                colSens.classList.add('hidden');
+                grid.className = 'grid grid-cols-1 max-w-3xl mx-auto gap-6';
+            } else {
+                colIns.classList.add('hidden');
+                colSens.classList.remove('hidden');
+                grid.className = 'grid grid-cols-1 max-w-3xl mx-auto gap-6';
+            }
+        }
+
+        // ========================================================
+        // 4. 分頁三：隨堂破題挑戰 (6 題測驗)
+        // ========================================================
+        const quizQuestions = [
+            {
+                tag: '🔥 歷屆統測原題（第 15 題）',
+                q: '15. 有關電子郵件(Email)的敘述，下列何者錯誤？',
+                options: [
+                    '(A) 郵件地址的英文字不分大小寫',
+                    '(B) 必定含有@符號',
+                    '(C) 可針對密件副本設定開啟密碼',
+                    '(D) 可搭配 SMTP 通訊協定完成寄信工作'
+                ],
+                ans: 2,
+                exp: '正確答案是 (C)！密件副本 (BCC) 的功能是「隱藏收件人名單」，讓其他收件人看不到有寄給誰，並不能設定開啟密碼！<br>👉 請特別記住 <strong>(A) 是正確敘述</strong>：電子郵件地址的英文字「不分大小寫」！(B) 格式必為 帳號@主機；(D) SMTP 負責寄信。'
+            },
+            {
+                tag: '🪟🐧 雙胞胎陷阱題',
+                q: '在同一個資料夾內，同時建立「Report.txt」與「report.txt」兩個檔案，下列哪一種情況會成功並存？',
+                options: [
+                    '(A) 在 Windows 系統中可以並存，在 Linux 中不行',
+                    '(B) 在 Linux 系統中可以並存，在 Windows 中不行',
+                    '(C) Windows 與 Linux 都可以並存',
+                    '(D) Windows 與 Linux 都不可以並存'
+                ],
+                ans: 1,
+                exp: '正確答案是 (B)！Windows 檔名「不分大小寫」，兩者會被視為同一個檔案而無法並存；Linux 檔名「嚴格區分大小寫」，兩者是完全不同的檔案，可以並存！'
+            },
+            {
+                tag: '🐍 程式語言必考題',
+                q: '在 Python 程式中寫了兩行程式碼：第一行 `score = 100`，第二行 `print(Score)`，執行後會發生什麼事？',
+                options: [
+                    '(A) 螢幕印出 100',
+                    '(B) 螢幕印出 0',
+                    '(C) 發生 NameError 錯誤，因為 Python 嚴格區分變數大小寫',
+                    '(D) 系統會自動把 Score 改成小寫 score 後執行'
+                ],
+                ans: 2,
+                exp: '正確答案是 (C)！Python、C、C++、Java、JavaScript 等主流程式語言全部「嚴格區分大小寫」，`score` 與 `Score` 是兩個完全不同的變數，直接印出未定義的 `Score` 會跳出 NameError！'
+            },
+            {
+                tag: '🏷️ 網頁設計基礎題',
+                q: '小明寫網頁時，不小心把大標題標籤寫成了 `<H1>歡迎光臨</H1>`（全大寫），請問用瀏覽器打開會發生什麼事？',
+                options: [
+                    '(A) 網頁會完全空白並顯示語法錯誤',
+                    '(B) 瀏覽器會把 <H1> 當作普通文字印出來',
+                    '(C) 可以正常顯示大標題，因為 HTML 標籤不分大小寫',
+                    '(D) 只有 Windows 電腦看得到，手機看不到'
+                ],
+                ans: 2,
+                exp: '正確答案是 (C)！HTML 標籤與屬性名稱「不分大小寫」，所以 `<H1>` 與 `<h1>` 瀏覽器都能正常解析顯示（但實務上仍建議統一寫小寫）。'
+            },
+            {
+                tag: '📊 Excel 函數陷阱題',
+                q: '在 Excel 試算表中，儲存格 A1 內容為「Apple」，B1 內容為「apple」，請問公式 `=A1=B1` 與 `=EXACT(A1,B1)` 的結果分別為何？',
+                options: [
+                    '(A) TRUE、FALSE',
+                    '(B) FALSE、TRUE',
+                    '(C) 兩者都是 TRUE',
+                    '(D) 兩者都是 FALSE'
+                ],
+                ans: 0,
+                exp: '正確答案是 (A)！Excel 一般的等號比對（`=A1=B1`）不分大小寫，所以回傳 **TRUE**；但 `=EXACT(A1,B1)` 會嚴格區分大小寫，所以回傳 **FALSE**！'
+            },
+            {
+                tag: '🔐 ASCII 編碼必背題',
+                q: '在 ASCII 編碼表中，大寫英文字母 \'A\' 的十進位編碼是 65，請問小寫英文字母 \'a\' 的十進位編碼是多少？兩者相差多少？',
+                options: [
+                    '(A) 65，相差 0（ASCII 不分大小寫）',
+                    '(B) 91，相差 26',
+                    '(C) 97，相差 32',
+                    '(D) 122，相差 57'
+                ],
+                ans: 2,
+                exp: '正確答案是 (C)！ASCII 嚴格區分大小寫，大寫 \'A\' 是 65，小寫 \'a\' 是 97，兩者相差 **32**（每個英文字母的大寫與小寫在 ASCII 中都剛好相差 32）。'
+            }
+        ];
+
+        let currentQIndex = 0;
+        let correctCount = 0;
+        let answered = false;
+
+        function renderQuestion() {
+            answered = false;
+            const qObj = quizQuestions[currentQIndex];
+
+            document.getElementById('quiz-progress-text').textContent = `第 ${currentQIndex + 1} 題 / 共 ${quizQuestions.length} 題`;
+            document.getElementById('quiz-score-badge').textContent = `答對題數：${correctCount} / ${quizQuestions.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQIndex + 1) / quizQuestions.length) * 100}%`;
+
+            document.getElementById('quiz-tag').textContent = qObj.tag;
+            document.getElementById('quiz-question').textContent = qObj.q;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            qObj.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-400 font-bold text-slate-800 text-base sm:text-lg transition-all';
+                btn.textContent = optText;
+                btn.onclick = () => selectAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('quiz-explanation').classList.add('hidden');
+        }
+
+        function selectAnswer(selectedIdx, clickedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const qObj = quizQuestions[currentQIndex];
+            const allBtns = document.getElementById('quiz-options').children;
+            const expBox = document.getElementById('quiz-explanation');
+            const expTitle = document.getElementById('quiz-exp-title');
+            const expText = document.getElementById('quiz-exp-text');
+
+            for (let i = 0; i < allBtns.length; i++) {
+                allBtns[i].disabled = true;
+                allBtns[i].classList.remove('hover:bg-indigo-50', 'hover:border-indigo-400');
+                if (i === qObj.ans) {
+                    allBtns[i].classList.remove('bg-slate-50', 'border-slate-200');
+                    allBtns[i].classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950');
+                }
+            }
+
+            if (selectedIdx === qObj.ans) {
+                correctCount++;
+                document.getElementById('quiz-score-badge').textContent = `答對題數：${correctCount} / ${quizQuestions.length}`;
+                expBox.className = 'mt-6 p-5 rounded-2xl border-2 border-emerald-400 bg-emerald-50 animate-pop';
+                expTitle.textContent = '🎉 答對了！觀念超清晰！';
+                expTitle.className = 'font-black text-lg mb-1.5 text-emerald-800';
+            } else {
+                clickedBtn.classList.remove('bg-slate-50', 'border-slate-200');
+                clickedBtn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-950');
+                expBox.className = 'mt-6 p-5 rounded-2xl border-2 border-rose-400 bg-rose-50 animate-pop';
+                expTitle.textContent = '❌ 答錯囉！來看看統測解析：';
+                expTitle.className = 'font-black text-lg mb-1.5 text-rose-800';
+            }
+
+            expText.innerHTML = qObj.exp;
+            document.getElementById('btn-next-q').textContent = (currentQIndex === quizQuestions.length - 1) ? '查看最終成績 🏆' : '下一題 ➜';
+            expBox.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < quizQuestions.length - 1) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-header').classList.add('hidden');
+            document.getElementById('quiz-question-container').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+
+            const pct = Math.round((correctCount / quizQuestions.length) * 100);
+            let emoji = '🏆', title = '大小寫終極破題大師！', desc = '太強了！不管是 Email、Linux 檔名、Excel EXACT 還是 ASCII 編碼，統測陷阱全都被你一眼看穿！';
+            if (pct >= 60 && pct < 100) {
+                emoji = '👏';
+                title = '實力很不錯喔！';
+                desc = '已經掌握大部分考點了！建議再看一眼「3 大雙胞胎陷阱」，下次保證滿分！';
+            } else if (pct < 60) {
+                emoji = '🌱';
+                title = '再玩一次實驗室就通了！';
+                desc = '別氣餒！回到「1. 實戰測試實驗室」把 8 個情境親手按一次，觀念馬上就記起來囉！';
+            }
+
+            document.getElementById('result-emoji').textContent = emoji;
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-score-text').textContent = `答對 ${correctCount} / ${quizQuestions.length} 題（正確率 ${pct}%）`;
+            document.getElementById('result-desc').textContent = desc;
+        }
+
+        function restartQuiz() {
+            currentQIndex = 0;
+            correctCount = 0;
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('quiz-question-container').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            renderQuestion();
+        }
+
+        // 頁面初始化
+        window.onload = function() {
+            selectScenario(0); // 預設顯示 Email 情境
+            renderQuestion();
+        };
+    </script>
+</body>
+</html>
