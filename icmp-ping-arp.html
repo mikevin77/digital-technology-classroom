@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>搞懂 ICMP、Ping 與 ARP 互動實驗室｜高職數位科技教室</title>
+  <!-- 原教材 Tailwind CSS 靜態編譯（3.4.17），無須載入外部 CDN -->
+  <style>
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Noto Sans TC,Microsoft JhengHei,system-ui,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono,Consolas,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.left-1\/2{left:50%}.left-\[16\%\]{left:16%}.left-\[18\%\]{left:18%}.left-\[50\%\]{left:50%}.left-\[67\%\]{left:67%}.left-\[82\%\]{left:82%}.left-\[84\%\]{left:84%}.top-1\/2{top:50%}.top-\[22\%\]{top:22%}.top-\[78\%\]{top:78%}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.mx-auto{margin-left:auto;margin-right:auto}.-mb-px{margin-bottom:-1px}.mb-2{margin-bottom:.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.ml-1{margin-left:.25rem}.ml-2{margin-left:.5rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-3{height:.75rem}.h-4{height:1rem}.h-56{height:14rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-\[360px\]{height:360px}.h-full{height:100%}.max-h-\[220px\]{max-height:220px}.min-h-\[140px\]{min-height:140px}.min-h-\[56px\]{min-height:56px}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-2{width:.5rem}.w-3{width:.75rem}.w-32{width:8rem}.w-36{width:9rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-\[34\%\]{width:34%}.w-full{width:100%}.max-w-6xl{max-width:72rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.-translate-y-1\/2{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-not-allowed{cursor:not-allowed}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-100>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249/var(--tw-divide-opacity,1))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.rounded-t-2xl{border-top-left-radius:1rem;border-top-right-radius:1rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254/var(--tw-border-opacity,1))}.border-blue-300{--tw-border-opacity:1;border-color:rgb(147 197 253/var(--tw-border-opacity,1))}.border-blue-400{--tw-border-opacity:1;border-color:rgb(96 165 250/var(--tw-border-opacity,1))}.border-blue-400\/30{border-color:rgba(96,165,250,.3)}.border-blue-600{--tw-border-opacity:1;border-color:rgb(37 99 235/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133/var(--tw-border-opacity,1))}.border-rose-500{--tw-border-opacity:1;border-color:rgb(244 63 94/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255/var(--tw-border-opacity,1))}.border-white\/15{border-color:hsla(0,0%,100%,.15)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254/var(--tw-bg-opacity,1))}.bg-blue-400{--tw-bg-opacity:1;background-color:rgb(96 165 250/var(--tw-bg-opacity,1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.bg-blue-50\/70{background-color:rgba(239,246,255,.7)}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246/var(--tw-bg-opacity,1))}.bg-blue-500\/20{background-color:rgba(59,130,246,.2)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235/var(--tw-bg-opacity,1))}.bg-classroom-800\/70{background-color:rgba(18,51,94,.7)}.bg-classroom-900{--tw-bg-opacity:1;background-color:rgb(11 34 64/var(--tw-bg-opacity,1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-50\/70{background-color:rgba(236,253,245,.7)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-300{--tw-bg-opacity:1;background-color:rgb(253 164 175/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-50\/70{background-color:rgba(255,241,242,.7)}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-white\/20{background-color:hsla(0,0%,100%,.2)}.p-1{padding:.25rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pt-0\.5{padding-top:.125rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.align-middle{vertical-align:middle}.font-mono{font-family:JetBrains Mono,Consolas,monospace}.font-sans{font-family:Noto Sans TC,Microsoft JhengHei,system-ui,sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-blue-100{--tw-text-opacity:1;color:rgb(219 234 254/var(--tw-text-opacity,1))}.text-blue-200{--tw-text-opacity:1;color:rgb(191 219 254/var(--tw-text-opacity,1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216/var(--tw-text-opacity,1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.text-blue-900{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.text-blue-950{--tw-text-opacity:1;color:rgb(23 37 84/var(--tw-text-opacity,1))}.text-classroom-900{--tw-text-opacity:1;color:rgb(11 34 64/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25/var(--tw-text-opacity,1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.decoration-blue-500{text-decoration-color:#3b82f6}.decoration-emerald-500{text-decoration-color:#10b981}.decoration-2{text-decoration-thickness:2px}.decoration-4{text-decoration-thickness:4px}.opacity-0{opacity:0}.opacity-100{opacity:1}.opacity-60{opacity:.6}.opacity-\[\.45\]{opacity:.45}.opacity-\[\.55\]{opacity:.55}.opacity-\[\.65\]{opacity:.65}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-inner{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.grayscale{--tw-grayscale:grayscale(100%);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.hover\:border-blue-400:hover{--tw-border-opacity:1;border-color:rgb(96 165 250/var(--tw-border-opacity,1))}.hover\:bg-blue-50\/50:hover{background-color:rgba(239,246,255,.5)}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216/var(--tw-bg-opacity,1))}.hover\:bg-blue-800:hover{--tw-bg-opacity:1;background-color:rgb(30 64 175/var(--tw-bg-opacity,1))}.hover\:bg-classroom-800:hover{--tw-bg-opacity:1;background-color:rgb(18 51 94/var(--tw-bg-opacity,1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:text-classroom-900:hover{--tw-text-opacity:1;color:rgb(11 34 64/var(--tw-text-opacity,1))}.hover\:text-emerald-600:hover{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-blue-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246/var(--tw-ring-opacity,1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width:640px){.sm\:h-64{height:16rem}.sm\:h-\[400px\]{height:400px}.sm\:w-36{width:9rem}.sm\:w-40{width:10rem}.sm\:w-44{width:11rem}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-3{gap:.75rem}.sm\:p-3{padding:.75rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.sm\:py-6{padding-top:1.5rem;padding-bottom:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:768px){.md\:flex{display:flex}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:justify-between{justify-content:space-between}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-4xl{font-size:2.25rem;line-height:2.5rem}}@media (min-width:1024px){.lg\:col-span-2{grid-column:span 2/span 2}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  </style>
+
+  <style>
+    /* 確保動畫與字體平滑 */
+    body {
+      font-family: 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    #arp-stage [id^="node-"] { width: min(34%, 11rem); padding: .5rem .25rem; }
+    #arp-stage [id^="node-"] .font-mono { overflow-wrap: anywhere; }
+    #arp-stage [id^="node-"] [id^="badge-"] { overflow-wrap: anywhere; }
+    #icmp-stage [id^="icmp-node-"] { width: min(30%, 11rem); padding: .75rem .25rem; }
+    #icmp-stage [id^="icmp-node-"] .font-mono { overflow-wrap: anywhere; }
+    #arp-cache-tbody td { overflow-wrap: anywhere; }
+    #arp-cache-tbody td:last-child { flex-wrap: wrap; }
+    #arp-stage .packet-dot, #icmp-stage .packet-dot { max-width: 30%; overflow: hidden; text-overflow: ellipsis; }
+    @media(max-width: 640px) {
+      #arp-stage [id^="node-"] { font-size: 12px; border-radius: 12px; }
+      #arp-stage [id^="node-"] .font-mono { font-size: 10px; padding-inline: 2px; }
+      #arp-stage [id^="node-"] [id^="badge-"] { font-size: 10px; padding-inline: 2px; }
+      #icmp-stage [id^="icmp-node-"] .font-mono { font-size: 10px; }
+      #icmp-broken-sign { max-width: 31%; padding-inline: .25rem; text-align: center; }
+    }
+
+    /* 封包移動動畫用的過渡效果 */
+    .packet-dot {
+      transition: left 0.85s cubic-bezier(0.4, 0, 0.2, 1), top 0.85s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* 呼吸發光效果（目標電腦亮起時） */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+    }
+    .glow-success {
+      animation: pulseGlow 1.5s infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(-50%, -50%); }
+      20%, 60% { transform: translate(calc(-50% - 6px), -50%); }
+      40%, 80% { transform: translate(calc(-50% + 6px), -50%); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* CMD 游標閃爍 */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cmd-cursor {
+      animation: blink 1s infinite;
+    }
+  </style>
+</head>
+<body><div data-lesson-root class="w-full">
+
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="bg-classroom-900 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs sm:text-sm font-semibold px-3 py-1 rounded-full mb-2">
+          <span>高職資料處理科</span>
+          <span>•</span>
+          <span>統測專一・通訊網路原理</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight">
+          搞懂 ICMP、Ping 與 ARP 互動實驗室
+        </h1>
+        <p class="text-blue-200 text-sm sm:text-base mt-1">
+          用生活比喻與動態封包實驗，一次搞懂網路位址、連線診斷與考題陷阱。
+        </p>
+      </div>
+      <div class="hidden md:flex items-center gap-3 bg-white/10 px-4 py-3 rounded-2xl border border-white/15">
+        <div class="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center font-black text-lg shadow">
+          網
+        </div>
+        <div class="text-sm">
+          <div class="font-bold text-white">課堂投影教學版</div>
+          <div class="text-blue-200 text-xs">點擊下方分頁開始操作</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁切換列 (Tabs) -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <nav class="flex flex-wrap gap-2 sm:gap-3 -mb-px" role="tablist" aria-label="教學分頁">
+        <button
+          id="tab-btn-arp"
+          onclick="switchTab('arp')"
+          role="tab"
+          aria-selected="true"
+          class="tab-btn px-4 sm:px-6 py-3 sm:py-3.5 text-sm sm:text-base font-bold rounded-t-2xl transition-all bg-slate-100 text-classroom-900 shadow-sm flex items-center gap-2"
+        >
+          <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-extrabold">1</span>
+          <span>ARP 互動實驗（用 IP 查 MAC）</span>
+        </button>
+
+        <button
+          id="tab-btn-icmp"
+          onclick="switchTab('icmp')"
+          role="tab"
+          aria-selected="false"
+          class="tab-btn px-4 sm:px-6 py-3 sm:py-3.5 text-sm sm:text-base font-bold rounded-t-2xl transition-all bg-classroom-800/70 text-blue-100 hover:bg-classroom-800 flex items-center gap-2"
+        >
+          <span class="w-6 h-6 rounded-full bg-white/20 text-white text-xs flex items-center justify-center font-extrabold">2</span>
+          <span>ICMP 與 Ping 互動實驗（差別比一比）</span>
+        </button>
+
+        <button
+          id="tab-btn-quiz"
+          onclick="switchTab('quiz')"
+          role="tab"
+          aria-selected="false"
+          class="tab-btn px-4 sm:px-6 py-3 sm:py-3.5 text-sm sm:text-base font-bold rounded-t-2xl transition-all bg-classroom-800/70 text-blue-100 hover:bg-classroom-800 flex items-center gap-2"
+        >
+          <span class="w-6 h-6 rounded-full bg-amber-500 text-white text-xs flex items-center justify-center font-extrabold">3</span>
+          <span>大魔王考題實戰</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 主要內容區 ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- =================================================================== -->
+    <!-- 分頁一：ARP 互動實驗（用 IP 查 MAC） -->
+    <!-- =================================================================== -->
+    <section id="panel-arp" class="space-y-6">
+
+      <!-- 生活化比喻卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl shrink-0">
+            🪑
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-600">邏輯位址 (Logical Address)</div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-800 mt-0.5">IP 位址 ＝ 教室座號 / 門牌</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-1 leading-relaxed">
+              換一間教室或換連別的 Wi-Fi，你的座號（IP）可能跟著改變，用來標示你目前「在哪裡」。
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl shrink-0">
+            🪪
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">實體位址 (Physical Address)</div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-800 mt-0.5">MAC 位址 ＝ 身分證字號 / 網卡編號</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-1 leading-relaxed">
+              MAC 位址通常是網路介面的識別碼，也可能被軟體修改或隨機化。以乙太網路為例，區網內傳送資料需要知道下一站的 MAC 位址。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 互動實驗主體：左側動畫區 + 右側 ARP 快取表 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 左側：互動網路拓撲與控制列 -->
+        <div class="lg:col-span-2 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col">
+          <!-- 控制列 -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg sm:text-xl font-black text-classroom-900">區網 ARP 廣播模擬教室</h3>
+              <p class="text-sm text-slate-500">小明想知道同一區網內目標電腦的 MAC 位址，請選擇對象後查詢。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="arp-target-select" class="text-sm font-bold text-slate-700">目標 IP：</label>
+              <select
+                id="arp-target-select"
+                class="bg-slate-50 border border-slate-300 text-slate-800 font-mono font-bold text-sm sm:text-base rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              >
+                <option value="B">192.168.1.11 (電腦 B)</option>
+                <option value="C" selected>192.168.1.12 (電腦 C)</option>
+                <option value="D">192.168.1.13 (電腦 D)</option>
+              </select>
+              <button
+                id="btn-arp-send"
+                onclick="runArpSimulation()"
+                class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-sm sm:text-base px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <span>📢 查詢目標 MAC</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 即時步驟解說橫幅 -->
+          <div id="arp-status-banner" class="mt-4 bg-blue-50 border border-blue-200 text-blue-900 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold flex items-center gap-3 min-h-[56px]">
+            <span class="text-xl">💡</span>
+            <span id="arp-status-text">請選擇一個目標 IP，點擊「查詢目標 MAC」觀察封包怎麼跑！</span>
+          </div>
+
+          <!-- 網路拓撲畫布 (使用相對百分比定位，支援響應式) -->
+          <div id="arp-stage" class="relative mt-4 w-full h-[360px] sm:h-[400px] bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden select-none">
+            <!-- 連線 SVG -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <!-- PC A (18, 22) -> Switch (50, 50) -->
+              <line x1="18" y1="22" x2="50" y2="50" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="2,1" />
+              <!-- PC B (82, 22) -> Switch (50, 50) -->
+              <line x1="82" y1="22" x2="50" y2="50" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="2,1" />
+              <!-- PC C (18, 78) -> Switch (50, 50) -->
+              <line x1="18" y1="78" x2="50" y2="50" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="2,1" />
+              <!-- PC D (82, 78) -> Switch (50, 50) -->
+              <line x1="82" y1="78" x2="50" y2="50" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="2,1" />
+            </svg>
+
+            <!-- 中央交換器 Switch -->
+            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 bg-classroom-900 text-white px-4 py-3 rounded-2xl shadow-lg border-2 border-blue-400 text-center w-32 sm:w-36">
+              <div class="text-lg">🔀</div>
+              <div class="font-bold text-xs sm:text-sm">交換器 (Switch)</div>
+              <div class="text-[11px] text-blue-200">負責區網內轉發</div>
+            </div>
+
+            <!-- 電腦 A (左上) -->
+            <div id="node-A" class="absolute left-[18%] top-[22%] -translate-x-1/2 -translate-y-1/2 z-10 bg-white border-2 border-blue-600 rounded-2xl p-2.5 sm:p-3 shadow-md w-36 sm:w-44 text-center transition-all">
+              <div class="flex items-center justify-center gap-1.5 font-black text-blue-800 text-sm sm:text-base">
+                <span>🧑‍🎓</span> <span>小明 (發送端)</span>
+              </div>
+              <div class="font-mono text-xs sm:text-sm font-bold text-slate-700 mt-1">192.168.1.10</div>
+              <div class="font-mono text-xs bg-blue-50 text-blue-700 rounded-lg px-2 py-0.5 mt-1 inline-block font-bold">MAC: 02:00:00:00:AA:11</div>
+              <div id="badge-A" class="hidden mt-1.5 text-xs font-bold px-2 py-0.5 rounded-full"></div>
+            </div>
+
+            <!-- 電腦 B (右上) -->
+            <div id="node-B" class="absolute left-[82%] top-[22%] -translate-x-1/2 -translate-y-1/2 z-10 bg-white border-2 border-slate-300 rounded-2xl p-2.5 sm:p-3 shadow-sm w-36 sm:w-44 text-center transition-all">
+              <div class="flex items-center justify-center gap-1.5 font-black text-slate-800 text-sm sm:text-base">
+                <span>💻</span> <span>電腦 B</span>
+              </div>
+              <div class="font-mono text-xs sm:text-sm font-bold text-slate-700 mt-1">192.168.1.11</div>
+              <div class="font-mono text-xs bg-slate-100 text-slate-600 rounded-lg px-2 py-0.5 mt-1 inline-block font-bold">MAC: 02:00:00:00:BB:22</div>
+              <div id="badge-B" class="hidden mt-1.5 text-xs font-bold px-2 py-0.5 rounded-full"></div>
+            </div>
+
+            <!-- 電腦 C (左下) -->
+            <div id="node-C" class="absolute left-[18%] top-[78%] -translate-x-1/2 -translate-y-1/2 z-10 bg-white border-2 border-slate-300 rounded-2xl p-2.5 sm:p-3 shadow-sm w-36 sm:w-44 text-center transition-all">
+              <div class="flex items-center justify-center gap-1.5 font-black text-slate-800 text-sm sm:text-base">
+                <span>💻</span> <span>電腦 C</span>
+              </div>
+              <div class="font-mono text-xs sm:text-sm font-bold text-slate-700 mt-1">192.168.1.12</div>
+              <div class="font-mono text-xs bg-slate-100 text-slate-600 rounded-lg px-2 py-0.5 mt-1 inline-block font-bold">MAC: 02:00:00:00:CC:33</div>
+              <div id="badge-C" class="hidden mt-1.5 text-xs font-bold px-2 py-0.5 rounded-full"></div>
+            </div>
+
+            <!-- 電腦 D (右下) -->
+            <div id="node-D" class="absolute left-[82%] top-[78%] -translate-x-1/2 -translate-y-1/2 z-10 bg-white border-2 border-slate-300 rounded-2xl p-2.5 sm:p-3 shadow-sm w-36 sm:w-44 text-center transition-all">
+              <div class="flex items-center justify-center gap-1.5 font-black text-slate-800 text-sm sm:text-base">
+                <span>💻</span> <span>電腦 D</span>
+              </div>
+              <div class="font-mono text-xs sm:text-sm font-bold text-slate-700 mt-1">192.168.1.13</div>
+              <div class="font-mono text-xs bg-slate-100 text-slate-600 rounded-lg px-2 py-0.5 mt-1 inline-block font-bold">MAC: 02:00:00:00:DD:44</div>
+              <div id="badge-D" class="hidden mt-1.5 text-xs font-bold px-2 py-0.5 rounded-full"></div>
+            </div>
+
+            <!-- 動態封包圖層（由 JS 動態控制位置） -->
+            <div id="arp-packets-layer" class="absolute inset-0 pointer-events-none z-20"></div>
+          </div>
+        </div>
+
+        <!-- 右側：小明的 ARP 快取表 -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <h3 class="text-lg font-black text-classroom-900">📋 小明的 ARP 快取表</h3>
+                <p class="text-xs text-slate-500 mt-0.5">快取尚未過期時，再查同一個 IP 就不用廣播！</p>
+              </div>
+              <button
+                id="btn-arp-clear" onclick="clearArpCache()"
+                class="text-xs font-bold text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+              >
+                清空
+              </button>
+            </div>
+
+            <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-classroom-900 text-white text-xs sm:text-sm">
+                    <th class="py-2.5 px-3 font-bold">IP 位址</th>
+                    <th class="py-2.5 px-3 font-bold">對應 MAC 位址</th>
+                  </tr>
+                </thead>
+                <tbody id="arp-cache-tbody" class="divide-y divide-slate-100 font-mono text-sm">
+                  <tr id="arp-cache-empty">
+                    <td colspan="2" class="py-8 px-3 text-center font-sans text-slate-400 text-sm">
+                      目前是空的（尚未查詢任何電腦）
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 課堂筆記提示 -->
+          <div class="mt-5 bg-slate-50 rounded-2xl p-4 border border-slate-200 text-sm text-slate-600 space-y-1.5">
+            <div class="font-bold text-slate-800">📌 老師講解重點：</div>
+            <p>1. 詢問時是「<strong class="text-amber-600">廣播</strong>」（全班大喊問誰是這個座號）。</p>
+            <p>2. 回覆時是「<strong class="text-emerald-600">單點回覆</strong>」（只有本人舉手回報身分證字號）。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 考試防雷口訣區 -->
+      <div class="bg-amber-50 border-2 border-amber-400 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-amber-400 text-amber-950 flex items-center justify-center text-3xl shrink-0 shadow">
+          ⚡
+        </div>
+        <div>
+          <div class="text-xs font-black uppercase tracking-wider text-amber-700">統測必考防雷口訣</div>
+          <h3 class="text-xl sm:text-2xl font-black text-amber-950 mt-0.5">
+            ARP（IPv4 區網）＝ 已知 <span class="underline decoration-4 decoration-blue-500">IP</span> 查 <span class="underline decoration-4 decoration-emerald-500">MAC</span>！（記法：<span class="text-blue-700">I</span> 在 <span class="text-emerald-700">M</span> 前面）
+          </h3>
+          <p class="text-amber-900 text-sm sm:text-base mt-1 font-medium">
+            ⚠️ 考題最愛把順序寫反！別被選項反過來騙了，如果題目寫「透過 MAC 位址查詢 IP 位址」，那是<strong>錯的</strong>（倒過來查叫做 <strong>RARP</strong>）。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 分頁二：ICMP 與 Ping 互動實驗（整合說明兩者差別） -->
+    <!-- =================================================================== -->
+    <section id="panel-icmp" class="hidden space-y-6">
+
+      <!-- ICMP vs. Ping 差別比一比觀念區 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-black uppercase tracking-wider text-emerald-600">觀念大解密</span>
+            <h2 class="text-xl sm:text-2xl font-black text-classroom-900">ICMP vs. Ping 差別比一比：它們是一樣的嗎？</h2>
+          </div>
+          <span class="bg-rose-100 text-rose-700 text-xs sm:text-sm font-black px-3 py-1 rounded-full">
+            ❌ 不一樣！一個是「規則」，一個是「工具」
+          </span>
+        </div>
+
+        <!-- 兩張對照卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-emerald-50/70 rounded-2xl p-5 border-2 border-emerald-200 flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shrink-0 shadow">
+              📜
+            </div>
+            <div>
+              <div class="text-xs font-black text-emerald-700 uppercase">底層通訊協定（規則）</div>
+              <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">ICMP ＝ 郵局的異常回報與查詢制度</h3>
+              <p class="text-slate-700 text-sm sm:text-base mt-1.5 leading-relaxed">
+                規定網路世界要怎麼傳遞「狀態查詢」與「錯誤訊息」（例如：人在嗎？我在！路斷了、無法連達！）。
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-blue-50/70 rounded-2xl p-5 border-2 border-blue-200 flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl shrink-0 shadow">
+              🔧
+            </div>
+            <div>
+              <div class="text-xs font-black text-blue-700 uppercase">指令工具（動作）</div>
+              <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">Ping ＝ 你按下的「查件」按鈕</h3>
+              <p class="text-slate-700 text-sm sm:text-base mt-1.5 leading-relaxed">
+                你在 CMD 輸入 <code class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-blue-200 text-blue-800">ping</code> 時，這個工具會<strong>呼叫底層的 ICMP 規則</strong>，幫你測試對方電腦有沒有通。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 為什麼不一樣？範圍比較 + 統測口訣 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-slate-50 rounded-2xl p-4 border border-slate-200 text-sm sm:text-base text-slate-700 space-y-1.5">
+            <div class="font-black text-slate-900">💡 為什麼不能說它們完全一樣？（ICMP 的範圍比 Ping 大！）</div>
+            <p>1. <strong>Ping 只是 ICMP 的其中一種應用</strong>：除了 <code class="font-mono font-bold text-slate-900">ping</code> 之外，Windows 用來追蹤網路路徑的 <code class="font-mono font-bold text-slate-900">tracert</code> 指令，也會使用 ICMP 訊息。</p>
+            <p>2. <strong>沒打 Ping 時，ICMP 也在工作</strong>：平時上網若封包無法到達目的地，路由器可能透過 ICMP 回報錯誤；也可能沒有回覆。</p>
+          </div>
+
+          <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 flex flex-col justify-center">
+            <div class="text-xs font-black text-amber-700 uppercase">⚡ 統測搶分口訣</div>
+            <div class="text-base sm:text-lg font-black text-amber-950 mt-1 leading-snug">
+              題目問「<span class="text-emerald-700 underline decoration-2">通訊協定</span>」➔ 選 <span class="text-emerald-700">ICMP</span><br />
+              題目問「<span class="text-blue-700 underline decoration-2">指令 / 工具</span>」➔ 選 <span class="text-blue-700">ping</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 互動實驗主體 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <!-- 控制列 -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-classroom-900">Ping 指令與 ICMP 封包雙層互動實驗</h3>
+            <p class="text-sm text-slate-500">切換網路狀態，觀察 Ping 如何利用 ICMP。此為單次封包的教學模擬（不會實際發送網路封包）；沒有回覆也不一定代表主機故障。</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- 網路狀態切換開關 -->
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button
+                id="btn-net-ok"
+                onclick="setNetworkStatus(true)"
+                class="px-3.5 py-2 rounded-lg text-sm font-bold transition-all bg-emerald-600 text-white shadow cursor-pointer"
+              >
+                🟢 網路正常
+              </button>
+              <button
+                id="btn-net-down"
+                onclick="setNetworkStatus(false)"
+                class="px-3.5 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-rose-600 cursor-pointer"
+              >
+                🔌 模擬路由器下游斷線
+              </button>
+            </div>
+
+            <!-- 執行 Ping 按鈕 -->
+            <button
+              id="btn-run-ping"
+              onclick="runIcmpSimulation()"
+              class="bg-classroom-900 hover:bg-blue-800 active:scale-95 text-white font-bold text-sm sm:text-base px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer"
+            >
+              <span>🚀 執行 ping 指令</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 即時狀態橫幅 -->
+        <div id="icmp-status-banner" class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold flex items-center gap-3 min-h-[56px]">
+          <span class="text-xl">✅</span>
+          <span id="icmp-status-text">目前狀態：網路正常。點擊「執行 ping 指令」觀察 Ping 工具如何呼叫底層 ICMP 協定！</span>
+        </div>
+
+        <!-- 網路路徑動畫區 -->
+        <div id="icmp-stage" class="relative w-full h-56 sm:h-64 bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden select-none">
+          <!-- 左段連線：學生電腦 (16%) -> 路由器 (50%) -->
+          <div class="absolute top-1/2 left-[16%] w-[34%] h-1.5 -translate-y-1/2 bg-blue-400 rounded-full"></div>
+
+          <!-- 右段連線：路由器 (50%) -> 目標伺服器 (84%) -->
+          <div id="icmp-link-right" class="absolute top-1/2 left-[50%] w-[34%] h-1.5 -translate-y-1/2 bg-blue-400 rounded-full transition-colors"></div>
+
+          <!-- 斷線標誌 (預設隱藏) -->
+          <div id="icmp-broken-sign" class="hidden absolute top-1/2 left-[67%] -translate-x-1/2 -translate-y-1/2 z-20 bg-rose-600 text-white font-black text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-lg border-2 border-white">
+            ❌ 網路線斷了！
+          </div>
+
+          <!-- 節點 1：學生電腦 -->
+          <div id="icmp-node-pc" class="absolute left-[16%] top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 bg-white border-2 border-blue-600 rounded-2xl p-3 sm:p-4 shadow-md w-32 sm:w-40 text-center">
+            <div class="text-2xl sm:text-3xl">🧑‍💻</div>
+            <div class="font-black text-slate-800 text-sm sm:text-base mt-1">學生電腦</div>
+            <div class="font-mono text-xs text-slate-500">192.168.1.10</div>
+          </div>
+
+          <!-- 節點 2：路由器 -->
+          <div id="icmp-node-router" class="absolute left-[50%] top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 bg-classroom-900 text-white border-2 border-blue-400 rounded-2xl p-3 sm:p-4 shadow-lg w-32 sm:w-40 text-center transition-all">
+            <div class="text-2xl sm:text-3xl">📡</div>
+            <div class="font-black text-sm sm:text-base mt-1">路由器</div>
+            <div class="font-mono text-xs text-blue-200">192.168.1.1</div>
+          </div>
+
+          <!-- 節點 3：目標伺服器 -->
+          <div id="icmp-node-server" class="absolute left-[84%] top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 bg-white border-2 border-emerald-500 rounded-2xl p-3 sm:p-4 shadow-md w-32 sm:w-44 text-center transition-all">
+            <div class="text-2xl sm:text-3xl">🌐</div>
+            <div class="font-black text-slate-800 text-sm sm:text-base mt-1">目標伺服器</div>
+            <div class="font-mono text-xs font-bold text-emerald-700 bg-emerald-50 rounded px-1.5 py-0.5 mt-0.5 inline-block">8.8.8.8</div>
+          </div>
+
+          <!-- ICMP 動態封包 -->
+          <div id="icmp-packet" class="packet-dot opacity-0 absolute top-1/2 left-[16%] -translate-x-1/2 -translate-y-1/2 z-30 px-3 py-1.5 rounded-full font-bold text-xs sm:text-sm shadow-lg whitespace-nowrap border-2 border-white">
+            封包
+          </div>
+        </div>
+
+        <!-- 模擬黑色命令提示字元 (CMD) -->
+        <div class="bg-slate-950 rounded-2xl overflow-hidden shadow-inner border border-slate-800">
+          <div class="bg-slate-800 px-4 py-2 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <span class="text-slate-300 font-mono text-xs ml-2">命令提示字元 (CMD) — ping 8.8.8.8</span>
+            </div>
+            <button onclick="clearCmd()" class="text-xs text-slate-400 hover:text-white font-mono cursor-pointer">
+              cls (清除)
+            </button>
+          </div>
+          <div id="cmd-output" class="p-4 font-mono text-xs sm:text-sm text-slate-200 min-h-[140px] max-h-[220px] overflow-y-auto space-y-1.5 leading-relaxed">
+            <div class="text-slate-400">Microsoft Windows [模擬教學終端機]</div>
+            <div>C:\Users\Student&gt; <span class="text-slate-400">// 點擊上方「執行 ping 指令」查看結果</span><span class="cmd-cursor inline-block w-2 h-4 bg-emerald-400 align-middle ml-1"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 分頁三：大魔王考題實戰 -->
+    <!-- =================================================================== -->
+    <section id="panel-quiz" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <!-- 題目標籤 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-classroom-900 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-full">統測專一・14 通訊網路原理</span>
+            <span class="bg-rose-100 text-rose-700 text-xs sm:text-sm font-black px-3 py-1 rounded-full">🔥 原教材標示答對率 26.2%</span>
+          </div>
+          <button
+            onclick="resetQuiz()"
+            class="text-sm font-bold text-slate-500 hover:text-classroom-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer"
+          >
+            🔄 重新作答
+          </button>
+        </div>
+
+        <!-- 題目文字 -->
+        <h2 class="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 leading-snug mb-6">
+          11. 有關 TCP/IP 通訊協定，下列敘述何者正確？
+        </h2>
+
+        <!-- 四個互動選項按鈕 -->
+        <div id="quiz-options" class="space-y-3">
+          <button
+            data-option="A"
+            onclick="selectQuizOption('A')"
+            class="quiz-opt w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition-all flex items-start gap-3.5 cursor-pointer"
+          >
+            <span class="opt-badge w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black flex items-center justify-center shrink-0">A</span>
+            <span class="text-base sm:text-lg font-bold text-slate-800 pt-0.5">FTP 通訊協定用於規範用戶端以模擬終端機的方式，登入遠端主機</span>
+          </button>
+
+          <button
+            data-option="B"
+            onclick="selectQuizOption('B')"
+            class="quiz-opt w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition-all flex items-start gap-3.5 cursor-pointer"
+          >
+            <span class="opt-badge w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black flex items-center justify-center shrink-0">B</span>
+            <span class="text-base sm:text-lg font-bold text-slate-800 pt-0.5">ICMP 通訊協定用於檢測網際網路連線的正確性</span>
+          </button>
+
+          <button
+            data-option="C"
+            onclick="selectQuizOption('C')"
+            class="quiz-opt w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition-all flex items-start gap-3.5 cursor-pointer"
+          >
+            <span class="opt-badge w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black flex items-center justify-center shrink-0">C</span>
+            <span class="text-base sm:text-lg font-bold text-slate-800 pt-0.5">IMAP 通訊協定用於存取遠端伺服器的檔案</span>
+          </button>
+
+          <button
+            data-option="D"
+            onclick="selectQuizOption('D')"
+            class="quiz-opt w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition-all flex items-start gap-3.5 cursor-pointer"
+          >
+            <span class="opt-badge w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black flex items-center justify-center shrink-0">D</span>
+            <span class="text-base sm:text-lg font-bold text-slate-800 pt-0.5">ARP 通訊協定用於透過 MAC 位址查詢 IP 位址</span>
+          </button>
+        </div>
+
+        <!-- 作答結果回饋橫幅 -->
+        <div id="quiz-result-banner" class="hidden mt-6 p-5 rounded-2xl font-bold text-base sm:text-lg flex items-center gap-3"></div>
+
+        <!-- 四個選項白話詳解 -->
+        <div id="quiz-explanation" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-3">
+          <h3 class="text-lg font-black text-classroom-900">📖 老師白話逐項詳解</h3>
+
+          <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 text-sm sm:text-base">
+            <span class="font-black text-rose-700">(A) 錯誤：</span>
+            題目寫的「模擬終端機登入遠端主機」是 <strong>Telnet / SSH</strong>；而 <strong>FTP (File Transfer Protocol)</strong> 是用來<strong>傳輸檔案</strong>的！
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-sm sm:text-base">
+            <span class="font-black text-emerald-700">(B) 正確：</span>
+            <strong>ICMP</strong> 負責檢測網路連線狀態與回報錯誤訊息，平常我們用的 <strong>ping</strong> 指令工具就是透過底層的 ICMP 協定來測網路通不通！
+          </div>
+
+          <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 text-sm sm:text-base">
+            <span class="font-black text-rose-700">(C) 錯誤：</span>
+            <strong>IMAP</strong> 是用來<strong>讀取與同步電子郵件（E-mail）</strong>的協定（寄信使用 SMTP）；存取遠端檔案才是 <strong>FTP</strong>。
+          </div>
+
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-sm sm:text-base">
+            <span class="font-black text-amber-800">(D) 錯誤（最大陷阱！）：</span>
+            <strong>ARP</strong> 是透過「<strong>IP 位址查詢 MAC 位址</strong>」（口訣：I 在 M 前面），選項整個寫反了！反過來用 MAC 查 IP 的叫做 <strong>RARP</strong>。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center text-xs sm:text-sm text-slate-500">
+      高職資料處理科・數位科技互動教具 ｜ 封包、位址與命令列均為教學模擬。
+    </div>
+  </footer>
+
+  </div>
+
+  <!-- ==================== 互動邏輯腳本 ==================== -->
+  <script>
+    // =========================================================================
+    // 1. 分頁切換控制 (Tab Navigation)
+    // =========================================================================
+    function switchTab(tabName) {
+      const tabs = ['arp', 'icmp', 'quiz'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const badge = btn.querySelector('span:first-child');
+
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.setAttribute('aria-selected', 'true');
+          btn.className = 'tab-btn px-4 sm:px-6 py-3 sm:py-3.5 text-sm sm:text-base font-bold rounded-t-2xl transition-all bg-slate-100 text-classroom-900 shadow-sm flex items-center gap-2 cursor-pointer';
+          if (t === 'quiz') {
+            badge.className = 'w-6 h-6 rounded-full bg-amber-500 text-white text-xs flex items-center justify-center font-extrabold';
+          } else {
+            badge.className = 'w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-extrabold';
+          }
+        } else {
+          panel.classList.add('hidden');
+          btn.setAttribute('aria-selected', 'false');
+          btn.className = 'tab-btn px-4 sm:px-6 py-3 sm:py-3.5 text-sm sm:text-base font-bold rounded-t-2xl transition-all bg-classroom-800/70 text-blue-100 hover:bg-classroom-800 flex items-center gap-2 cursor-pointer';
+          badge.className = 'w-6 h-6 rounded-full bg-white/20 text-white text-xs flex items-center justify-center font-extrabold';
+        }
+      });
+    }
+
+    // 輔助函式：非同步延遲
+    const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    // =========================================================================
+    // 2. 分頁一：ARP 互動實驗邏輯
+    // =========================================================================
+    const arpNodes = {
+      A: { ip: '192.168.1.10', mac: '02:00:00:00:AA:11', x: 18, y: 22 },
+      B: { ip: '192.168.1.11', mac: '02:00:00:00:BB:22', x: 82, y: 22 },
+      C: { ip: '192.168.1.12', mac: '02:00:00:00:CC:33', x: 18, y: 78 },
+      D: { ip: '192.168.1.13', mac: '02:00:00:00:DD:44', x: 82, y: 78 },
+      SW: { x: 50, y: 50 }
+    };
+
+    let arpRunning = false;
+    const arpCache = {}; // { ip: mac }
+
+    // 重置節點樣式
+    function resetArpVisuals() {
+      ['B', 'C', 'D'].forEach(id => {
+        const node = document.getElementById(`node-${id}`);
+        const badge = document.getElementById(`badge-${id}`);
+        node.className = 'absolute -translate-x-1/2 -translate-y-1/2 z-10 bg-white border-2 border-slate-300 rounded-2xl p-2.5 sm:p-3 shadow-sm w-36 sm:w-44 text-center transition-all';
+        node.style.left = `${arpNodes[id].x}%`;
+        node.style.top = `${arpNodes[id].y}%`;
+        badge.classList.add('hidden');
+      });
+      document.getElementById('arp-packets-layer').innerHTML = '';
+    }
+
+    // 建立一個可移動的封包元素
+    function createArpPacket(x, y, text, colorClasses) {
+      const el = document.createElement('div');
+      el.className = `packet-dot absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full text-xs font-extrabold shadow-lg border-2 border-white whitespace-nowrap ${colorClasses}`;
+      el.style.left = `${x}%`;
+      el.style.top = `${y}%`;
+      el.textContent = text;
+      document.getElementById('arp-packets-layer').appendChild(el);
+      // 強制重繪以確保 transition 生效
+      el.getBoundingClientRect();
+      return el;
+    }
+
+    async function runArpSimulation() {
+      if (arpRunning) return;
+      arpRunning = true;
+
+      const btn = document.getElementById('btn-arp-send');
+      btn.disabled = true;
+      btn.classList.add('opacity-60', 'cursor-not-allowed');
+
+      const targetId = document.getElementById('arp-target-select').value;
+      const target = arpNodes[targetId];
+      const statusText = document.getElementById('arp-status-text');
+      const statusBanner = document.getElementById('arp-status-banner');
+
+      resetArpVisuals();
+
+      // 快取命中：本次不需要傳送 ARP 廣播。
+      if (arpCache[target.ip]) {
+        statusBanner.className = 'mt-4 bg-blue-50 border border-blue-300 text-blue-950 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold flex items-center gap-3 min-h-[56px]';
+        statusText.textContent = `快取命中！已經知道 ${target.ip} 的 MAC 是 ${arpCache[target.ip]}，這次不用再廣播。清空快取後可重試。`;
+        updateArpCacheTable(target.ip, target.mac);
+        const node = document.getElementById(`node-${targetId}`);
+        node.classList.remove('border-slate-300');
+        node.classList.add('border-emerald-500', 'bg-emerald-50');
+        arpRunning = false;
+        btn.disabled = false;
+        btn.classList.remove('opacity-60', 'cursor-not-allowed');
+        return;
+      }
+
+      // 步驟 1：小明發出廣播給交換器
+      statusBanner.className = 'mt-4 bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold flex items-center gap-3 min-h-[56px]';
+      statusText.textContent = `步驟 1（廣播詢問）：小明全班大喊「請問誰是 ${target.ip}？請告訴我你的 MAC！」`;
+
+      const p1 = createArpPacket(arpNodes.A.x, arpNodes.A.y, 'ARP Request', 'bg-amber-400 text-amber-950');
+      await wait(50);
+      p1.style.left = `${arpNodes.SW.x}%`;
+      p1.style.top = `${arpNodes.SW.y}%`;
+      await wait(900);
+
+      // 交換器將廣播複製給 B, C, D
+      p1.remove();
+      const bPackets = ['B', 'C', 'D'].map(id => {
+        const p = createArpPacket(arpNodes.SW.x, arpNodes.SW.y, 'ARP Request', 'bg-amber-400 text-amber-950');
+        return { id, el: p };
+      });
+      await wait(50);
+      bPackets.forEach(({ id, el }) => {
+        el.style.left = `${arpNodes[id].x}%`;
+        el.style.top = `${arpNodes[id].y}%`;
+      });
+      await wait(900);
+
+      // 移除廣播封包，顯示各電腦反應
+      bPackets.forEach(({ el }) => el.remove());
+
+      // 步驟 2：非目標忽略，目標亮起並單點回覆
+      statusBanner.className = 'mt-4 bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold flex items-center gap-3 min-h-[56px]';
+      statusText.textContent = `步驟 2（單點回覆）：其他電腦忽略；電腦 ${targetId} 舉手回覆「是我！我的 MAC 是 ${target.mac}！」`;
+
+      ['B', 'C', 'D'].forEach(id => {
+        const node = document.getElementById(`node-${id}`);
+        const badge = document.getElementById(`badge-${id}`);
+        badge.classList.remove('hidden');
+        if (id === targetId) {
+          node.classList.remove('border-slate-300');
+          node.classList.add('border-emerald-500', 'bg-emerald-50', 'glow-success');
+          badge.className = 'mt-1.5 text-xs font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white inline-block';
+          badge.textContent = `🙋 是我！MAC: ${target.mac}`;
+        } else {
+          node.classList.add('opacity-[.55]');
+          badge.className = 'mt-1.5 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 inline-block';
+          badge.textContent = '🙈 不是我（忽略）';
+        }
+      });
+
+      // 單點回覆封包：目標 -> 交換器 -> 小明
+      const replyPkt = createArpPacket(target.x, target.y, 'ARP Reply', 'bg-emerald-600 text-white');
+      await wait(100);
+      replyPkt.style.left = `${arpNodes.SW.x}%`;
+      replyPkt.style.top = `${arpNodes.SW.y}%`;
+      await wait(850);
+      replyPkt.style.left = `${arpNodes.A.x}%`;
+      replyPkt.style.top = `${arpNodes.A.y}%`;
+      await wait(900);
+      replyPkt.remove();
+
+      // 步驟 3：寫入小明的 ARP 快取表
+      statusBanner.className = 'mt-4 bg-blue-50 border border-blue-300 text-blue-950 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold flex items-center gap-3 min-h-[56px]';
+      statusText.textContent = `步驟 3（記錄完成）：小明已將「${target.ip} ➔ ${target.mac}」存入右側的 ARP 快取表！`;
+
+      updateArpCacheTable(target.ip, target.mac);
+
+      arpRunning = false;
+      btn.disabled = false;
+      btn.classList.remove('opacity-60', 'cursor-not-allowed');
+    }
+
+    function updateArpCacheTable(ip, mac) {
+      arpCache[ip] = mac;
+      const tbody = document.getElementById('arp-cache-tbody');
+      tbody.innerHTML = '';
+
+      Object.entries(arpCache).forEach(([kIp, kMac]) => {
+        const tr = document.createElement('tr');
+        const isLatest = kIp === ip;
+        tr.className = isLatest ? 'bg-emerald-50 font-bold text-emerald-900 transition-colors' : 'bg-white text-slate-700';
+        tr.innerHTML = `
+          <td class="py-3 px-3">${kIp}</td>
+          <td class="py-3 px-3 flex items-center justify-between">
+            <span>${kMac}</span>
+            ${isLatest ? '<span class="text-[11px] font-sans bg-emerald-600 text-white px-2 py-0.5 rounded-full">最新</span>' : ''}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function clearArpCache() {
+      if (arpRunning) return;
+      resetArpVisuals();
+      document.getElementById("arp-status-banner").className = 'mt-4 bg-blue-50 border border-blue-200 text-blue-900 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold flex items-center gap-3 min-h-[56px]';
+      document.getElementById("arp-status-text").textContent = "快取已清空，現在查詢目標將重新發送廣播。";
+      Object.keys(arpCache).forEach(k => delete arpCache[k]);
+      document.getElementById('arp-cache-tbody').innerHTML = `
+        <tr id="arp-cache-empty">
+          <td colspan="2" class="py-8 px-3 text-center font-sans text-slate-400 text-sm">
+            目前是空的（尚未查詢任何電腦）
+          </td>
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // 3. 分頁二：ICMP 與 Ping 互動實驗邏輯
+    // =========================================================================
+    let isNetworkUp = true;
+    let icmpRunning = false;
+
+    function setNetworkStatus(up) {
+      if (icmpRunning) return;
+      isNetworkUp = up;
+
+      const btnOk = document.getElementById('btn-net-ok');
+      const btnDown = document.getElementById('btn-net-down');
+      const linkRight = document.getElementById('icmp-link-right');
+      const brokenSign = document.getElementById('icmp-broken-sign');
+      const statusBanner = document.getElementById('icmp-status-banner');
+      const statusText = document.getElementById('icmp-status-text');
+      const serverNode = document.getElementById('icmp-node-server');
+
+      if (up) {
+        btnOk.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition-all bg-emerald-600 text-white shadow cursor-pointer';
+        btnDown.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-rose-600 cursor-pointer';
+        linkRight.className = 'absolute top-1/2 left-[50%] w-[34%] h-1.5 -translate-y-1/2 bg-blue-400 rounded-full transition-colors';
+        brokenSign.classList.add('hidden');
+        serverNode.classList.remove('opacity-[.45]', 'grayscale');
+        statusBanner.className = 'bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold flex items-center gap-3 min-h-[56px]';
+        statusText.textContent = '目前狀態：網路正常。點擊「執行 ping 指令」觀察 Ping 工具如何呼叫底層 ICMP 協定！';
+      } else {
+        btnOk.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-emerald-600 cursor-pointer';
+        btnDown.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition-all bg-rose-600 text-white shadow cursor-pointer';
+        linkRight.className = 'absolute top-1/2 left-[50%] w-[34%] h-1.5 -translate-y-1/2 bg-rose-300 border-b-2 border-dashed border-rose-500 transition-colors';
+        brokenSign.classList.remove('hidden');
+        serverNode.classList.add('opacity-[.45]', 'grayscale');
+        statusBanner.className = 'bg-rose-50 border border-rose-200 text-rose-900 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold flex items-center gap-3 min-h-[56px]';
+        statusText.textContent = '目前狀態：模擬路由器下游斷線。點擊「執行 ping 指令」觀察路由器回報 ICMP 錯誤的其中一種情況。';
+      }
+    }
+
+    function appendCmdLine(htmlText) {
+      const cmd = document.getElementById('cmd-output');
+      const div = document.createElement('div');
+      div.innerHTML = htmlText;
+      cmd.appendChild(div);
+      cmd.scrollTop = cmd.scrollHeight;
+    }
+
+    function clearCmd() {
+      if (icmpRunning) return;
+      document.getElementById('cmd-output').innerHTML = `
+        <div>C:\\Users\\Student&gt; <span class="cmd-cursor inline-block w-2 h-4 bg-emerald-400 align-middle ml-1"></span></div>
+      `;
+    }
+
+    async function runIcmpSimulation() {
+      if (icmpRunning) return;
+      icmpRunning = true;
+
+      const btn = document.getElementById('btn-run-ping');
+      btn.disabled = true;
+      btn.classList.add('opacity-60', 'cursor-not-allowed');
+
+      const pkt = document.getElementById('icmp-packet');
+      const statusBanner = document.getElementById('icmp-status-banner');
+      const statusText = document.getElementById('icmp-status-text');
+      const routerNode = document.getElementById('icmp-node-router');
+      const serverNode = document.getElementById('icmp-node-server');
+
+      appendCmdLine('<span class="text-slate-400">C:\\Users\\Student&gt;</span> <span class="text-white font-bold">ping 8.8.8.8</span>');
+      appendCmdLine('<span class="text-slate-400">Pinging 8.8.8.8 with 32 bytes of data:</span>');
+
+      // 步驟 1：使用者操作【Ping 工具】發起測試
+      statusBanner.className = 'bg-blue-50 border border-blue-300 text-blue-950 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold flex items-center gap-3 min-h-[56px]';
+      statusText.textContent = '步驟 1：使用者在 CMD 操作【Ping 工具】發起測試，準備呼叫底層 ICMP 協定...';
+      await wait(700);
+
+      // 步驟 2：底層透過【ICMP 協定】送出 Echo Request 封包
+      pkt.style.transition = 'none';
+      pkt.style.left = '16%';
+      pkt.className = 'packet-dot absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 px-3 py-1.5 rounded-full font-bold text-xs sm:text-sm shadow-lg whitespace-nowrap border-2 border-white bg-emerald-500 text-white opacity-100';
+      pkt.textContent = 'Echo Request';
+      pkt.getBoundingClientRect(); // 強制重繪
+      pkt.style.transition = '';
+
+      statusText.textContent = '步驟 2：底層透過【ICMP 協定】送出 Echo Request 封包：「8.8.8.8 你在嗎？」';
+
+      pkt.style.left = '50%';
+      await wait(900);
+
+      if (isNetworkUp) {
+        // 正常狀態：路由器 -> 伺服器
+        pkt.style.left = '84%';
+        await wait(900);
+
+        // 步驟 3（正常）：對方回傳 ICMP Echo Reply
+        serverNode.classList.add('glow-success');
+        pkt.className = 'packet-dot absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 px-3 py-1.5 rounded-full font-bold text-xs sm:text-sm shadow-lg whitespace-nowrap border-2 border-white bg-emerald-600 text-white opacity-100';
+        pkt.textContent = 'Echo Reply';
+        statusBanner.className = 'bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold flex items-center gap-3 min-h-[56px]';
+        statusText.textContent = '步驟 3（連線正常）：目標伺服器透過【ICMP 協定】回傳 Echo Reply，Ping 工具顯示 12ms！';
+
+        await wait(300);
+        pkt.style.left = '50%';
+        await wait(850);
+        serverNode.classList.remove('glow-success');
+        pkt.style.left = '16%';
+        await wait(850);
+
+        appendCmdLine('<span class="text-emerald-400 font-bold">Reply from 8.8.8.8: bytes=32 time=12ms TTL=56</span>');
+        pkt.classList.remove('opacity-100');
+        pkt.classList.add('opacity-0');
+      } else {
+        // 步驟 3（斷線）：在路由器撞牆，回傳 ICMP Destination Host Unreachable
+        routerNode.classList.add('animate-shake', 'border-rose-500');
+        pkt.className = 'packet-dot absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 px-3 py-1.5 rounded-full font-bold text-xs sm:text-sm shadow-lg whitespace-nowrap border-2 border-white bg-rose-600 text-white opacity-100';
+        pkt.textContent = 'Unreachable';
+
+        statusBanner.className = 'bg-rose-50 border border-rose-300 text-rose-950 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold flex items-center gap-3 min-h-[56px]';
+        statusText.textContent = '步驟 3（網路斷線）：本例路由器無法送達目的地，透過 ICMP 回傳 Destination Host Unreachable。實際也可能逾時而沒有回覆。';
+
+        await wait(500);
+        routerNode.classList.remove('animate-shake', 'border-rose-500');
+        pkt.style.left = '16%';
+        await wait(900);
+
+        appendCmdLine('<span class="text-rose-400 font-bold">Reply from 192.168.1.1: Destination host unreachable.</span>');
+        pkt.classList.remove('opacity-100');
+        pkt.classList.add('opacity-0');
+      }
+
+      icmpRunning = false;
+      btn.disabled = false;
+      btn.classList.remove('opacity-60', 'cursor-not-allowed');
+    }
+
+    // =========================================================================
+    // 4. 分頁三：大魔王考題實戰邏輯
+    // =========================================================================
+    function selectQuizOption(choice) {
+      const correct = 'B';
+      const buttons = document.querySelectorAll('.quiz-opt');
+      const resultBanner = document.getElementById('quiz-result-banner');
+      const explanation = document.getElementById('quiz-explanation');
+
+      buttons.forEach(btn => {
+        const opt = btn.getAttribute('data-option');
+        const badge = btn.querySelector('.opt-badge');
+
+        btn.className = 'quiz-opt w-full text-left p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-start gap-3.5 cursor-pointer';
+
+        if (opt === correct) {
+          btn.classList.add('border-emerald-500', 'bg-emerald-50');
+          badge.className = 'opt-badge w-8 h-8 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center shrink-0';
+        } else if (opt === choice && choice !== correct) {
+          btn.classList.add('border-rose-500', 'bg-rose-50');
+          badge.className = 'opt-badge w-8 h-8 rounded-xl bg-rose-600 text-white font-black flex items-center justify-center shrink-0';
+        } else {
+          btn.classList.add('border-slate-200', 'bg-white', 'opacity-[.65]');
+          badge.className = 'opt-badge w-8 h-8 rounded-xl bg-slate-100 text-slate-500 font-black flex items-center justify-center shrink-0';
+        }
+      });
+
+      resultBanner.classList.remove('hidden');
+      if (choice === correct) {
+        resultBanner.className = 'mt-6 p-5 rounded-2xl font-bold text-base sm:text-lg flex items-center gap-3 bg-emerald-100 border-2 border-emerald-400 text-emerald-950';
+        resultBanner.innerHTML = '<span class="text-2xl">🎉</span><span>答對了！你已掌握 ICMP、Ping 與 ARP 的核心觀念！</span>';
+      } else if (choice === 'D') {
+        resultBanner.className = 'mt-6 p-5 rounded-2xl font-bold text-base sm:text-lg flex items-center gap-3 bg-amber-100 border-2 border-amber-400 text-amber-950';
+        resultBanner.innerHTML = '<span class="text-2xl">😱</span><span>掉進統測陷阱了！ARP 是透過 IP 查 MAC，選項寫反了，正確答案是 (B)！快看下方詳解。</span>';
+      } else {
+        resultBanner.className = 'mt-6 p-5 rounded-2xl font-bold text-base sm:text-lg flex items-center gap-3 bg-rose-100 border-2 border-rose-400 text-rose-950';
+        resultBanner.innerHTML = `<span class="text-2xl">❌</span><span>差一點！你選了 (${choice})，正確答案是 (B)。來看看四個選項的白話詳解吧！</span>`;
+      }
+
+      explanation.classList.remove('hidden');
+    }
+
+    function resetQuiz() {
+      const buttons = document.querySelectorAll('.quiz-opt');
+      buttons.forEach(btn => {
+        btn.className = 'quiz-opt w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition-all flex items-start gap-3.5 cursor-pointer';
+        const badge = btn.querySelector('.opt-badge');
+        badge.className = 'opt-badge w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black flex items-center justify-center shrink-0';
+      });
+      document.getElementById('quiz-result-banner').classList.add('hidden');
+      document.getElementById('quiz-explanation').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
