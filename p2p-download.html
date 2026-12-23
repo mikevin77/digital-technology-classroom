@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>普通下載 (Client-Server) vs. P2P 下載 彩色切片互動實驗室</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts (Noto Sans TC & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 讓 SVG 箭頭與色塊在投影機上更加清晰 */
+        svg text {
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==========================================
+         頂部簡報風格導覽列
+    =========================================== -->
+    <header class="bg-white border-b-2 border-slate-200 shadow-sm sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <!-- 標題區 -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-sm flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
+                            普通下載 vs. P2P 下載 <span class="text-blue-600">彩色切片互動實驗室</span>
+                        </h1>
+                        <p class="text-xs sm:text-sm font-medium text-slate-500">
+                            Client-Server 主從架構 與 Peer-to-Peer 對等網路 視覺化教學平台
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 三大分頁切換 -->
+                <nav class="flex flex-wrap gap-2" aria-label="教學分頁">
+                    <button onclick="switchTab('sim')" id="tab-sim" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all bg-blue-600 text-white shadow-md">
+                        1. 彩色切片互動模擬
+                    </button>
+                    <button onclick="switchTab('software')" id="tab-software" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+                        2. 經典 P2P 軟體圖鑑
+                    </button>
+                    <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+                        3. 隨堂考題挑戰
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
+
+        <!-- ==========================================
+             分頁 1：彩色切片互動模擬（核心主打頁面）
+        =========================================== -->
+        <section id="section-sim" class="tab-section fade-in space-y-4">
+
+            <!-- 課堂控制列 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <!-- 左組：播放、逐步、重置 -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="btn-play" onclick="toggleAutoPlay()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center gap-2 active:scale-95">
+                            <span id="play-icon">▶</span>
+                            <span id="play-label">自動播放</span>
+                        </button>
+
+                        <button id="btn-step" onclick="stepOnce()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center gap-2 active:scale-95">
+                            <span>👣</span>
+                            <span>逐步演示（下一步）</span>
+                        </button>
+
+                        <button onclick="resetSim()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm sm:text-base transition flex items-center gap-2 active:scale-95">
+                            <span>🔄</span>
+                            <span>重置</span>
+                        </button>
+                    </div>
+
+                    <!-- 右組：斷線開關、人數切換 -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="btn-unplug" onclick="toggleServerOffline()" class="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 border-2 border-rose-300 font-bold text-sm sm:text-base transition flex items-center gap-2 active:scale-95">
+                            <span>💥</span>
+                            <span id="unplug-label">模擬伺服器斷線（拔插頭）</span>
+                        </button>
+
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                            <button id="btn-users-3" onclick="setUserCount(3)" class="px-3.5 py-1.5 rounded-lg font-bold text-sm transition bg-white text-blue-700 shadow-sm">
+                                👥 3 位用戶
+                            </button>
+                            <button id="btn-users-6" onclick="setUserCount(6)" class="px-3.5 py-1.5 rounded-lg font-bold text-sm transition text-slate-600 hover:text-slate-900">
+                                👥 6 位用戶
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 即時回合文字解說條 -->
+                <div class="mt-3.5 bg-sky-50 border-l-4 border-blue-600 rounded-r-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-start sm:items-center gap-2.5">
+                        <span id="turn-badge" class="bg-blue-600 text-white text-xs sm:text-sm font-black px-2.5 py-1 rounded-lg whitespace-nowrap">
+                            回合 0
+                        </span>
+                        <p id="narration-text" class="text-sm sm:text-base font-bold text-slate-800 leading-snug">
+                            檔案已切分為 1~5 號彩色切片。請點擊「👣 逐步演示」或「▶ 自動播放」，觀察兩種下載方式的差異！
+                        </p>
+                    </div>
+                    <!-- 圖例 -->
+                    <div class="flex items-center gap-3 text-xs font-bold text-slate-600 shrink-0">
+                        <span class="flex items-center gap-1"><span class="w-4 h-1 bg-blue-500 inline-block rounded"></span>伺服器傳送</span>
+                        <span class="flex items-center gap-1"><span class="w-4 h-1 bg-orange-600 inline-block rounded"></span>P2P 網友互傳</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 左右並排對比畫布卡片 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+                <!-- 左側卡片：普通下載 (Client-Server) -->
+                <div class="bg-white rounded-2xl shadow-md border-2 border-slate-200 overflow-hidden flex flex-col">
+                    <!-- 卡片標題列 -->
+                    <div class="bg-slate-800 text-white px-5 py-3 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-blue-400"></span>
+                                普通下載（Client-Server 主從架構）
+                            </h2>
+                            <p class="text-xs text-slate-300">所有用戶只能向中央伺服器排隊領取，彼此不互通</p>
+                        </div>
+                        <span id="cs-badge" class="px-3 py-1 rounded-full text-xs font-black bg-slate-700 text-slate-200">準備就緒</span>
+                    </div>
+
+                    <!-- 頂部數據儀表 -->
+                    <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 grid grid-cols-2 gap-4 items-center">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-600">伺服器負載狀態</span>
+                                <span id="cs-load-text" class="text-emerald-600">0% (閒置)</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                                <div id="cs-load-bar" class="bg-emerald-500 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs font-bold text-slate-500">伺服器已上傳區塊數</div>
+                            <div class="text-xl font-black text-blue-700"><span id="cs-uploads">0</span> <span class="text-xs font-bold text-slate-500">塊</span></div>
+                        </div>
+                    </div>
+
+                    <!-- SVG 動畫畫布 -->
+                    <div class="relative bg-white flex-grow flex items-center justify-center p-2">
+                        <svg id="svg-cs" viewBox="0 0 560 390" class="w-full h-auto max-h-[390px]"></svg>
+
+                        <!-- 單點故障警告橫幅 -->
+                        <div id="cs-offline-banner" class="hidden absolute inset-x-4 top-1/2 -translate-y-1/2 bg-rose-600/95 text-white p-4 rounded-2xl shadow-xl border-2 border-rose-200 text-center fade-in">
+                            <div class="text-2xl mb-1">❌ 伺服器斷線，下載中斷（單點故障）</div>
+                            <p class="text-xs sm:text-sm text-rose-100 font-medium">
+                                因為所有人都依賴唯一的主伺服器，一旦拔掉插頭，所有用戶立刻停擺！
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 底部總進度 -->
+                    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-sm font-bold">
+                        <span class="text-slate-600">整體完成進度：</span>
+                        <span id="cs-progress" class="text-blue-700 text-base font-black">0% (0 / 3 人完成)</span>
+                    </div>
+                </div>
+
+                <!-- 右側卡片：P2P 下載 (Peer-to-Peer) -->
+                <div class="bg-white rounded-2xl shadow-md border-2 border-blue-200 overflow-hidden flex flex-col">
+                    <!-- 卡片標題列 -->
+                    <div class="bg-indigo-900 text-white px-5 py-3 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-orange-400"></span>
+                                P2P 下載（Peer-to-Peer 對等網路）
+                            </h2>
+                            <p class="text-xs text-indigo-200">伺服器分散發送不同切片，用戶拿到後立刻互相交換！</p>
+                        </div>
+                        <span id="p2p-badge" class="px-3 py-1 rounded-full text-xs font-black bg-indigo-800 text-indigo-200">準備就緒</span>
+                    </div>
+
+                    <!-- 頂部數據儀表 -->
+                    <div class="px-5 py-3 bg-indigo-50/50 border-b border-slate-200 grid grid-cols-2 gap-4 items-center">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-600">伺服器負載狀態</span>
+                                <span id="p2p-load-text" class="text-emerald-600">0% (閒置)</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                                <div id="p2p-load-bar" class="bg-emerald-500 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs font-bold text-slate-500">伺服器已上傳區塊數</div>
+                            <div class="text-xl font-black text-emerald-600"><span id="p2p-uploads">0</span> <span class="text-xs font-bold text-slate-500">塊 (超省頻寬!)</span></div>
+                        </div>
+                    </div>
+
+                    <!-- SVG 動畫畫布 -->
+                    <div class="relative bg-white flex-grow flex items-center justify-center p-2">
+                        <svg id="svg-p2p" viewBox="0 0 560 390" class="w-full h-auto max-h-[390px]"></svg>
+
+                        <!-- P2P 斷線存活提示 -->
+                        <div id="p2p-offline-banner" class="hidden absolute inset-x-4 top-3 bg-emerald-600/95 text-white px-4 py-2.5 rounded-xl shadow-lg border-2 border-emerald-200 flex items-center gap-2.5 fade-in">
+                            <span class="text-xl">🛡️</span>
+                            <div class="text-xs sm:text-sm font-bold leading-snug" id="p2p-offline-msg">
+                                即使伺服器關機，P2P 用戶仍可透過紅線互相交換完成下載！
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 底部總進度 -->
+                    <div class="px-5 py-3 bg-indigo-50/50 border-t border-slate-200 flex items-center justify-between text-sm font-bold">
+                        <span class="text-slate-600">整體完成進度：</span>
+                        <span id="p2p-progress" class="text-emerald-600 text-base font-black">0% (0 / 3 人完成)</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==========================================
+             分頁 2：經典 P2P 軟體懷舊圖鑑
+        =========================================== -->
+        <section id="section-software" class="tab-section hidden fade-in space-y-5">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">經典 P2P 軟體懷舊圖鑑</h2>
+                <p class="text-slate-600 text-base sm:text-lg mt-1">
+                    從千禧年到現代，帶學生認識課本上常考、台灣網路史最具代表性的 P2P 軟體！
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="software-grid">
+                <!-- 由 JS 渲染 5 張經典軟體卡片 -->
+            </div>
+        </section>
+
+        <!-- ==========================================
+             分頁 3：隨堂考題挑戰
+        =========================================== -->
+        <section id="section-quiz" class="tab-section hidden fade-in space-y-5">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900">隨堂考題挑戰</h2>
+                    <p class="text-slate-600 text-base sm:text-lg mt-1">
+                        收錄經典課本考題與觀念題，適合課堂最後抽點學生互動搶答！
+                    </p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-50 border-2 border-blue-200 px-5 py-2 rounded-xl text-center">
+                        <div class="text-xs font-bold text-blue-600">答對題數</div>
+                        <div id="quiz-score" class="text-2xl font-black text-blue-900">0 / 4</div>
+                    </div>
+                    <button onclick="resetQuiz()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm sm:text-base transition active:scale-95">
+                        🔄 重新作答
+                    </button>
+                </div>
+            </div>
+
+            <div id="quiz-container" class="space-y-5">
+                <!-- 由 JS 渲染 4 題互動選擇題 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 text-slate-500 text-center py-3.5 text-xs sm:text-sm mt-6">
+        普通下載 vs. P2P 下載 彩色切片互動實驗室 ｜ 資訊科技課堂教學專用
+    </footer>
+
+    <!-- ==========================================
+         JavaScript 核心互動邏輯
+    =========================================== -->
+    <script>
+        // ==========================================
+        // 1. 分頁切換
+        // ==========================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            const active = document.getElementById(`tab-${tabId}`);
+            active.classList.remove('bg-slate-100', 'text-slate-700');
+            active.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+        }
+
+        // ==========================================
+        // 2. 彩色切片模擬引擎 (SVG + 飛行色塊動畫)
+        // ==========================================
+        const CHUNK_COLORS = [
+            { id: 0, label: '1', hex: '#3B82F6', name: '藍' }, // 藍
+            { id: 1, label: '2', hex: '#D97706', name: '橘' }, // 棕橘
+            { id: 2, label: '3', hex: '#16A34A', name: '綠' }, // 綠
+            { id: 3, label: '4', hex: '#EAB308', name: '黃' }, // 黃
+            { id: 4, label: '5', hex: '#DC2626', name: '紅' }  // 紅
+        ];
+
+        const USER_NAMES = ['用戶 A', '用戶 B', '用戶 C', '用戶 D', '用戶 E', '用戶 F'];
+
+        let state = {
+            userCount: 3,
+            turn: 0,
+            isPlaying: false,
+            isAnimating: false,
+            serverOffline: false,
+            autoTimer: null,
+            // Client-Server 狀態
+            csUsers: [],
+            csUploads: 0,
+            // P2P 狀態
+            p2pUsers: [],
+            p2pUploads: 0,
+            p2pSeededChunks: [false, false, false, false, false] // 紀錄哪些顏色已從伺服器發出
+        };
+
+        // 取得節點座標（依據 3 人或 6 人自動排版）
+        function getUserCoords(index, count) {
+            if (count === 3) {
+                const xs = [105, 280, 455];
+                return { x: xs[index], y: 315 };
+            } else {
+                const xs = [55, 145, 235, 325, 415, 505];
+                return { x: xs[index], y: 315 };
+            }
+        }
+
+        const SERVER_POS = { x: 280, y: 52 };
+
+        // 初始化 / 重置模擬
+        function resetSim() {
+            stopAutoPlay();
+            state.turn = 0;
+            state.isAnimating = false;
+            state.serverOffline = false;
+            state.csUploads = 0;
+            state.p2pUploads = 0;
+            state.p2pSeededChunks = [false, false, false, false, false];
+
+            state.csUsers = Array.from({ length: state.userCount }, (_, i) => ({
+                id: i,
+                name: USER_NAMES[i],
+                chunks: [false, false, false, false, false]
+            }));
+
+            state.p2pUsers = Array.from({ length: state.userCount }, (_, i) => ({
+                id: i,
+                name: USER_NAMES[i],
+                chunks: [false, false, false, false, false]
+            }));
+
+            // 重置 UI
+            updateUnplugButtonUI();
+            document.getElementById('cs-offline-banner').classList.add('hidden');
+            document.getElementById('p2p-offline-banner').classList.add('hidden');
+            document.getElementById('turn-badge').textContent = '回合 0';
+            document.getElementById('narration-text').textContent =
+                `目前為 ${state.userCount} 位用戶模式。檔案切分為 1~5 號彩色切片，請點擊「👣 逐步演示」或「▶ 自動播放」開始觀察！`;
+
+            renderSVG('cs', []);
+            renderSVG('p2p', []);
+            updateStatsUI();
+        }
+
+        // 切換 3 人 / 6 人
+        function setUserCount(count) {
+            if (state.userCount === count) return;
+            state.userCount = count;
+
+            const btn3 = document.getElementById('btn-users-3');
+            const btn6 = document.getElementById('btn-users-6');
+            if (count === 3) {
+                btn3.className = 'px-3.5 py-1.5 rounded-lg font-bold text-sm transition bg-white text-blue-700 shadow-sm';
+                btn6.className = 'px-3.5 py-1.5 rounded-lg font-bold text-sm transition text-slate-600 hover:text-slate-900';
+            } else {
+                btn6.className = 'px-3.5 py-1.5 rounded-lg font-bold text-sm transition bg-white text-blue-700 shadow-sm';
+                btn3.className = 'px-3.5 py-1.5 rounded-lg font-bold text-sm transition text-slate-600 hover:text-slate-900';
+            }
+            resetSim();
+        }
+
+        // 切換伺服器斷線（拔插頭）
+        function toggleServerOffline() {
+            state.serverOffline = !state.serverOffline;
+            updateUnplugButtonUI();
+
+            if (state.serverOffline) {
+                // 檢查左邊是否還沒下載完
+                const csAllDone = state.csUsers.every(u => u.chunks.every(Boolean));
+                if (!csAllDone) {
+                    document.getElementById('cs-offline-banner').classList.remove('hidden');
+                }
+
+                // 檢查右邊 5 種顏色是否都已經在用戶手上
+                const availableColors = CHUNK_COLORS.map((_, cIdx) =>
+                    state.p2pUsers.some(u => u.chunks[cIdx])
+                );
+                const all5InSwarm = availableColors.every(Boolean);
+                const anyInSwarm = availableColors.some(Boolean);
+                const p2pBanner = document.getElementById('p2p-offline-banner');
+                const p2pMsg = document.getElementById('p2p-offline-msg');
+
+                p2pBanner.classList.remove('hidden');
+                if (all5InSwarm) {
+                    p2pBanner.className = 'absolute inset-x-4 top-3 bg-emerald-600/95 text-white px-4 py-2.5 rounded-xl shadow-lg border-2 border-emerald-200 flex items-center gap-2.5 fade-in';
+                    p2pMsg.textContent = '即使伺服器關機，5 種顏色已散佈在用戶間，P2P 用戶仍可互相交換完成 100% 下載！';
+                } else if (anyInSwarm) {
+                    p2pBanner.className = 'absolute inset-x-4 top-3 bg-amber-600/95 text-white px-4 py-2.5 rounded-xl shadow-lg border-2 border-amber-200 flex items-center gap-2.5 fade-in';
+                    p2pMsg.textContent = '伺服器已斷線！P2P 用戶仍可互相交換「已擁有的顏色」，但尚未發出的切片會暫時缺漏。';
+                } else {
+                    p2pBanner.className = 'absolute inset-x-4 top-3 bg-rose-600/95 text-white px-4 py-2.5 rounded-xl shadow-lg border-2 border-rose-200 flex items-center gap-2.5 fade-in';
+                    p2pMsg.textContent = '伺服器在第一塊發出前就斷線了，目前尚未有任何種子切片可供交換。';
+                }
+
+                document.getElementById('narration-text').textContent =
+                    '💥 老師拔掉了伺服器插頭！左側普通下載立刻陷入「單點故障」停擺；右側 P2P 只要切片已分散出去，就能繼續互相交換！';
+            } else {
+                document.getElementById('cs-offline-banner').classList.add('hidden');
+                document.getElementById('p2p-offline-banner').classList.add('hidden');
+                document.getElementById('narration-text').textContent =
+                    '🔌 伺服器已重新插電恢復連線！兩邊可繼續進行傳輸演示。';
+            }
+
+            renderSVG('cs', []);
+            renderSVG('p2p', []);
+            updateStatsUI();
+        }
+
+        function updateUnplugButtonUI() {
+            const btn = document.getElementById('btn-unplug');
+            const label = document.getElementById('unplug-label');
+            if (state.serverOffline) {
+                btn.className = 'px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white border-2 border-rose-700 font-bold text-sm sm:text-base shadow-md transition flex items-center gap-2 active:scale-95';
+                label.textContent = '🔌 恢復伺服器連線';
+            } else {
+                btn.className = 'px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 border-2 border-rose-300 font-bold text-sm sm:text-base transition flex items-center gap-2 active:scale-95';
+                label.textContent = '💥 模擬伺服器斷線（拔插頭）';
+            }
+        }
+
+        // 自動播放 / 暫停
+        function toggleAutoPlay() {
+            if (state.isPlaying) {
+                stopAutoPlay();
+            } else {
+                state.isPlaying = true;
+                document.getElementById('play-icon').textContent = '⏸';
+                document.getElementById('play-label').textContent = '暫停播放';
+                document.getElementById('btn-play').classList.replace('bg-emerald-600', 'bg-amber-600');
+                document.getElementById('btn-play').classList.replace('hover:bg-emerald-700', 'hover:bg-amber-700');
+                runAutoLoop();
+            }
+        }
+
+        function stopAutoPlay() {
+            state.isPlaying = false;
+            clearTimeout(state.autoTimer);
+            document.getElementById('play-icon').textContent = '▶';
+            document.getElementById('play-label').textContent = '自動播放';
+            document.getElementById('btn-play').classList.replace('bg-amber-600', 'bg-emerald-600');
+            document.getElementById('btn-play').classList.replace('hover:bg-amber-700', 'hover:bg-emerald-700');
+        }
+
+        function runAutoLoop() {
+            if (!state.isPlaying) return;
+            const didStep = executeTurn(() => {
+                if (state.isPlaying) {
+                    state.autoTimer = setTimeout(runAutoLoop, 450);
+                }
+            });
+            if (!didStep) {
+                stopAutoPlay();
+            }
+        }
+
+        // 逐步演示按鈕
+        function stepOnce() {
+            if (state.isPlaying) stopAutoPlay();
+            if (state.isAnimating) return;
+            executeTurn();
+        }
+
+        // ==========================================
+        // 3. 計算單一回合的傳輸動作
+        // ==========================================
+        function executeTurn(onComplete) {
+            if (state.isAnimating) return false;
+
+            const csTransfers = [];
+            const p2pTransfers = [];
+
+            // --- A. 計算 Client-Server 傳輸 ---
+            // 伺服器頻寬固定：每回合最多只能同時傳送 2 塊（3人時還行，6人時就會明顯塞車）
+            if (!state.serverOffline) {
+                const maxServerSlots = 2;
+                // 依照擁有塊數最少的用戶優先，依序給 1->2->3->4->5
+                const incompleteCS = state.csUsers
+                    .filter(u => u.chunks.some(c => !c))
+                    .sort((a, b) => a.chunks.filter(Boolean).length - b.chunks.filter(Boolean).length);
+
+                for (let i = 0; i < Math.min(maxServerSlots, incompleteCS.length); i++) {
+                    const user = incompleteCS[i];
+                    const nextChunk = user.chunks.findIndex(c => !c);
+                    if (nextChunk !== -1) {
+                        csTransfers.push({
+                            type: 'server',
+                            to: user.id,
+                            chunk: nextChunk
+                        });
+                    }
+                }
+            }
+
+            // --- B. 計算 P2P 傳輸 ---
+            const busyReceivers = new Set(); // 本回合已安排接收的 (userId-chunkId)
+            const peerUploadUsed = new Set(); // 每個用戶每回合最多上傳 1 塊給別人
+
+            // B1. 伺服器只負責把「還沒出現在群組中」的顏色發出去（每回合最多發 3 塊，讓前 2 回合 5 色全出）
+            if (!state.serverOffline) {
+                let serverSentThisTurn = 0;
+                const maxP2PServerSend = 3;
+                for (let c = 0; c < 5 && serverSentThisTurn < maxP2PServerSend; c++) {
+                    if (!state.p2pSeededChunks[c]) {
+                        // 挑一個還沒有這塊、且目前擁有最少塊的用戶
+                        const candidates = state.p2pUsers
+                            .filter(u => !u.chunks[c])
+                            .sort((a, b) => a.chunks.filter(Boolean).length - b.chunks.filter(Boolean).length);
+                        if (candidates.length > 0) {
+                            const target = candidates[0];
+                            p2pTransfers.push({
+                                type: 'server',
+                                to: target.id,
+                                chunk: c
+                            });
+                            busyReceivers.add(`${target.id}-${c}`);
+                            state.p2pSeededChunks[c] = true;
+                            serverSentThisTurn++;
+                        }
+                    }
+                }
+            }
+
+            // B2. 用戶之間互相交換缺漏的顏色（橘紅色弧形箭頭）
+            // 每個已經擁有至少 1 塊的用戶，找一個缺少該塊的鄰居傳送
+            for (let senderIdx = 0; senderIdx < state.p2pUsers.length; senderIdx++) {
+                if (peerUploadUsed.has(senderIdx)) continue;
+                const sender = state.p2pUsers[senderIdx];
+                const ownedChunks = sender.chunks.map((has, idx) => has ? idx : -1).filter(idx => idx !== -1);
+                if (ownedChunks.length === 0) continue;
+
+                // 找一個接收者（從下一個鄰居開始找，讓箭頭均勻分散好看）
+                let foundTransfer = null;
+                for (let offset = 1; offset < state.p2pUsers.length; offset++) {
+                    const recvIdx = (senderIdx + offset) % state.p2pUsers.length;
+                    const receiver = state.p2pUsers[recvIdx];
+                    // 找 receiver 缺少且本回合還沒排定收到的區塊
+                    for (const c of ownedChunks) {
+                        if (!receiver.chunks[c] && !busyReceivers.has(`${recvIdx}-${c}`)) {
+                            foundTransfer = { type: 'peer', from: senderIdx, to: recvIdx, chunk: c };
+                            break;
+                        }
+                    }
+                    if (foundTransfer) break;
+                }
+
+                if (foundTransfer) {
+                    p2pTransfers.push(foundTransfer);
+                    busyReceivers.add(`${foundTransfer.to}-${foundTransfer.chunk}`);
+                    peerUploadUsed.add(senderIdx);
+                }
+            }
+
+            // 如果兩邊都沒有任何可執行的動作，表示已結束或完全卡住
+            if (csTransfers.length === 0 && p2pTransfers.length === 0) {
+                const csDone = state.csUsers.every(u => u.chunks.every(Boolean));
+                const p2pDone = state.p2pUsers.every(u => u.chunks.every(Boolean));
+                if (csDone && p2pDone) {
+                    document.getElementById('narration-text').textContent =
+                        `🎉 兩邊皆已 100% 完成下載！比較看看伺服器上傳次數：普通下載花了 ${state.csUploads} 塊，P2P 伺服器只花了 ${state.p2pUploads} 塊！`;
+                } else if (state.serverOffline && p2pDone) {
+                    document.getElementById('narration-text').textContent =
+                        `🏆 實驗結果出爐：即使伺服器斷線，P2P 仍靠網友互傳 100% 完工；普通下載則因單點故障徹底停擺！`;
+                }
+                return false;
+            }
+
+            // 推進回合數
+            state.turn++;
+            state.isAnimating = true;
+            document.getElementById('turn-badge').textContent = `回合 ${state.turn}`;
+            updateNarration(csTransfers, p2pTransfers);
+
+            // 開始飛行色塊動畫
+            animateTransfers(csTransfers, p2pTransfers, () => {
+                // 動畫結束，將區塊寫入用戶格子中
+                csTransfers.forEach(t => {
+                    state.csUsers[t.to].chunks[t.chunk] = true;
+                    state.csUploads++;
+                });
+                p2pTransfers.forEach(t => {
+                    state.p2pUsers[t.to].chunks[t.chunk] = true;
+                    if (t.type === 'server') state.p2pUploads++;
+                });
+
+                state.isAnimating = false;
+                renderSVG('cs', []);
+                renderSVG('p2p', []);
+                updateStatsUI();
+
+                if (onComplete) onComplete();
+            });
+
+            return true;
+        }
+
+        // 更新即時教學解說文字
+        function updateNarration(csT, p2pT) {
+            const p2pServerCount = p2pT.filter(t => t.type === 'server').length;
+            const p2pPeerCount = p2pT.filter(t => t.type === 'peer').length;
+            let msg = '';
+
+            if (state.serverOffline) {
+                if (p2pPeerCount > 0) {
+                    msg = `伺服器已斷線！左側普通下載完全停擺；右側 P2P 網友之間透過橘紅色弧線，本回合仍成功互相交換了 ${p2pPeerCount} 個切片！`;
+                } else {
+                    msg = `伺服器已斷線，兩邊已無可傳輸的切片。`;
+                }
+            } else if (state.turn === 1) {
+                msg = `回合 1：左側普通下載大家都在排隊向伺服器要第 1 塊；右側 P2P 伺服器聰明地將「不同顏色」的切片分別發給不同用戶！`;
+            } else if (p2pPeerCount > 0 && p2pServerCount > 0) {
+                msg = `回合 ${state.turn}：右側 P2P 伺服器補發最後幾種顏色，同時拿到切片的用戶已開始透過「橘紅色箭頭」互相交換！`;
+            } else if (p2pPeerCount > 0 && p2pServerCount === 0) {
+                msg = `回合 ${state.turn}：5 種顏色皆已散佈！右側 P2P 伺服器完全休息（0 上傳），由網友彼此互傳加速完工；左側伺服器仍在辛苦排隊上傳。`;
+            } else if (p2pT.length === 0 && csT.length > 0) {
+                msg = `回合 ${state.turn}：右側 P2P 已經全部 100% 下載完成！左側普通下載因為伺服器頻寬塞車，還在慢慢排隊下載中...`;
+            } else {
+                msg = `回合 ${state.turn}：傳輸進行中，請觀察上方「伺服器已上傳區塊數」的巨大差距！`;
+            }
+
+            document.getElementById('narration-text').textContent = msg;
+        }
+
+        // ==========================================
+        // 4. SVG 繪圖與貝茲曲線飛行色塊動畫
+        // ==========================================
+        function renderSVG(mode, activeTransfers, animProgress = 0) {
+            const svg = document.getElementById(`svg-${mode}`);
+            const users = mode === 'cs' ? state.csUsers : state.p2pUsers;
+            const isOffline = state.serverOffline;
+
+            let html = `
+                <defs>
+                    <marker id="arrow-blue-${mode}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6" />
+                    </marker>
+                    <marker id="arrow-red-${mode}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#EA580C" />
+                    </marker>
+                </defs>
+            `;
+
+            // 1. 繪製雲端伺服器圖示 (頂部中央)
+            const srvOpacity = isOffline ? '0.35' : '1';
+            html += `
+                <g opacity="${srvOpacity}">
+                    <!-- 雲朵背景 -->
+                    <path d="M245,68 C230,68 220,57 220,44 C220,33 228,24 239,22 C243,12 254,6 266,6 C281,6 293,16 296,30 C306,31 314,40 314,50 C314,60 305,68 294,68 Z" fill="#E2E8F0" stroke="#64748B" stroke-width="2.5"/>
+                    <!-- 伺服器主機機櫃 -->
+                    <rect x="262" y="24" width="38" height="48" rx="4" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+                    <line x1="268" y1="34" x2="294" y2="34" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="268" y1="45" x2="294" y2="45" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="268" y1="56" x2="294" y2="56" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="293" cy="64" r="2.2" fill="${isOffline ? '#EF4444' : '#22C55E'}"/>
+                </g>
+            `;
+
+            // 若斷線，在伺服器上畫一個醒目的紅色大叉叉
+            if (isOffline) {
+                html += `
+                    <g>
+                        <line x1="250" y1="15" x2="310" y2="75" stroke="#DC2626" stroke-width="6" stroke-linecap="round"/>
+                        <line x1="310" y1="15" x2="250" y2="75" stroke="#DC2626" stroke-width="6" stroke-linecap="round"/>
+                        <rect x="242" y="76" width="76" height="20" rx="6" fill="#DC2626"/>
+                        <text x="280" y="90" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900">已斷線</text>
+                    </g>
+                `;
+            }
+
+            // 2. 繪製伺服器下方的 5 個完整彩色切片方塊
+            const srvChunkW = 24;
+            const srvChunkGap = 6;
+            const srvStartX = 280 - (5 * srvChunkW + 4 * srvChunkGap) / 2;
+            const srvChunkY = 86;
+
+            CHUNK_COLORS.forEach((c, idx) => {
+                const cx = srvStartX + idx * (srvChunkW + srvChunkGap);
+                html += `
+                    <g opacity="${isOffline ? '0.3' : '1'}">
+                        <rect x="${cx}" y="${srvChunkY}" width="${srvChunkW}" height="28" rx="4" fill="${c.hex}" stroke="#FFFFFF" stroke-width="1.5"/>
+                        <text x="${cx + srvChunkW / 2}" y="${srvChunkY + 19}" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">${c.label}</text>
+                    </g>
+                `;
+            });
+
+            // 3. 繪製靜態背景虛線（伺服器到各用戶的連線提示）
+            users.forEach((u, idx) => {
+                const pos = getUserCoords(idx, users.length);
+                html += `
+                    <line x1="280" y1="122" x2="${pos.x}" y2="245" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5,5" />
+                `;
+            });
+
+            // 4. 繪製本回合的動態箭頭（藍色直線 / 橘紅色弧線）
+            activeTransfers.forEach(t => {
+                const toPos = getUserCoords(t.to, users.length);
+                if (t.type === 'server') {
+                    // 伺服器往下傳：藍色實線箭頭
+                    html += `
+                        <line x1="280" y1="122" x2="${toPos.x}" y2="242" stroke="#3B82F6" stroke-width="3" marker-end="url(#arrow-blue-${mode})" />
+                    `;
+                } else {
+                    // P2P 網友互傳：橘紅色弧形箭頭
+                    const fromPos = getUserCoords(t.from, users.length);
+                    const midX = (fromPos.x + toPos.x) / 2;
+                    const dist = Math.abs(fromPos.x - toPos.x);
+                    const archHeight = Math.min(110, 42 + dist * 0.22);
+                    const ctrlY = 242 - archHeight;
+
+                    html += `
+                        <path d="M ${fromPos.x} 245 Q ${midX} ${ctrlY} ${toPos.x} 245" fill="none" stroke="#EA580C" stroke-width="3" marker-end="url(#arrow-red-${mode})" />
+                    `;
+                }
+            });
+
+            // 5. 繪製底部用戶電腦圖示與上方的 5 個切片格子
+            const slotW = users.length === 3 ? 20 : 13;
+            const slotGap = users.length === 3 ? 4 : 2;
+            const totalSlotsW = 5 * slotW + 4 * slotGap;
+
+            users.forEach((u, idx) => {
+                const pos = getUserCoords(idx, users.length);
+                const startX = pos.x - totalSlotsW / 2;
+                const slotY = 256;
+                const isDone = u.chunks.every(Boolean);
+
+                // 5 個切片格子
+                CHUNK_COLORS.forEach((c, cIdx) => {
+                    const sx = startX + cIdx * (slotW + slotGap);
+                    const hasChunk = u.chunks[cIdx];
+                    html += `
+                        <rect x="${sx}" y="${slotY}" width="${slotW}" height="24" rx="3"
+                              fill="${hasChunk ? c.hex : '#F1F5F9'}"
+                              stroke="${hasChunk ? '#FFFFFF' : '#94A3B8'}"
+                              stroke-width="1.5"/>
+                        ${hasChunk ? `<text x="${sx + slotW / 2}" y="${slotY + 16}" text-anchor="middle" fill="#FFFFFF" font-size="${users.length === 3 ? 11 : 9}" font-weight="900">${c.label}</text>` : ''}
+                    `;
+                });
+
+                // 電腦螢幕與主機圖示
+                const compY = 292;
+                html += `
+                    <g transform="translate(${pos.x - 24}, ${compY})">
+                        <!-- 螢幕 -->
+                        <rect x="0" y="0" width="34" height="24" rx="3" fill="${isDone ? '#DCFCE7' : '#FFFFFF'}" stroke="${isDone ? '#16A34A' : '#334155'}" stroke-width="2.2"/>
+                        ${isDone ? `<path d="M11 12 L15 16 L24 7" fill="none" stroke="#16A34A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+                        <!-- 底座 -->
+                        <line x1="17" y1="24" x2="17" y2="30" stroke="#334155" stroke-width="2.5"/>
+                        <line x1="9" y1="30" x2="25" y2="30" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- 主機機殼 -->
+                        <rect x="37" y="2" width="11" height="28" rx="2" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+                        <circle cx="42.5" cy="24" r="1.5" fill="${isDone ? '#16A34A' : '#3B82F6'}"/>
+                    </g>
+                    <!-- 用戶名稱 -->
+                    <text x="${pos.x}" y="346" text-anchor="middle" fill="#0F172A" font-size="${users.length === 3 ? 14 : 12}" font-weight="800">${u.name}</text>
+                    <!-- 個人進度百分比 -->
+                    <text x="${pos.x}" y="364" text-anchor="middle" fill="${isDone ? '#16A34A' : '#64748B'}" font-size="11" font-weight="700">
+                        ${u.chunks.filter(Boolean).length * 20}%
+                    </text>
+                `;
+            });
+
+            // 6. 繪製飛行中的彩色小方塊（根據 animProgress 0~1 插值計算位置）
+            if (activeTransfers.length > 0 && animProgress > 0) {
+                // 使用 easeInOutQuad 讓飛行更流暢
+                const t = animProgress < 0.5
+                    ? 2 * animProgress * animProgress
+                    : 1 - Math.pow(-2 * animProgress + 2, 2) / 2;
+
+                activeTransfers.forEach(tr => {
+                    const color = CHUNK_COLORS[tr.chunk];
+                    const toPos = getUserCoords(tr.to, users.length);
+                    let fx, fy;
+
+                    if (tr.type === 'server') {
+                        // 直線插值：從伺服器 (280, 118) 飛往用戶 (toPos.x, 250)
+                        fx = 280 + (toPos.x - 280) * t;
+                        fy = 118 + (250 - 118) * t;
+                    } else {
+                        // 二次貝茲曲線插值：沿著橘紅色弧線飛行
+                        const fromPos = getUserCoords(tr.from, users.length);
+                        const midX = (fromPos.x + toPos.x) / 2;
+                        const dist = Math.abs(fromPos.x - toPos.x);
+                        const archHeight = Math.min(110, 42 + dist * 0.22);
+                        const ctrlY = 242 - archHeight;
+
+                        const u = 1 - t;
+                        fx = u * u * fromPos.x + 2 * u * t * midX + t * t * toPos.x;
+                        fy = u * u * 245 + 2 * u * t * ctrlY + t * t * 245;
+                    }
+
+                    html += `
+                        <g transform="translate(${fx - 11}, ${fy - 12})">
+                            <rect width="22" height="24" rx="4" fill="${color.hex}" stroke="#FFFFFF" stroke-width="2" style="filter: drop-shadow(0px 3px 3px rgba(0,0,0,0.25));"/>
+                            <text x="11" y="16" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="900">${color.label}</text>
+                        </g>
+                    `;
+                });
+            }
+
+            svg.innerHTML = html;
+        }
+
+        // 執行平滑飛行色塊動畫 (約 700ms)
+        function animateTransfers(csTransfers, p2pTransfers, callback) {
+            const duration = 700;
+            const startTime = performance.now();
+
+            function frame(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+
+                renderSVG('cs', csTransfers, progress);
+                renderSVG('p2p', p2pTransfers, progress);
+
+                if (progress < 1) {
+                    requestAnimationFrame(frame);
+                } else {
+                    callback();
+                }
+            }
+            requestAnimationFrame(frame);
+        }
+
+        // 更新儀表板數據（負載條、上傳區塊數、進度）
+        function updateStatsUI() {
+            const totalChunksNeeded = state.userCount * 5;
+
+            // --- CS 數據 ---
+            const csGot = state.csUsers.reduce((acc, u) => acc + u.chunks.filter(Boolean).length, 0);
+            const csDoneUsers = state.csUsers.filter(u => u.chunks.every(Boolean)).length;
+            const csPct = Math.round((csGot / totalChunksNeeded) * 100);
+
+            document.getElementById('cs-uploads').textContent = state.csUploads;
+            document.getElementById('cs-progress').textContent = `${csPct}% (${csDoneUsers} / ${state.userCount} 人完成)`;
+
+            const csLoadBar = document.getElementById('cs-load-bar');
+            const csLoadText = document.getElementById('cs-load-text');
+            const csBadge = document.getElementById('cs-badge');
+
+            if (state.serverOffline && csPct < 100) {
+                csLoadBar.style.width = '0%';
+                csLoadBar.className = 'bg-rose-500 h-3 rounded-full transition-all duration-300';
+                csLoadText.textContent = '已斷線';
+                csLoadText.className = 'text-rose-600';
+                csBadge.textContent = '下載中斷';
+                csBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-rose-600 text-white';
+            } else if (csPct === 100) {
+                csLoadBar.style.width = '0%';
+                csLoadBar.className = 'bg-emerald-500 h-3 rounded-full transition-all duration-300';
+                csLoadText.textContent = '0% (已完成)';
+                csLoadText.className = 'text-emerald-600';
+                csBadge.textContent = '全部完成';
+                csBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white';
+            } else if (state.turn > 0) {
+                const load = state.userCount === 6 ? 100 : 85;
+                csLoadBar.style.width = `${load}%`;
+                csLoadBar.className = load === 100 ? 'bg-rose-600 h-3 rounded-full transition-all duration-300' : 'bg-amber-500 h-3 rounded-full transition-all duration-300';
+                csLoadText.textContent = load === 100 ? '100% (嚴重塞車!)' : '85% (高負載)';
+                csLoadText.className = load === 100 ? 'text-rose-600' : 'text-amber-600';
+                csBadge.textContent = '排隊下載中';
+                csBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-blue-600 text-white';
+            } else {
+                csLoadBar.style.width = '0%';
+                csLoadText.textContent = '0% (閒置)';
+                csLoadText.className = 'text-emerald-600';
+                csBadge.textContent = '準備就緒';
+                csBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-slate-700 text-slate-200';
+            }
+
+            // --- P2P 數據 ---
+            const p2pGot = state.p2pUsers.reduce((acc, u) => acc + u.chunks.filter(Boolean).length, 0);
+            const p2pDoneUsers = state.p2pUsers.filter(u => u.chunks.every(Boolean)).length;
+            const p2pPct = Math.round((p2pGot / totalChunksNeeded) * 100);
+            const all5Seeded = state.p2pSeededChunks.every(Boolean);
+
+            document.getElementById('p2p-uploads').textContent = state.p2pUploads;
+            document.getElementById('p2p-progress').textContent = `${p2pPct}% (${p2pDoneUsers} / ${state.userCount} 人完成)`;
+
+            const p2pLoadBar = document.getElementById('p2p-load-bar');
+            const p2pLoadText = document.getElementById('p2p-load-text');
+            const p2pBadge = document.getElementById('p2p-badge');
+
+            if (p2pPct === 100) {
+                p2pLoadBar.style.width = '0%';
+                p2pLoadBar.className = 'bg-emerald-500 h-3 rounded-full transition-all duration-300';
+                p2pLoadText.textContent = '0% (已完成)';
+                p2pLoadText.className = 'text-emerald-600';
+                p2pBadge.textContent = '全部完成';
+                p2pBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white';
+            } else if (state.serverOffline) {
+                p2pLoadBar.style.width = '0%';
+                p2pLoadText.textContent = '已斷線 (網友互傳中)';
+                p2pLoadText.className = 'text-emerald-600';
+                p2pBadge.textContent = '無主機互傳';
+                p2pBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white';
+            } else if (state.turn > 0) {
+                if (all5Seeded) {
+                    p2pLoadBar.style.width = '10%';
+                    p2pLoadBar.className = 'bg-emerald-500 h-3 rounded-full transition-all duration-300';
+                    p2pLoadText.textContent = '極低 (由網友互傳)';
+                    p2pLoadText.className = 'text-emerald-600';
+                } else {
+                    p2pLoadBar.style.width = '35%';
+                    p2pLoadBar.className = 'bg-blue-500 h-3 rounded-full transition-all duration-300';
+                    p2pLoadText.textContent = '35% (初期發送切片)';
+                    p2pLoadText.className = 'text-blue-600';
+                }
+                p2pBadge.textContent = '高速互傳中';
+                p2pBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-orange-500 text-white';
+            } else {
+                p2pLoadBar.style.width = '0%';
+                p2pLoadText.textContent = '0% (閒置)';
+                p2pLoadText.className = 'text-emerald-600';
+                p2pBadge.textContent = '準備就緒';
+                p2pBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-indigo-800 text-indigo-200';
+            }
+        }
+
+        // ==========================================
+        // 5. 分頁 2：經典 P2P 軟體懷舊圖鑑資料
+        // ==========================================
+        const SOFTWARE_LIST = [
+            {
+                name: 'BitComet（比特彗星）',
+                era: '2003 年推出 ｜ 台灣資訊課本最常出現',
+                icon: '☄️',
+                badge: '考題常客',
+                badgeColor: 'bg-rose-600 text-white',
+                headerBg: 'bg-gradient-to-r from-blue-600 to-indigo-700',
+                desc: '台灣與華人圈最經典的 BitTorrent (BT) 下載軟體，也是各大資訊科技考題中最常被拿來代表 P2P 技術的軟體。',
+                tech: '採用 BT 協定，使用者只要下載一個極小的「種子檔 (.torrent)」或「磁力連結 (Magnet)」，軟體就會自動尋找擁有檔案切片的網友互相交換。',
+                tip: '💡 教學重點：下載完後不關視窗繼續分享給別人，就叫做「做種 (Seeding)」，是維持 P2P 網路運作的精神！'
+            },
+            {
+                name: 'eMule（電驢）',
+                era: '2002 年推出 ｜ 冷門資源寶庫',
+                icon: '🐴',
+                badge: '積分排隊制',
+                badgeColor: 'bg-amber-500 text-amber-950',
+                headerBg: 'bg-gradient-to-r from-amber-600 to-orange-600',
+                desc: '基於 eDonkey2000 網路的開源 P2P 軟體，圖示是一隻可愛的驢子，全盛時期幾乎能搜尋到全世界所有的冷門影音與軟體。',
+                tech: '首創「積分排隊系統」：你上傳分享給別人的資料越多，積分越高，排隊下載的速度就越快，有效防止只下載不上傳的「吸血鬼」。',
+                tip: '💡 教學重點：適合用來向學生說明 P2P 的「互助誘因機制」，沒有人願意分享，整個網路就會停擺。'
+            },
+            {
+                name: 'Foxy',
+                era: '2005 年盛行 ｜ 台灣七、八年級生回憶',
+                icon: '🦊',
+                badge: '資安警世教材',
+                badgeColor: 'bg-rose-100 text-rose-800',
+                headerBg: 'bg-gradient-to-r from-rose-600 to-pink-700',
+                desc: '台灣曾經市佔率極高的中文 P2P 搜尋下載軟體，主打介面簡單、一鍵搜尋 MP3 與影片，但後來因嚴重資安與侵權爭議而停止運作。',
+                tech: '採用 Gnutella2 網路架構，預設會將特定資料夾設為「公開分享」，讓其他網友直接搜尋並下載。',
+                tip: '⚠️ 資安與隱私警語：過去許多使用者誤將整個 C 槽或「我的文件」設為分享資料夾，導致私人照片、銀行帳密甚至政府公文透過 P2P 外洩！'
+            },
+            {
+                name: 'μTorrent / qBittorrent',
+                era: '2005 年至今 ｜ 現代輕量與開源代表',
+                icon: '⚡',
+                badge: '現代主流',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                headerBg: 'bg-gradient-to-r from-emerald-600 to-teal-700',
+                desc: 'μTorrent 以體積超小、不佔記憶體聞名；而 qBittorrent 則是現代最受推崇的免費、無廣告、開源 BT 軟體。',
+                tech: '支援 DHT（分散式雜湊表）技術，連追蹤伺服器 (Tracker) 都不需要就能直接找到網友節點。',
+                tip: '💡 教學重點：P2P 技術本身完全合法！例如 Linux 作業系統 (Ubuntu) 官網、大型線上遊戲更新檔都廣泛使用 BT 分流來節省伺服器頻寬。'
+            },
+            {
+                name: 'Napster / Kuro（飛行網）',
+                era: '1999~2005 年 ｜ P2P 音樂始祖',
+                icon: '🎧',
+                badge: '著作權歷史',
+                badgeColor: 'bg-purple-100 text-purple-800',
+                headerBg: 'bg-gradient-to-r from-purple-600 to-violet-700',
+                desc: 'Napster 是全球第一套爆紅的 MP3 P2P 分享軟體；Kuro 則是台灣早期最具代表性的音樂交換軟體，深刻改變了全球音樂產業。',
+                tech: '屬於早期「集中式索引 P2P」：透過中央伺服器搜尋誰有這首歌，找到後再由兩台網友電腦直接傳輸檔案。',
+                tip: '⚖️ 法律與素養：兩者皆因涉及大規模侵害音樂著作權而遭唱片公司提告敗訴，這也間接催生了今日合法的串流音樂平台（如 Spotify、KKBOX）。'
+            }
+        ];
+
+        function renderSoftwareGallery() {
+            const grid = document.getElementById('software-grid');
+            grid.innerHTML = SOFTWARE_LIST.map(sw => `
+                <article class="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="${sw.headerBg} p-5 text-white">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-3">
+                                <span class="text-3xl bg-white/20 p-2 rounded-xl">${sw.icon}</span>
+                                <div>
+                                    <h3 class="text-xl font-black leading-tight">${sw.name}</h3>
+                                    <p class="text-xs text-white/85 font-medium mt-0.5">${sw.era}</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-black shrink-0 ${sw.badgeColor}">
+                                ${sw.badge}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5 flex-grow flex flex-col justify-between space-y-3 text-sm sm:text-base text-slate-700">
+                        <div class="space-y-2.5">
+                            <p class="leading-relaxed">${sw.desc}</p>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-sm">
+                                <span class="font-black text-slate-900">⚙️ 技術特色：</span>${sw.tech}
+                            </div>
+                        </div>
+                        <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-sm text-amber-950 font-medium">
+                            ${sw.tip}
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // ==========================================
+        // 6. 分頁 3：隨堂考題挑戰
+        // ==========================================
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                tag: '★ 經典課本考題',
+                question: '請問下列有關 BitComet 軟體的敘述，何者正確？',
+                options: [
+                    '(A) 是一套音樂剪輯軟體',
+                    '(B) 可搜尋網際網路中所有伺服器內存放的資料',
+                    '(C) 可讓網友們不需經過特定的伺服器，即可互相交換電腦中的資料',
+                    '(D) 提供網友們線上交談的服務'
+                ],
+                answer: 2,
+                explanation: '正解為 (C)！BitComet（比特彗星）是經典的 P2P（BitTorrent）檔案傳輸軟體，其最大特色就是讓網友們的電腦直接互相交換檔案切片，不需依賴特定的中央伺服器。'
+            },
+            {
+                id: 2,
+                tag: '觀念比較題',
+                question: '當有 1,000 人同時下載同一個熱門大檔案時，關於「普通下載 (Client-Server)」與「P2P 下載」的敘述，何者正確？',
+                options: [
+                    '(A) 普通下載會因為人越多，每個人分到的速度越快',
+                    '(B) P2P 下載會因為人越多，能互相分享切片的來源也越多，反而更有效率',
+                    '(C) 普通下載完全不需要負擔伺服器的頻寬費用',
+                    '(D) P2P 下載時，每台電腦都只能下載、不能上傳'
+                ],
+                answer: 1,
+                explanation: '正解為 (B)！在普通下載中，1,000 人會一起搶同一台伺服器的頻寬導致塞車；而在 P2P 架構中，每位下載者同時也是上傳者，人越多分享來源越多，能大幅減輕主伺服器負擔。'
+            },
+            {
+                id: 3,
+                tag: '單點故障題',
+                question: '在剛剛的「拔插頭斷線測試」中，為什麼伺服器關機後，右側的 P2P 用戶依然有可能完成 100% 下載？',
+                options: [
+                    '(A) 因為 P2P 軟體會自動幫伺服器重新開機',
+                    '(B) 因為檔案的 5 種彩色切片已經分散在各個用戶電腦中，彼此可繼續互相交換',
+                    '(C) 因為 P2P 下載不需要網路連線',
+                    '(D) 因為用戶電腦會自動憑空生成缺漏的檔案'
+                ],
+                answer: 1,
+                explanation: '正解為 (B)！這就是 P2P「去中心化、抗單點故障」的優勢：只要檔案的所有切片都已經散佈在網友群組中，即使原始伺服器離線，大家仍能透過互相交換補齊完整檔案。'
+            },
+            {
+                id: 4,
+                tag: '網路素養與術語題',
+                question: '在 BT（BitTorrent）下載文化中，常聽到網友呼籲「下載完請幫忙做種 (Seeding)」，請問「做種」是什麼意思？',
+                options: [
+                    '(A) 把電腦關機以節省電費',
+                    '(B) 將下載好的檔案立刻刪除',
+                    '(C) 下載完成後保持軟體開啟，繼續將完整檔案上傳分享給其他還沒載完的網友',
+                    '(D) 去網路上搜尋新的病毒檔案'
+                ],
+                answer: 2,
+                explanation: '正解為 (C)！「種子 (Seeder)」指的是擁有 100% 完整檔案並持續提供上傳分享的節點。願意做種的人越多，其他網友下載的速度就會越快、越穩定。'
+            }
+        ];
+
+        let quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = QUIZ_QUESTIONS.map((q, qIdx) => {
+                const userAns = quizAnswers[q.id];
+                const hasAnswered = userAns !== undefined;
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-black ${qIdx === 0 ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}">
+                                ${q.tag}
+                            </span>
+                            <span class="text-sm font-bold text-slate-400">第 ${qIdx + 1} 題</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-black text-slate-900 mb-4 leading-snug">
+                            ${q.question}
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${q.options.map((opt, oIdx) => {
+                                let btnStyle = 'bg-slate-50 hover:bg-blue-50 border-slate-200 text-slate-800 hover:border-blue-400';
+                                if (hasAnswered) {
+                                    if (oIdx === q.answer) {
+                                        btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-200';
+                                    } else if (oIdx === userAns && userAns !== q.answer) {
+                                        btnStyle = 'bg-rose-50 border-rose-500 text-rose-900';
+                                    } else {
+                                        btnStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-65';
+                                    }
+                                }
+                                return `
+                                    <button onclick="selectQuizOption(${q.id}, ${oIdx})" ${hasAnswered ? 'disabled' : ''}
+                                        class="text-left p-4 rounded-xl border-2 font-bold text-sm sm:text-base transition-all ${btnStyle} ${hasAnswered ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'}">
+                                        ${opt}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${hasAnswered ? `
+                            <div class="mt-4 p-4 rounded-xl border-2 fade-in ${userAns === q.answer ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}">
+                                <div class="font-black text-base mb-1">
+                                    ${userAns === q.answer ? '✅ 答對了！觀念非常清楚！' : '❌ 答錯了，再看一下解析喔！'}
+                                </div>
+                                <p class="text-sm sm:text-base font-medium leading-relaxed">${q.explanation}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            updateQuizScore();
+        }
+
+        function selectQuizOption(qId, optionIdx) {
+            if (quizAnswers[qId] !== undefined) return;
+            quizAnswers[qId] = optionIdx;
+            renderQuiz();
+        }
+
+        function updateQuizScore() {
+            let score = 0;
+            QUIZ_QUESTIONS.forEach(q => {
+                if (quizAnswers[q.id] === q.answer) score++;
+            });
+            document.getElementById('quiz-score').textContent = `${score} / ${QUIZ_QUESTIONS.length}`;
+        }
+
+        function resetQuiz() {
+            quizAnswers = {};
+            renderQuiz();
+        }
+
+        // ==========================================
+        // 7. 頁面載入初始化
+        // ==========================================
+        window.onload = function() {
+            resetSim();
+            renderSoftwareGallery();
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>

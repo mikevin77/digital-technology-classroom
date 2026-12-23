@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>程式語言的分類與翻譯流程｜高職計概・統測互動教學</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* 流動虛線動畫 (用於翻譯路徑) */
+        @keyframes dashFlow {
+            to {
+                stroke-dashoffset: -24;
+            }
+        }
+        .flow-line-active {
+            stroke-dasharray: 8 4;
+            animation: dashFlow 0.8s linear infinite;
+        }
+        /* 脈衝光暈動畫 */
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45);
+            }
+            50% {
+                box-shadow: 0 0 0 12px rgba(37, 99, 235, 0);
+            }
+        }
+        .active-node-glow {
+            animation: pulseGlow 1.8s infinite;
+        }
+        /* 淡入動畫 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 (適合投影機的高對比設計) -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2.5 rounded-xl shadow-md">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-wide">程式語言的分類與翻譯流程</h1>
+                    <p class="text-xs sm:text-sm text-slate-300 font-medium">高職計算機概論・統測核心觀念互動教學</p>
+                </div>
+            </div>
+
+            <!-- 分頁切換按鈕 -->
+            <nav class="flex bg-slate-800 p-1.5 rounded-xl gap-1 w-full md:w-auto justify-center">
+                <button onclick="switchTab('diagram')" id="tab-diagram" class="tab-btn flex-1 md:flex-none px-4 py-2.5 rounded-lg text-sm sm:text-base font-bold transition-all bg-blue-600 text-white shadow">
+                    1. 分類與翻譯路徑
+                </button>
+                <button onclick="switchTab('simulator')" id="tab-simulator" class="tab-btn flex-1 md:flex-none px-4 py-2.5 rounded-lg text-sm sm:text-base font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-700">
+                    2. 萬法歸宗模擬器
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex-1 md:flex-none px-4 py-2.5 rounded-lg text-sm sm:text-base font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-700">
+                    3. 統測隨堂搶答
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================== -->
+        <!-- 分頁一：程式語言分類與翻譯路徑互動圖 -->
+        <!-- ========================================== -->
+        <section id="section-diagram" class="animate-fade-in space-y-6">
+            <!-- 頂部核心觀念提示條 -->
+            <div class="bg-gradient-to-r from-blue-700 to-indigo-700 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl">🎯</span>
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-blue-200">教學核心觀念</div>
+                        <p class="text-base sm:text-lg font-black">點擊左側任一種程式語言，觀察它如何經過翻譯程式，最終都走向「機器語言 (0 與 1) ➔ CPU 執行」！</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 左右雙欄：左側語言分類樹、右側動態翻譯路徑 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- 左欄：低階與高階語言選擇清單 -->
+                <div class="lg:col-span-5 space-y-4">
+                    <!-- 低階語言區塊 -->
+                    <div class="bg-white rounded-2xl shadow-md border-2 border-amber-200 p-5">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-amber-100">
+                            <h2 class="text-lg font-black text-amber-800 flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                低階語言 (Low-level)
+                            </h2>
+                            <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">貼近硬體・包含 1GL & 2GL</span>
+                        </div>
+                        <div class="grid grid-cols-1 gap-2.5">
+                            <button onclick="selectLanguage('machine')" id="lang-btn-machine" class="lang-btn w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-amber-400 transition-all flex items-center justify-between">
+                                <div>
+                                    <div class="font-black text-slate-900 text-base">機器語言 (Machine Language)</div>
+                                    <div class="text-xs font-bold text-slate-500 mt-0.5">第 1 代 (1GL)・超低階・由 0 與 1 組成</div>
+                                </div>
+                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700">直接執行</span>
+                            </button>
+
+                            <button onclick="selectLanguage('assembly')" id="lang-btn-assembly" class="lang-btn w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-amber-400 transition-all flex items-center justify-between">
+                                <div>
+                                    <div class="font-black text-slate-900 text-base">組合語言 (Assembly Language)</div>
+                                    <div class="text-xs font-bold text-slate-500 mt-0.5">第 2 代 (2GL)・比較低階・助記符號</div>
+                                </div>
+                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700">需組譯</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 高階語言區塊 -->
+                    <div class="bg-white rounded-2xl shadow-md border-2 border-blue-200 p-5">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-blue-100">
+                            <h2 class="text-lg font-black text-blue-800 flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+                                高階語言 (High-level)
+                            </h2>
+                            <span class="text-xs font-bold bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full">貼近人類・3GL ~ 5GL</span>
+                        </div>
+                        <div class="grid grid-cols-1 gap-2.5">
+                            <button onclick="selectLanguage('procedural')" id="lang-btn-procedural" class="lang-btn w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 transition-all flex items-center justify-between">
+                                <div>
+                                    <div class="font-black text-slate-900 text-base">程序導向語言</div>
+                                    <div class="text-xs font-bold text-slate-500 mt-0.5">第 3 代 (3GL)・代表：C、BASIC、Pascal</div>
+                                </div>
+                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700">編譯/直譯</span>
+                            </button>
+
+                            <button onclick="selectLanguage('oop')" id="lang-btn-oop" class="lang-btn w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 transition-all flex items-center justify-between">
+                                <div>
+                                    <div class="font-black text-slate-900 text-base">物件導向語言</div>
+                                    <div class="text-xs font-bold text-slate-500 mt-0.5">第 3 代 (3GL)・代表：C++、Java、Python、VB</div>
+                                </div>
+                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700">編譯/直譯</span>
+                            </button>
+
+                            <button onclick="selectLanguage('query')" id="lang-btn-query" class="lang-btn w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 transition-all flex items-center justify-between">
+                                <div>
+                                    <div class="font-black text-slate-900 text-base">查詢語言 (非程序導向)</div>
+                                    <div class="text-xs font-bold text-slate-500 mt-0.5">第 4 代 (4GL)・代表：SQL、QBE</div>
+                                </div>
+                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">編譯/直譯</span>
+                            </button>
+
+                            <button onclick="selectLanguage('ai')" id="lang-btn-ai" class="lang-btn w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 transition-all flex items-center justify-between">
+                                <div>
+                                    <div class="font-black text-slate-900 text-base">人工智慧語言</div>
+                                    <div class="text-xs font-bold text-slate-500 mt-0.5">第 5 代 (5GL)・代表：Prolog、LISP</div>
+                                </div>
+                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700">編譯/直譯</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右欄：翻譯路徑視覺化與統測考點卡片 -->
+                <div class="lg:col-span-7 space-y-5">
+                    <!-- 動態翻譯流程圖卡片 -->
+                    <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+                        <div class="flex items-center justify-between mb-5">
+                            <h3 class="text-xl font-black text-slate-900">即時翻譯路徑圖</h3>
+                            <span id="diag-category-badge" class="text-xs font-black px-3 py-1.5 rounded-full bg-amber-100 text-amber-800">低階語言・1GL</span>
+                        </div>
+
+                        <!-- 四階段流程節點 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-7 gap-2 items-center">
+                            <!-- 節點 1：來源語言 -->
+                            <div class="sm:col-span-2 rounded-xl border-2 border-blue-500 bg-blue-50 p-4 text-center active-node-glow">
+                                <div class="text-xs font-bold text-blue-600 mb-1">原始程式</div>
+                                <div id="diag-source-name" class="text-base font-black text-slate-900">機器語言</div>
+                            </div>
+
+                            <!-- 箭頭 1 -->
+                            <div class="hidden sm:flex justify-center">
+                                <svg class="w-8 h-6 text-blue-500" viewBox="0 0 32 24" fill="none">
+                                    <line x1="0" y1="12" x2="24" y2="12" stroke="currentColor" stroke-width="3" class="flow-line-active"/>
+                                    <path d="M20 6L28 12L20 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="flex sm:hidden justify-center text-blue-500 font-black text-xl">↓</div>
+
+                            <!-- 節點 2：翻譯程式 -->
+                            <div id="diag-translator-box" class="sm:col-span-2 rounded-xl border-2 border-indigo-500 bg-indigo-50 p-4 text-center transition-all">
+                                <div class="text-xs font-bold text-indigo-600 mb-1">翻譯方式</div>
+                                <div id="diag-translator-name" class="text-base font-black text-slate-900">不需翻譯</div>
+                            </div>
+
+                            <!-- 箭頭 2 -->
+                            <div class="hidden sm:flex justify-center">
+                                <svg class="w-8 h-6 text-emerald-500" viewBox="0 0 32 24" fill="none">
+                                    <line x1="0" y1="12" x2="24" y2="12" stroke="currentColor" stroke-width="3" class="flow-line-active"/>
+                                    <path d="M20 6L28 12L20 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="flex sm:hidden justify-center text-emerald-500 font-black text-xl">↓</div>
+
+                            <!-- 節點 3：最終歸宿（機器語言 + CPU） -->
+                            <div class="sm:col-span-1 rounded-xl border-2 border-emerald-500 bg-emerald-600 text-white p-3 text-center shadow-md">
+                                <div class="text-[11px] font-bold text-emerald-100">最終歸宿</div>
+                                <div class="text-sm font-black mt-0.5">機器語言</div>
+                                <div class="text-[11px] font-mono-code bg-emerald-800/70 rounded px-1.5 py-0.5 mt-1">0 與 1</div>
+                            </div>
+                        </div>
+
+                        <!-- CPU 執行條 -->
+                        <div class="mt-4 bg-slate-900 text-white rounded-xl p-3.5 flex items-center justify-center gap-3">
+                            <span class="text-emerald-400 font-black text-lg">➔</span>
+                            <span class="font-black text-base tracking-wide">送入 CPU（中央處理器）直接執行！</span>
+                        </div>
+                    </div>
+
+                    <!-- 詳細解說與統測考點卡片 -->
+                    <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <h3 id="diag-detail-title" class="text-2xl font-black text-slate-900">機器語言 (Machine Language)</h3>
+                            <span id="diag-examples" class="text-sm font-bold bg-slate-100 text-slate-700 px-3 py-1 rounded-lg font-mono-code">01011001...</span>
+                        </div>
+
+                        <p id="diag-detail-desc" class="text-base font-medium text-slate-700 leading-relaxed">
+                            載入中...
+                        </p>
+
+                        <!-- 統測考點提醒區 -->
+                        <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-4">
+                            <div class="text-sm font-black text-amber-800 mb-1 flex items-center gap-1.5">
+                                <span>📌</span> 統測重點與易錯提醒
+                            </div>
+                            <p id="diag-exam-tip" class="text-sm sm:text-base font-bold text-amber-900 leading-relaxed">
+                                載入中...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 分頁二：「萬法歸宗」翻譯模擬器 (三條獨立路徑) -->
+        <!-- ========================================== -->
+        <section id="section-simulator" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+                <!-- 標題與播放控制列 -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-900">「萬法歸宗」翻譯模擬器</h2>
+                        <p class="text-slate-600 font-medium mt-1">
+                            切換下方三條獨立路徑，以 <code class="bg-slate-100 px-2 py-0.5 rounded font-mono-code text-blue-700 font-bold">a = 3 + 5</code> 為例，觀察各語言如何透過對應翻譯程式，最終都匯聚到機器語言與 CPU 執行。
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        <button onclick="startAutoSim()" id="btn-sim-auto" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow transition-all flex items-center gap-2">
+                            <span>▶</span> 開始自動翻譯
+                        </button>
+                        <button onclick="prevSimStep()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl transition-all">
+                            上一步
+                        </button>
+                        <button onclick="nextSimStep()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl transition-all">
+                            下一步
+                        </button>
+                        <button onclick="resetSim()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl transition-all">
+                            重設
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 三條獨立路徑切換按鈕 -->
+                <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <button onclick="selectSimPath('high')" id="sim-path-high" class="sim-path-btn p-4 rounded-xl border-2 text-left transition-all flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-black uppercase tracking-wider text-blue-600">路徑 1（4 步驟）</div>
+                            <div class="text-lg font-black text-slate-900 mt-0.5">高階語言（如 C / Python）</div>
+                            <div class="text-xs font-bold text-slate-500 mt-0.5">經「編譯／直譯程式」➔ 機器語言</div>
+                        </div>
+                        <span class="text-2xl">💻</span>
+                    </button>
+
+                    <button onclick="selectSimPath('assembly')" id="sim-path-assembly" class="sim-path-btn p-4 rounded-xl border-2 text-left transition-all flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-black uppercase tracking-wider text-amber-600">路徑 2（4 步驟）</div>
+                            <div class="text-lg font-black text-slate-900 mt-0.5">組合語言（助記符號）</div>
+                            <div class="text-xs font-bold text-slate-500 mt-0.5">經「組譯程式」➔ 機器語言</div>
+                        </div>
+                        <span class="text-2xl">⚙️</span>
+                    </button>
+
+                    <button onclick="selectSimPath('machine')" id="sim-path-machine" class="sim-path-btn p-4 rounded-xl border-2 text-left transition-all flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-black uppercase tracking-wider text-emerald-600">路徑 3（3 步驟）</div>
+                            <div class="text-lg font-black text-slate-900 mt-0.5">機器語言（0 與 1）</div>
+                            <div class="text-xs font-bold text-slate-500 mt-0.5">「不需翻譯」➔ CPU 直接執行</div>
+                        </div>
+                        <span class="text-2xl">⚡</span>
+                    </button>
+                </div>
+
+                <!-- 動態步驟卡片容器 -->
+                <div id="sim-cards-container" class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+                    <!-- 由 JavaScript 根據所選路徑動態渲染 -->
+                </div>
+
+                <!-- 模擬器底部解說框 -->
+                <div class="mt-6 bg-slate-900 text-white rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                    <div id="sim-step-badge" class="bg-blue-600 text-white font-black px-4 py-2 rounded-lg text-lg shrink-0 text-center">
+                        步驟 1 / 4
+                    </div>
+                    <p id="sim-explanation" class="text-base sm:text-lg font-bold text-slate-100 leading-relaxed">
+                        載入中...
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 分頁三：統測隨堂搶答測驗 (課堂互動區) -->
+        <!-- ========================================== -->
+        <section id="section-quiz" class="hidden animate-fade-in max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <!-- 測驗標頭 -->
+                <div class="bg-slate-900 text-white p-5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">TVE Mock Quiz</span>
+                        <h2 class="text-xl sm:text-2xl font-black">統測計概・隨堂搶答測驗</h2>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <div class="text-xs text-slate-400 font-bold">目前進度</div>
+                            <div id="quiz-progress" class="text-lg font-black text-blue-400">第 1 / 5 題</div>
+                        </div>
+                        <div class="bg-slate-800 px-4 py-2 rounded-xl text-center">
+                            <div class="text-xs text-slate-400 font-bold">得分</div>
+                            <div id="quiz-score" class="text-xl font-black text-emerald-400">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 題目內容區 -->
+                <div id="quiz-body" class="p-6 sm:p-8 space-y-6">
+                    <div id="quiz-question" class="text-xl sm:text-2xl font-black text-slate-900 leading-relaxed">
+                        題目載入中...
+                    </div>
+
+                    <!-- 選項按鈕列表 -->
+                    <div id="quiz-options" class="grid grid-cols-1 gap-3.5">
+                        <!-- 由 JS 動態產生 -->
+                    </div>
+
+                    <!-- 即時解析區 (答題後顯示) -->
+                    <div id="quiz-feedback" class="hidden rounded-xl p-5 border-2 animate-fade-in">
+                        <div id="feedback-title" class="text-lg font-black mb-1.5"></div>
+                        <p id="feedback-detail" class="text-base font-medium leading-relaxed"></p>
+                    </div>
+
+                    <!-- 底部控制按鈕 -->
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                        <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">
+                            重新測驗
+                        </button>
+                        <button onclick="nextQuestion()" id="btn-next-quiz" class="hidden px-6 py-3 rounded-xl font-black text-white bg-blue-600 hover:bg-blue-700 shadow-md transition-all">
+                            下一題 →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 測驗結算畫面 -->
+                <div id="quiz-result" class="hidden p-10 text-center space-y-6">
+                    <div class="text-6xl">🏆</div>
+                    <h3 class="text-3xl font-black text-slate-900">隨堂測驗完成！</h3>
+                    <p class="text-xl font-bold text-slate-600">
+                        本次答對題數：<span id="final-score" class="text-blue-600 text-3xl font-black mx-1">0</span> / 5 題
+                    </p>
+                    <p id="final-comment" class="text-base font-bold text-emerald-700 bg-emerald-50 inline-block px-5 py-2.5 rounded-xl"></p>
+                    <div class="pt-4">
+                        <button onclick="resetQuiz()" class="px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-black text-lg rounded-xl shadow-lg transition-all">
+                            再玩一次
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-sm text-slate-500 font-medium mt-auto">
+        高職計算機概論互動教學工具・核心觀念：不論高階或低階語言，最終皆須轉為「機器語言 (0與1)」由 CPU 執行
+    </footer>
+
+    <!-- JavaScript 互動邏輯 -->
+    <script>
+        // ==========================================
+        // 1. 頂部分頁切換邏輯
+        // ==========================================
+        function switchTab(tabName) {
+            // 若離開模擬器分頁，先停止自動播放計時器
+            if (tabName !== 'simulator' && typeof simInterval !== 'undefined' && simInterval) {
+                clearInterval(simInterval);
+                simInterval = null;
+            }
+
+            const sections = ['diagram', 'simulator', 'quiz'];
+            sections.forEach(sec => {
+                const sectionEl = document.getElementById(`section-${sec}`);
+                const tabBtn = document.getElementById(`tab-${sec}`);
+                if (!sectionEl || !tabBtn) return;
+
+                if (sec === tabName) {
+                    sectionEl.classList.remove('hidden');
+                    tabBtn.className = 'tab-btn flex-1 md:flex-none px-4 py-2.5 rounded-lg text-sm sm:text-base font-bold transition-all bg-blue-600 text-white shadow';
+                } else {
+                    sectionEl.classList.add('hidden');
+                    tabBtn.className = 'tab-btn flex-1 md:flex-none px-4 py-2.5 rounded-lg text-sm sm:text-base font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-700';
+                }
+            });
+        }
+
+        // ==========================================
+        // 2. 分頁一：語言分類與翻譯路徑資料與互動
+        // ==========================================
+        const languageData = {
+            machine: {
+                name: '機器語言',
+                fullTitle: '機器語言 (Machine Language)',
+                categoryBadge: '低階語言・第 1 代 (1GL)',
+                badgeClass: 'bg-emerald-100 text-emerald-800',
+                translator: '不需翻譯程式',
+                translatorBoxClass: 'border-emerald-500 bg-emerald-50',
+                examples: '0 與 1 二進位碼',
+                desc: '完全由 0 與 1 構成的指令碼，是電腦硬體（CPU）唯一能直接看懂並執行的語言。執行速度最快，但人類極難撰寫與除錯，且高度依賴特定硬體架構（可攜性最低）。',
+                examTip: '統測常考觀念：① 低階語言包含「機器語言」與「組合語言」兩者。② 機器語言是所有其他語言翻譯後的「最終歸宿」，也是唯一不需翻譯即可執行的語言。',
+                activeBtnClass: 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200'
+            },
+            assembly: {
+                name: '組合語言',
+                fullTitle: '組合語言 (Assembly Language)',
+                categoryBadge: '低階語言・第 2 代 (2GL)',
+                badgeClass: 'bg-amber-100 text-amber-800',
+                translator: '組譯程式 (Assembler)',
+                translatorBoxClass: 'border-amber-500 bg-amber-50',
+                examples: 'MOV, ADD, JMP (助記符號)',
+                desc: '使用有意義的英文縮寫（助記符號）來取代難以記憶的 0 與 1，常用於撰寫硬體驅動程式、嵌入式系統。雖然比機器語言好讀，但仍須經過「組譯程式」翻譯成機器語言才能執行。',
+                examTip: '看到「組合語言」就一定要對應「組譯程式 (Assembler)」！它雖然屬於低階語言，但電腦「不能」直接執行，仍須翻譯成機器語言。',
+                activeBtnClass: 'border-amber-500 bg-amber-50 ring-2 ring-amber-200'
+            },
+            procedural: {
+                name: '程序導向語言',
+                fullTitle: '程序導向語言 (Procedural)',
+                categoryBadge: '高階語言・第 3 代 (3GL)',
+                badgeClass: 'bg-blue-100 text-blue-800',
+                translator: '編譯程式 / 直譯程式',
+                translatorBoxClass: 'border-blue-500 bg-blue-50',
+                examples: 'C、BASIC、Pascal、FORTRAN',
+                desc: '採用接近人類自然語言與數學算式的語法，以「步驟與副程式（函數）」為核心來解決問題。可攜性高、易於維護，須經編譯程式（如 C）或直譯程式（如 BASIC）翻譯成機器語言執行。',
+                examTip: 'C 語言常被拿來當作陷阱題：雖然 C 語言可以操作記憶體指標、效能極高，但在統測分類中它明確屬於「第三代高階語言」，透過「編譯程式 (Compiler)」翻譯！',
+                activeBtnClass: 'border-blue-500 bg-blue-50 ring-2 ring-blue-200'
+            },
+            oop: {
+                name: '物件導向語言',
+                fullTitle: '物件導向語言 (OOP)',
+                categoryBadge: '高階語言・第 3 代 (3GL)',
+                badgeClass: 'bg-blue-100 text-blue-800',
+                translator: '編譯程式 / 直譯程式',
+                translatorBoxClass: 'border-blue-500 bg-blue-50',
+                examples: 'C++、Java、Python、VB、C#',
+                desc: '將資料與操作資料的方法封裝成「物件」，具備封裝、繼承、多型三大特性，大幅提升大型軟體的開發效率與程式碼重複使用率。',
+                examTip: '世代分類補充：部分舊講義會將物件導向歸類在第四代，但目前主流統測計概課本皆將 C++、Java、Python 歸類為「第三代高階語言 (3GL)」，第四代則以 SQL 等查詢語言為主。',
+                activeBtnClass: 'border-blue-500 bg-blue-50 ring-2 ring-blue-200'
+            },
+            query: {
+                name: '查詢語言',
+                fullTitle: '查詢語言 / 非程序導向 (4GL)',
+                categoryBadge: '高階語言・第 4 代 (4GL)',
+                badgeClass: 'bg-indigo-100 text-indigo-800',
+                translator: '編譯程式 / 直譯程式',
+                translatorBoxClass: 'border-indigo-500 bg-indigo-50',
+                examples: 'SQL、QBE',
+                desc: '使用者只需描述「想要什麼結果」，而不需詳述「一步一步怎麼做」（非程序導向），大幅降低開發門檻，最常見於關聯式資料庫的資料查詢與管理。',
+                examTip: '統測考到「第四代語言 (4GL)」或「資料庫查詢語言」，首選答案就是 SQL 與 QBE！',
+                activeBtnClass: 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200'
+            },
+            ai: {
+                name: '人工智慧語言',
+                fullTitle: '人工智慧語言 (5GL)',
+                categoryBadge: '高階語言・第 5 代 (5GL)',
+                badgeClass: 'bg-purple-100 text-purple-800',
+                translator: '編譯程式 / 直譯程式',
+                translatorBoxClass: 'border-purple-500 bg-purple-50',
+                examples: 'Prolog、LISP (現代 AI 常用 Python、R)',
+                desc: '專為邏輯推論、知識表達與專家系統所設計的語言，讓電腦能依據規則與限制條件自行推導出解答。',
+                examTip: '計概傳統題目考「第五代語言 (5GL) / 人工智慧語言」時，經典代表是 Prolog 與 LISP；而實務上現代機器學習則廣泛使用 Python 與 R。',
+                activeBtnClass: 'border-purple-500 bg-purple-50 ring-2 ring-purple-200'
+            }
+        };
+
+        function selectLanguage(langKey) {
+            const data = languageData[langKey];
+            if (!data) return;
+
+            // 重設所有語言按鈕樣式
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.className = 'lang-btn w-full text-left p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-400 transition-all flex items-center justify-between';
+            });
+
+            // 高亮目前選中的按鈕
+            const activeBtn = document.getElementById(`lang-btn-${langKey}`);
+            if (activeBtn) {
+                activeBtn.className = `lang-btn w-full text-left p-3.5 rounded-xl border-2 transition-all flex items-center justify-between ${data.activeBtnClass}`;
+            }
+
+            // 更新右側翻譯路徑圖
+            const categoryBadge = document.getElementById('diag-category-badge');
+            categoryBadge.textContent = data.categoryBadge;
+            categoryBadge.className = `text-xs font-black px-3 py-1.5 rounded-full ${data.badgeClass}`;
+
+            document.getElementById('diag-source-name').textContent = data.name;
+            document.getElementById('diag-translator-name').textContent = data.translator;
+
+            const translatorBox = document.getElementById('diag-translator-box');
+            translatorBox.className = `sm:col-span-2 rounded-xl border-2 p-4 text-center transition-all ${data.translatorBoxClass}`;
+
+            // 更新下方詳細說明與統測考點
+            document.getElementById('diag-detail-title').textContent = data.fullTitle;
+            document.getElementById('diag-examples').textContent = data.examples;
+            document.getElementById('diag-detail-desc').textContent = data.desc;
+            document.getElementById('diag-exam-tip').textContent = data.examTip;
+        }
+
+        // ==========================================
+        // 3. 「萬法歸宗」翻譯模擬器邏輯 (三條獨立路徑)
+        // ==========================================
+        let currentSimPath = 'high';
+        let currentSimStep = 1;
+        let simInterval = null;
+
+        const simPaths = {
+            high: {
+                activeBtnClass: 'border-blue-600 bg-blue-50 ring-2 ring-blue-200',
+                badgeBg: 'bg-blue-600',
+                gridCols: 'md:grid-cols-4',
+                steps: [
+                    {
+                        stepTag: 'STEP 1',
+                        tagBg: 'bg-blue-600',
+                        subTag: '人類最易讀',
+                        subTagColor: 'text-blue-700',
+                        title: '高階語言原始碼',
+                        codeHtml: `<div class="bg-slate-900 text-emerald-400 font-mono-code p-4 rounded-xl text-lg font-bold shadow-inner">a = 3 + 5;</div>`,
+                        desc: '工程師使用接近人類數學與英文的語法撰寫程式，但電腦硬體完全看不懂。',
+                        explanation: '【高階語言路徑 - 步驟 1】寫下 a = 3 + 5;，對人類非常直覺，但 CPU 無法直接理解英文字母與數學符號。'
+                    },
+                    {
+                        stepTag: 'STEP 2',
+                        tagBg: 'bg-indigo-600',
+                        subTag: '高階專屬翻譯',
+                        subTagColor: 'text-indigo-700',
+                        title: '編譯程式 / 直譯程式',
+                        codeHtml: `<div class="bg-indigo-950 text-indigo-200 p-4 rounded-xl text-center shadow-inner space-y-1">
+                            <div class="text-base font-black text-white">Compiler / Interpreter</div>
+                            <div class="text-xs font-bold text-indigo-300">直接翻譯成機器碼（不經組譯程式）</div>
+                        </div>`,
+                        desc: '高階語言對應「編譯程式 (如 C)」或「直譯程式 (如 Python)」，負責將原始碼轉為機器語言。',
+                        explanation: '【高階語言路徑 - 步驟 2】透過「編譯程式或直譯程式」直接進行翻譯。注意：統測觀念中高階語言不需經過組譯程式！'
+                    },
+                    {
+                        stepTag: 'STEP 3',
+                        tagBg: 'bg-emerald-600',
+                        subTag: '萬法歸宗',
+                        subTagColor: 'text-emerald-700',
+                        title: '機器語言 (0 與 1)',
+                        codeHtml: `<div class="bg-slate-900 text-cyan-300 font-mono-code p-4 rounded-xl text-xs font-bold shadow-inner space-y-1.5 leading-relaxed">
+                            <div>10111000 00000011</div>
+                            <div>00000101 00000101</div>
+                            <div>10100011 00010000</div>
+                        </div>`,
+                        desc: '翻譯完成！所有指令最終都化為一連串 0 與 1 的二進位機器碼。',
+                        explanation: '【高階語言路徑 - 步驟 3】翻譯結果化為 0 與 1 的機器語言，這是電腦唯一能直接讀懂的語言。'
+                    },
+                    {
+                        stepTag: 'STEP 4',
+                        tagBg: 'bg-purple-600',
+                        subTag: '硬體直接運算',
+                        subTagColor: 'text-purple-700',
+                        title: 'CPU 執行結果',
+                        codeHtml: `<div class="bg-purple-950 text-white font-mono-code p-4 rounded-xl text-center shadow-inner">
+                            <div class="text-xs text-purple-300 mb-1">ALU 算術邏輯單元</div>
+                            <div class="text-2xl font-black text-emerald-400">a = 8</div>
+                            <div class="text-xs text-purple-200 mt-1">(00001000₂)</div>
+                        </div>`,
+                        desc: 'CPU 讀取機器語言，透過 ALU 完成加法運算並將結果 8 存入記憶體。',
+                        explanation: '【高階語言路徑 - 步驟 4】CPU 執行 0 與 1 機器碼，算出 a = 8 (二進位 00001000₂) 並存入記憶體，任務完成！'
+                    }
+                ]
+            },
+            assembly: {
+                activeBtnClass: 'border-amber-500 bg-amber-50 ring-2 ring-amber-200',
+                badgeBg: 'bg-amber-600',
+                gridCols: 'md:grid-cols-4',
+                steps: [
+                    {
+                        stepTag: 'STEP 1',
+                        tagBg: 'bg-amber-500',
+                        subTag: '助記符號 (2GL)',
+                        subTagColor: 'text-amber-700',
+                        title: '組合語言原始碼',
+                        codeHtml: `<div class="bg-slate-900 text-amber-300 font-mono-code p-4 rounded-xl text-sm font-bold shadow-inner space-y-1">
+                            <div>MOV AX, 3</div>
+                            <div>ADD AX, 5</div>
+                            <div>MOV [a], AX</div>
+                        </div>`,
+                        desc: '使用貼近硬體的英文縮寫（助記符號）直接操作 CPU 暫存器，常用於驅動程式。',
+                        explanation: '【組合語言路徑 - 步驟 1】使用 MOV、ADD 等助記符號撰寫程式，雖較貼近硬體，但 CPU 仍無法直接執行。'
+                    },
+                    {
+                        stepTag: 'STEP 2',
+                        tagBg: 'bg-orange-600',
+                        subTag: '組合專屬翻譯',
+                        subTagColor: 'text-orange-700',
+                        title: '組譯程式 (Assembler)',
+                        codeHtml: `<div class="bg-orange-950 text-orange-200 p-4 rounded-xl text-center shadow-inner space-y-1">
+                            <div class="text-base font-black text-white">Assembler</div>
+                            <div class="text-xs font-bold text-orange-300">專門將組合語言翻譯成機器語言</div>
+                        </div>`,
+                        desc: '組合語言專屬的翻譯程式，負責將助記符號一對一轉換為二進位機器碼。',
+                        explanation: '【組合語言路徑 - 步驟 2】透過「組譯程式 (Assembler)」進行翻譯。看到組合語言，就一定要聯想到組譯程式！'
+                    },
+                    {
+                        stepTag: 'STEP 3',
+                        tagBg: 'bg-emerald-600',
+                        subTag: '萬法歸宗',
+                        subTagColor: 'text-emerald-700',
+                        title: '機器語言 (0 與 1)',
+                        codeHtml: `<div class="bg-slate-900 text-cyan-300 font-mono-code p-4 rounded-xl text-xs font-bold shadow-inner space-y-1.5 leading-relaxed">
+                            <div>10111000 00000011</div>
+                            <div>00000101 00000101</div>
+                            <div>10100011 00010000</div>
+                        </div>`,
+                        desc: '殊途同歸！經過組譯程式翻譯後，同樣變成 0 與 1 的機器語言。',
+                        explanation: '【組合語言路徑 - 步驟 3】翻譯結果一樣化為 0 與 1 的機器語言，準備交由 CPU 處理。'
+                    },
+                    {
+                        stepTag: 'STEP 4',
+                        tagBg: 'bg-purple-600',
+                        subTag: '硬體直接運算',
+                        subTagColor: 'text-purple-700',
+                        title: 'CPU 執行結果',
+                        codeHtml: `<div class="bg-purple-950 text-white font-mono-code p-4 rounded-xl text-center shadow-inner">
+                            <div class="text-xs text-purple-300 mb-1">ALU 算術邏輯單元</div>
+                            <div class="text-2xl font-black text-emerald-400">a = 8</div>
+                            <div class="text-xs text-purple-200 mt-1">(00001000₂)</div>
+                        </div>`,
+                        desc: 'CPU 讀取機器語言，透過 ALU 完成加法運算並將結果 8 存入記憶體。',
+                        explanation: '【組合語言路徑 - 步驟 4】CPU 執行機器碼，算出 a = 8 (二進位 00001000₂) 並存入記憶體，任務完成！'
+                    }
+                ]
+            },
+            machine: {
+                activeBtnClass: 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-200',
+                badgeBg: 'bg-emerald-600',
+                gridCols: 'md:grid-cols-3',
+                steps: [
+                    {
+                        stepTag: 'STEP 1',
+                        tagBg: 'bg-emerald-600',
+                        subTag: '超低階 (1GL)',
+                        subTagColor: 'text-emerald-700',
+                        title: '機器語言 (0 與 1)',
+                        codeHtml: `<div class="bg-slate-900 text-cyan-300 font-mono-code p-4 rounded-xl text-xs font-bold shadow-inner space-y-1.5 leading-relaxed">
+                            <div>10111000 00000011</div>
+                            <div>00000101 00000101</div>
+                            <div>10100011 00010000</div>
+                        </div>`,
+                        desc: '完全由 0 與 1 組成，人類極難閱讀，但是電腦硬體唯一直接看懂的語言。',
+                        explanation: '【機器語言路徑 - 步驟 1】直接使用 0 與 1 的二進位碼撰寫指令，屬於第一代超低階語言。'
+                    },
+                    {
+                        stepTag: 'STEP 2',
+                        tagBg: 'bg-teal-600',
+                        subTag: '直達硬體',
+                        subTagColor: 'text-teal-700',
+                        title: '不需任何翻譯程式',
+                        codeHtml: `<div class="bg-teal-950 text-teal-200 p-4 rounded-xl text-center shadow-inner space-y-1">
+                            <div class="text-base font-black text-white">⚡ 免翻譯・直接通行</div>
+                            <div class="text-xs font-bold text-teal-300">省去翻譯時間，執行速度最快</div>
+                        </div>`,
+                        desc: '因為本身就是電腦看得懂的電位訊號，完全不需要編譯、直譯或組譯程式！',
+                        explanation: '【機器語言路徑 - 步驟 2】不需經過任何翻譯程式，直接送入 CPU，因此執行速度是所有語言中最快的！'
+                    },
+                    {
+                        stepTag: 'STEP 3',
+                        tagBg: 'bg-purple-600',
+                        subTag: '硬體直接運算',
+                        subTagColor: 'text-purple-700',
+                        title: 'CPU 執行結果',
+                        codeHtml: `<div class="bg-purple-950 text-white font-mono-code p-4 rounded-xl text-center shadow-inner">
+                            <div class="text-xs text-purple-300 mb-1">ALU 算術邏輯單元</div>
+                            <div class="text-2xl font-black text-emerald-400">a = 8</div>
+                            <div class="text-xs text-purple-200 mt-1">(00001000₂)</div>
+                        </div>`,
+                        desc: 'CPU 直接讀取並透過 ALU 完成加法運算，將結果 8 存入記憶體。',
+                        explanation: '【機器語言路徑 - 步驟 3】CPU 直接讀取並算出 a = 8 (二進位 00001000₂) 存入記憶體，任務完成！'
+                    }
+                ]
+            }
+        };
+
+        function selectSimPath(pathKey) {
+            if (simInterval) {
+                clearInterval(simInterval);
+                simInterval = null;
+            }
+            currentSimPath = pathKey;
+            currentSimStep = 1;
+
+            // 更新路徑切換按鈕樣式
+            document.querySelectorAll('.sim-path-btn').forEach(btn => {
+                btn.className = 'sim-path-btn p-4 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-left transition-all flex items-center justify-between';
+            });
+            const activeBtn = document.getElementById(`sim-path-${pathKey}`);
+            activeBtn.className = `sim-path-btn p-4 rounded-xl border-2 text-left transition-all flex items-center justify-between ${simPaths[pathKey].activeBtnClass}`;
+
+            renderSimCards();
+            updateSimUI();
+        }
+
+        function renderSimCards() {
+            const pathData = simPaths[currentSimPath];
+            const container = document.getElementById('sim-cards-container');
+            container.className = `grid grid-cols-1 ${pathData.gridCols} gap-4 mt-6`;
+            container.innerHTML = '';
+
+            pathData.steps.forEach((step, idx) => {
+                const stepNum = idx + 1;
+                const card = document.createElement('div');
+                card.id = `sim-card-${stepNum}`;
+                card.className = 'sim-card rounded-2xl border-2 border-slate-200 bg-white p-5 opacity-40 transition-all duration-300 flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="${step.tagBg} text-white text-xs font-black px-2.5 py-1 rounded-full">${step.stepTag}</span>
+                            <span class="text-xs font-bold ${step.subTagColor}">${step.subTag}</span>
+                        </div>
+                        <h3 class="text-lg font-black text-slate-900 mb-3">${step.title}</h3>
+                        ${step.codeHtml}
+                    </div>
+                    <p class="text-sm text-slate-600 font-medium mt-4 leading-relaxed">${step.desc}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateSimUI() {
+            const pathData = simPaths[currentSimPath];
+            const totalSteps = pathData.steps.length;
+
+            for (let i = 1; i <= totalSteps; i++) {
+                const card = document.getElementById(`sim-card-${i}`);
+                if (!card) continue;
+                if (i <= currentSimStep) {
+                    card.classList.remove('opacity-40', 'border-slate-200', 'bg-white');
+                    if (i === currentSimStep) {
+                        card.classList.add('border-blue-600', 'bg-blue-50/60', 'shadow-lg', 'scale-[1.02]');
+                        card.classList.remove('border-emerald-400', 'bg-emerald-50/30');
+                    } else {
+                        card.classList.remove('border-blue-600', 'bg-blue-50/60', 'shadow-lg', 'scale-[1.02]');
+                        card.classList.add('border-emerald-400', 'bg-emerald-50/30');
+                    }
+                } else {
+                    card.classList.add('opacity-40', 'border-slate-200', 'bg-white');
+                    card.classList.remove('border-blue-600', 'bg-blue-50/60', 'shadow-lg', 'scale-[1.02]', 'border-emerald-400', 'bg-emerald-50/30');
+                }
+            }
+
+            const badge = document.getElementById('sim-step-badge');
+            badge.className = `${pathData.badgeBg} text-white font-black px-4 py-2 rounded-lg text-lg shrink-0 text-center`;
+            badge.textContent = `步驟 ${currentSimStep} / ${totalSteps}`;
+            document.getElementById('sim-explanation').textContent = pathData.steps[currentSimStep - 1].explanation;
+        }
+
+        function nextSimStep() {
+            const totalSteps = simPaths[currentSimPath].steps.length;
+            if (currentSimStep < totalSteps) {
+                currentSimStep++;
+                updateSimUI();
+            }
+        }
+
+        function prevSimStep() {
+            if (currentSimStep > 1) {
+                currentSimStep--;
+                updateSimUI();
+            }
+        }
+
+        function resetSim() {
+            if (simInterval) {
+                clearInterval(simInterval);
+                simInterval = null;
+            }
+            currentSimStep = 1;
+            updateSimUI();
+        }
+
+        function startAutoSim() {
+            resetSim();
+            const totalSteps = simPaths[currentSimPath].steps.length;
+            simInterval = setInterval(() => {
+                if (currentSimStep < totalSteps) {
+                    currentSimStep++;
+                    updateSimUI();
+                } else {
+                    clearInterval(simInterval);
+                    simInterval = null;
+                }
+            }, 1600);
+        }
+
+        // ==========================================
+        // 4. 統測隨堂搶答測驗邏輯
+        // ==========================================
+        const quizQuestions = [
+            {
+                question: '1. 關於「低階語言」的敘述，下列何者正確？',
+                options: [
+                    '(A) 只有組合語言屬於低階語言，機器語言不算',
+                    '(B) 低階語言包含「機器語言」與「組合語言」',
+                    '(C) 低階語言的可攜性極高，適合跨平台開發',
+                    '(D) C 語言屬於低階語言，須經組譯程式翻譯'
+                ],
+                answer: 1,
+                explanation: '在計概與統測標準分類中，低階語言包含第一代「機器語言」與第二代「組合語言」。C 語言屬於第三代高階語言。'
+            },
+            {
+                question: '2. 電腦的中央處理器 (CPU) 唯一能夠「直接執行」而無須經過翻譯的程式語言是？',
+                options: [
+                    '(A) 組合語言',
+                    '(B) C 語言',
+                    '(C) 機器語言',
+                    '(D) Python 語言'
+                ],
+                answer: 2,
+                explanation: '機器語言由 0 與 1 組成，是電腦硬體唯一能直接看懂並執行的語言；其餘所有語言最終都必須翻譯成機器語言。'
+            },
+            {
+                question: '3. 將「組合語言」撰寫的原始程式，翻譯成「機器語言」的系統軟體稱為？',
+                options: [
+                    '(A) 組譯程式 (Assembler)',
+                    '(B) 編譯程式 (Compiler)',
+                    '(C) 直譯程式 (Interpreter)',
+                    '(D) 連結程式 (Linker)'
+                ],
+                answer: 0,
+                explanation: '組合語言對應「組譯程式 (Assembler)」；高階語言則對應「編譯程式 (Compiler)」或「直譯程式 (Interpreter)」。'
+            },
+            {
+                question: '4. 下列哪一種程式語言屬於「第四代語言 (4GL)」，常用於資料庫查詢？',
+                options: [
+                    '(A) C++',
+                    '(B) Prolog',
+                    '(C) SQL',
+                    '(D) Assembly'
+                ],
+                answer: 2,
+                explanation: 'SQL 與 QBE 屬於第四代非程序導向查詢語言 (4GL)。C++ 為 3GL、Prolog 為 5GL、Assembly 為 2GL。'
+            },
+            {
+                question: '5. 關於高階語言的翻譯方式，「編譯程式 (Compiler)」與「直譯程式 (Interpreter)」的比較，何者正確？',
+                options: [
+                    '(A) 編譯程式是逐行翻譯並立即執行，除錯較方便',
+                    '(B) 直譯程式會將整個程式一次翻譯成目的檔，執行速度較快',
+                    '(C) 編譯程式會先將整份程式碼翻譯成機器碼，產生執行檔後再執行',
+                    '(D) 兩者翻譯完後都不會變成機器語言'
+                ],
+                answer: 2,
+                explanation: '編譯程式 (Compiler) 會一次將整份原始碼翻譯成目的碼/執行檔，執行速度較快；直譯程式 (Interpreter) 則是逐行翻譯並執行，除錯較方便。'
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let hasAnswered = false;
+
+        function renderQuestion() {
+            hasAnswered = false;
+            const q = quizQuestions[currentQuizIdx];
+            document.getElementById('quiz-progress').textContent = `第 ${currentQuizIdx + 1} / ${quizQuestions.length} 題`;
+            document.getElementById('quiz-question').textContent = q.question;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50 font-bold text-lg text-slate-800 transition-all';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('btn-next-quiz').classList.add('hidden');
+        }
+
+        function checkAnswer(selectedIdx, btnEl) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const q = quizQuestions[currentQuizIdx];
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+            const feedbackBox = document.getElementById('quiz-feedback');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDetail = document.getElementById('feedback-detail');
+
+            allBtns.forEach((b, i) => {
+                b.disabled = true;
+                b.classList.remove('hover:border-blue-500', 'hover:bg-blue-50');
+                if (i === q.answer) {
+                    b.classList.remove('border-slate-200');
+                    b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+                }
+            });
+
+            if (selectedIdx === q.answer) {
+                quizScore++;
+                document.getElementById('quiz-score').textContent = quizScore;
+                feedbackBox.className = 'rounded-xl p-5 border-2 border-emerald-400 bg-emerald-50 text-emerald-900 animate-fade-in';
+                feedbackTitle.textContent = '✅ 答對了！太棒了！';
+            } else {
+                btnEl.classList.remove('border-slate-200');
+                btnEl.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+                feedbackBox.className = 'rounded-xl p-5 border-2 border-rose-400 bg-rose-50 text-rose-900 animate-fade-in';
+                feedbackTitle.textContent = '❌ 答錯了，再看一次觀念喔！';
+            }
+
+            feedbackDetail.textContent = `【解析】${q.explanation}`;
+            feedbackBox.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('btn-next-quiz');
+            nextBtn.textContent = currentQuizIdx === quizQuestions.length - 1 ? '查看總成績 →' : '下一題 →';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQuizIdx < quizQuestions.length - 1) {
+                currentQuizIdx++;
+                renderQuestion();
+            } else {
+                document.getElementById('quiz-body').classList.add('hidden');
+                document.getElementById('quiz-result').classList.remove('hidden');
+                document.getElementById('final-score').textContent = quizScore;
+                const commentEl = document.getElementById('final-comment');
+                if (quizScore === 5) {
+                    commentEl.textContent = '滿分過關！統測這單元的分數穩穩拿下了！';
+                } else if (quizScore >= 3) {
+                    commentEl.textContent = '表現不錯！可以把錯的觀念再點回第一頁複習一下喔。';
+                } else {
+                    commentEl.textContent = '加油！建議搭配第一頁的「翻譯路徑圖」再重新複習一次！';
+                }
+            }
+        }
+
+        function resetQuiz() {
+            currentQuizIdx = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score').textContent = '0';
+            document.getElementById('quiz-body').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            renderQuestion();
+        }
+
+        // 頁面載入初始化
+        window.onload = function() {
+            selectLanguage('machine');
+            selectSimPath('high');
+            renderQuestion();
+        };
+    </script>
+</body>
+</html>

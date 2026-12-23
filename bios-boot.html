@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>電腦開機幕後功臣：BIOS 到底在幹嘛？｜互動實驗室</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC 與 JetBrains Mono 等寬字體供 BIOS 畫面使用) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Font Awesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', '"Noto Sans TC"', 'monospace'],
+                    },
+                    colors: {
+                        biosBlue: '#0000AA',
+                        biosGray: '#CCCCCC',
+                        biosCyan: '#00AAAA',
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                        'spin-normal': 'spin 1.2s linear infinite',
+                        'spin-fast': 'spin 0.4s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自訂捲軸與螢幕特效 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* 模擬螢幕掃描線微特效 */
+        .crt-overlay {
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.18) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        /* 游標閃爍 */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+
+        /* 故障紅光閃爍 */
+        @keyframes alarmFlash {
+            0%, 100% { box-shadow: 0 0 0px rgba(239, 68, 68, 0); border-color: #334155; }
+            50% { box-shadow: 0 0 28px rgba(239, 68, 68, 0.75); border-color: #ef4444; }
+        }
+        .alarm-glow {
+            animation: alarmFlash 0.6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <!-- 標題區 -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 font-black text-xl shadow-md shadow-cyan-500/20">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">資訊科技互動實驗室</span>
+                        </div>
+                        <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">
+                            電腦開機幕後功臣：<span class="text-cyan-400">BIOS 到底在幹嘛？</span>
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- 手機版靜音按鈕 -->
+                <button id="muteBtnMobile" onclick="toggleMute()" class="lg:hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-bold flex items-center gap-1.5 transition">
+                    <i id="muteIconMobile" class="fa-solid fa-volume-high text-cyan-400"></i>
+                    <span id="muteTextMobile" class="text-xs">音效開</span>
+                </button>
+            </div>
+
+            <!-- 四大模組切換分頁按鈕 -->
+            <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 lg:pb-0">
+                <button onclick="switchTab('sim')" id="tab-sim" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/25">
+                    <i class="fa-solid fa-power-off"></i>
+                    <span>1. 開機實境模擬</span>
+                </button>
+                <button onclick="switchTab('bios')" id="tab-bios" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>2. BIOS 設定體驗</span>
+                </button>
+                <button onclick="switchTab('compare')" id="tab-compare" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                    <span>3. BIOS vs. 作業系統</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>4. 隨堂闖關測驗</span>
+                </button>
+
+                <!-- 桌面版靜音按鈕 -->
+                <button id="muteBtnDesktop" onclick="toggleMute()" title="切換主機板蜂鳴器音效" class="hidden lg:flex ml-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-bold items-center gap-2 transition">
+                    <i id="muteIconDesktop" class="fa-solid fa-volume-high text-cyan-400"></i>
+                    <span id="muteTextDesktop">蜂鳴器音效：開</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ==========================================
+             模組 1：互動開機實境模擬器
+             ========================================== -->
+        <section id="panel-sim" class="space-y-6">
+            <!-- 頂部引導提示橫幅 -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border border-slate-700/80 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-base sm:text-lg text-white">動手做實驗：按下電源鍵後，誰最先醒來上班？</h2>
+                        <p class="text-slate-300 text-sm">試著在左側把<span class="text-rose-400 font-bold">「記憶體拔鬆」</span>、<span class="text-amber-300 font-bold">「拔掉硬碟」</span>或<span class="text-emerald-400 font-bold">「插入 USB 重灌隨身碟」</span>，再按下電源開機觀察螢幕與嗶聲變化！</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-end md:self-center shrink-0">
+                    <span class="text-xs text-slate-400">目前開機第 1 順位：</span>
+                    <span id="currentBootBadge" class="px-3 py-1 rounded-lg bg-blue-500/20 border border-blue-400/40 text-blue-300 text-xs font-bold">
+                        硬碟 (SSD - 作業系統)
+                    </span>
+                    <button onclick="switchTab('bios'); switchBiosSubTab('boot');" class="text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-cyan-300 font-bold transition">
+                        去改順序 <i class="fa-solid fa-arrow-right ml-0.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 開機四階段進度條 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <div class="text-xs font-bold text-slate-400 mb-3 flex items-center justify-between">
+                    <span><i class="fa-solid fa-route text-cyan-400 mr-1.5"></i>電腦開機接力賽（四階段進度追蹤）</span>
+                    <span id="stageStatusLabel" class="text-cyan-400">等待按下電源鍵...</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <!-- 階段 1 -->
+                    <div id="step-1" class="step-card rounded-xl p-3 border border-slate-800 bg-slate-950/70 transition-all duration-300 flex items-center gap-3">
+                        <div class="step-num w-8 h-8 rounded-lg bg-slate-800 text-slate-400 font-black flex items-center justify-center shrink-0">1</div>
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium">階段一（韌體甦醒）</div>
+                            <div class="text-sm font-bold text-slate-200">喚醒主機板 BIOS</div>
+                        </div>
+                    </div>
+                    <!-- 階段 2 -->
+                    <div id="step-2" class="step-card rounded-xl p-3 border border-slate-800 bg-slate-950/70 transition-all duration-300 flex items-center gap-3">
+                        <div class="step-num w-8 h-8 rounded-lg bg-slate-800 text-slate-400 font-black flex items-center justify-center shrink-0">2</div>
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium">階段二（硬體點名）</div>
+                            <div class="text-sm font-bold text-slate-200">POST 開機自我測試</div>
+                        </div>
+                    </div>
+                    <!-- 階段 3 -->
+                    <div id="step-3" class="step-card rounded-xl p-3 border border-slate-800 bg-slate-950/70 transition-all duration-300 flex items-center gap-3">
+                        <div class="step-num w-8 h-8 rounded-lg bg-slate-800 text-slate-400 font-black flex items-center justify-center shrink-0">3</div>
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium">階段三（尋找系統）</div>
+                            <div class="text-sm font-bold text-slate-200">依開機順序找裝置</div>
+                        </div>
+                    </div>
+                    <!-- 階段 4 -->
+                    <div id="step-4" class="step-card rounded-xl p-3 border border-slate-800 bg-slate-950/70 transition-all duration-300 flex items-center gap-3">
+                        <div class="step-num w-8 h-8 rounded-lg bg-slate-800 text-slate-400 font-black flex items-center justify-center shrink-0">4</div>
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium">階段四（正式交棒）</div>
+                            <div class="text-sm font-bold text-slate-200">載入作業系統 (OS)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主模擬區：左側硬體狀態 + 右側電腦螢幕 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- 左側：主機板硬體狀態與情境開關 (佔 5 欄) -->
+                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-screwdriver-wrench text-cyan-400 text-lg"></i>
+                            <h3 class="font-black text-base sm:text-lg text-white">主機板硬體狀態開關</h3>
+                        </div>
+                        <span id="powerStateBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+                            ● 目前關機中
+                        </span>
+                    </div>
+
+                    <!-- 主機板晶片固定說明 (BIOS 晶片) -->
+                    <div class="p-3.5 rounded-xl bg-cyan-950/30 border border-cyan-500/30 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-bold text-cyan-200">主機板 ROM / 快閃記憶體晶片</div>
+                                <div class="text-xs text-cyan-300/80">內建 <strong>BIOS / UEFI 韌體</strong>（焊死在主機板上）</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 shrink-0">永久待命</span>
+                    </div>
+
+                    <!-- 開關 1：記憶體 (RAM) -->
+                    <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-memory text-emerald-400"></i>
+                                <span class="font-bold text-sm sm:text-base text-white">記憶體 (DDR5 RAM 16GB)</span>
+                            </div>
+                            <span id="ramStatusBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">正常插妥</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setHardware('ram', true)" id="btn-ram-ok" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-emerald-500/20 border-emerald-500 text-emerald-300">
+                                <i class="fa-solid fa-circle-check"></i> 正常插妥
+                            </button>
+                            <button onclick="setHardware('ram', false)" id="btn-ram-fail" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800">
+                                <i class="fa-solid fa-triangle-exclamation"></i> 鬆脫異常
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 開關 2：硬碟 (SSD，內含作業系統) -->
+                    <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-hard-drive text-blue-400"></i>
+                                <div>
+                                    <span class="font-bold text-sm sm:text-base text-white">硬碟 (SSD 1TB)</span>
+                                    <span class="block text-xs text-slate-400">裡面裝有 Windows / 作業系統</span>
+                                </div>
+                            </div>
+                            <span id="ssdStatusBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">正常連接</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setHardware('ssd', true)" id="btn-ssd-ok" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-emerald-500/20 border-emerald-500 text-emerald-300">
+                                <i class="fa-solid fa-plug-circle-check"></i> 正常連接
+                            </button>
+                            <button onclick="setHardware('ssd', false)" id="btn-ssd-fail" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800">
+                                <i class="fa-solid fa-plug-circle-xmark"></i> 未接上/損壞
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 開關 3：USB 重灌隨身碟 -->
+                    <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <i class="fa-brands fa-usb text-purple-400 text-lg"></i>
+                                <div>
+                                    <span class="font-bold text-sm sm:text-base text-white">USB 系統重灌隨身碟</span>
+                                    <span class="block text-xs text-slate-400">內含系統安裝程式</span>
+                                </div>
+                            </div>
+                            <span id="usbStatusBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">未插入</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setHardware('usb', false)" id="btn-usb-out" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-800 border-slate-500 text-white">
+                                <i class="fa-regular fa-circle"></i> 未插入
+                            </button>
+                            <button onclick="setHardware('usb', true)" id="btn-usb-in" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800">
+                                <i class="fa-solid fa-bolt"></i> 已插入電腦
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 電源控制主按鈕 -->
+                    <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                        <button id="powerBtn" onclick="pressPowerButton()" class="flex-1 py-3.5 px-5 rounded-2xl font-black text-base sm:text-lg bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 shadow-lg shadow-cyan-500/25 transition transform active:scale-95 flex items-center justify-center gap-2.5">
+                            <i class="fa-solid fa-power-off"></i>
+                            <span id="powerBtnText">⚡ 按下電源開機</span>
+                        </button>
+                        <button id="shutdownBtn" onclick="resetMonitor()" class="py-3.5 px-4 rounded-2xl font-bold text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>強制關機重來</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 右側：模擬電腦螢幕與即時教學解說卡 (佔 7 欄) -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- 電腦螢幕外框 -->
+                    <div id="monitorFrame" class="bg-slate-900 p-3 sm:p-4 rounded-3xl border-2 border-slate-700 shadow-2xl relative transition-all duration-300">
+                        <!-- 螢幕頂部狀態列 -->
+                        <div class="flex items-center justify-between px-2 pb-2.5 text-xs text-slate-400">
+                            <div class="flex items-center gap-2">
+                                <span id="monitorLed" class="w-2.5 h-2.5 rounded-full bg-slate-600 inline-block"></span>
+                                <span class="font-bold text-slate-300">EDU-TECH 27" 教學顯示器</span>
+                            </div>
+                            <div id="speakerVisualizer" class="hidden items-center gap-1.5 text-amber-300 font-bold">
+                                <i class="fa-solid fa-volume-high animate-bounce"></i>
+                                <span id="beepVisualText">嗶！</span>
+                            </div>
+                        </div>
+
+                        <!-- 螢幕顯示畫面區 (固定高度比例，內可捲動) -->
+                        <div id="monitorScreen" class="relative bg-black rounded-2xl min-h-[380px] sm:min-h-[430px] overflow-hidden border border-slate-800 flex flex-col justify-between">
+                            <!-- CRT 掃描線裝飾 -->
+                            <div class="crt-overlay absolute inset-0 z-10"></div>
+
+                            <!-- 畫面 A：關機待機畫面 -->
+                            <div id="screen-off" class="flex-1 flex flex-col items-center justify-center p-6 text-center z-20">
+                                <div class="w-16 h-16 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600 text-2xl mb-4">
+                                    <i class="fa-solid fa-desktop"></i>
+                                </div>
+                                <p class="text-slate-500 font-bold text-base">螢幕目前無訊號（電腦關機中）</p>
+                                <p class="text-slate-600 text-xs sm:text-sm mt-1 max-w-md">請在左側確認硬體插拔狀態，然後點擊「⚡ 按下電源開機」開始觀察開機流程！</p>
+                            </div>
+
+                            <!-- 畫面 B：BIOS POST 硬體自我檢測黑底白字畫面 -->
+                            <div id="screen-post" class="hidden flex-1 flex flex-col justify-between p-4 sm:p-6 font-mono text-xs sm:text-sm text-slate-200 z-20">
+                                <div class="space-y-2">
+                                    <!-- BIOS 頂部標頭 -->
+                                    <div class="flex items-start justify-between border-b border-slate-800 pb-2 mb-3">
+                                        <div>
+                                            <div class="text-cyan-400 font-bold text-sm sm:text-base">TaiwanEdu Modular BIOS v4.2 (UEFI Firmware)</div>
+                                            <div class="text-slate-400 text-xs">Copyright (C) 2026 TechLab Motherboard Inc.</div>
+                                        </div>
+                                        <div class="px-2 py-1 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold">
+                                            目前執行者：BIOS 韌體
+                                        </div>
+                                    </div>
+
+                                    <!-- 動態檢測文字輸出區 -->
+                                    <div id="postLines" class="space-y-1.5 leading-relaxed"></div>
+                                </div>
+
+                                <!-- 開機期間閃爍的「按 Del / F2 進入 BIOS」按鈕區 -->
+                                <div id="enterBiosPrompt" class="hidden mt-4 pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                    <div class="text-xs text-slate-300">
+                                        Press <span class="text-amber-300 font-bold">[DEL]</span> or <span class="text-amber-300 font-bold">[F2]</span> to enter UEFI BIOS Setup
+                                    </div>
+                                    <button onclick="interruptAndEnterBios()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/30 animate-pulse-fast flex items-center justify-center gap-2">
+                                        <i class="fa-regular fa-keyboard"></i>
+                                        <span>按 [Del] / [F2] 進入 BIOS 設定畫面</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 畫面 C：一般作業系統桌面 (OS 接手後的工作) -->
+                            <div id="screen-os" class="hidden flex-1 flex flex-col justify-between bg-gradient-to-br from-sky-900 via-blue-950 to-indigo-950 text-white z-20 relative">
+                                <!-- 頂部提示標籤 -->
+                                <div class="p-3 sm:p-4 flex items-center justify-between bg-black/25 backdrop-blur-sm border-b border-white/10">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-xs">階段 ④ 完成交棒</span>
+                                        <span class="text-xs sm:text-sm font-bold text-sky-100">目前當家作主：作業系統 (Operating System)</span>
+                                    </div>
+                                    <span id="osClock" class="text-xs font-mono text-sky-200">12:00</span>
+                                </div>
+
+                                <!-- 桌面圖示互動區 -->
+                                <div class="flex-1 p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                                    <!-- 左側桌面捷徑 -->
+                                    <div class="sm:col-span-4 flex sm:flex-col gap-3 justify-center">
+                                        <button onclick="openOsApp('files')" class="p-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 transition flex flex-col items-center text-center gap-1.5 group">
+                                            <i class="fa-solid fa-folder-open text-2xl sm:text-3xl text-amber-300 group-hover:scale-110 transition"></i>
+                                            <span class="text-xs font-bold">檔案總管</span>
+                                        </button>
+                                        <button onclick="openOsApp('browser')" class="p-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 transition flex flex-col items-center text-center gap-1.5 group">
+                                            <i class="fa-solid fa-compass text-2xl sm:text-3xl text-cyan-300 group-hover:scale-110 transition"></i>
+                                            <span class="text-xs font-bold">開啟應用程式</span>
+                                        </button>
+                                        <button onclick="openOsApp('taskmgr')" class="p-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 transition flex flex-col items-center text-center gap-1.5 group">
+                                            <i class="fa-solid fa-chart-pie text-2xl sm:text-3xl text-emerald-300 group-hover:scale-110 transition"></i>
+                                            <span class="text-xs font-bold">硬體資源管理</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- 右側模擬視窗 -->
+                                    <div id="osAppWindow" class="sm:col-span-8 bg-slate-900/95 border border-sky-400/30 rounded-2xl p-4 shadow-2xl">
+                                        <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3">
+                                            <div class="flex items-center gap-2">
+                                                <i id="osWindowIcon" class="fa-solid fa-folder-open text-amber-300"></i>
+                                                <span id="osWindowTitle" class="font-bold text-sm text-white">檔案總管（OS 負責管理檔案與資料夾）</span>
+                                            </div>
+                                            <div class="flex gap-1.5">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                            </div>
+                                        </div>
+                                        <div id="osWindowBody" class="text-xs sm:text-sm text-slate-200 space-y-2.5">
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <div class="p-2.5 rounded-xl bg-slate-800 flex items-center gap-2">
+                                                    <i class="fa-solid fa-folder text-amber-400"></i>
+                                                    <span>資訊科技報告/</span>
+                                                </div>
+                                                <div class="p-2.5 rounded-xl bg-slate-800 flex items-center gap-2">
+                                                    <i class="fa-solid fa-file-lines text-sky-400"></i>
+                                                    <span>期末重點整理.docx</span>
+                                                </div>
+                                            </div>
+                                            <p class="text-xs text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 rounded-xl p-2.5 leading-relaxed">
+                                                💡 <strong>重點觀念：</strong>你平常看到的「桌面視窗介面」、「管理檔案與資料夾」、「執行應用程式」以及「分配 CPU/記憶體資源」，全部都是 <strong>作業系統 (OS)</strong> 接手後的工作，不是 BIOS 喔！
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 底部工作列 -->
+                                <div class="px-4 py-2 bg-slate-950/80 backdrop-blur-md border-t border-white/10 flex items-center justify-between text-xs">
+                                    <div class="flex items-center gap-3">
+                                        <span class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold"><i class="fa-brands fa-windows mr-1"></i>開始功能表</span>
+                                        <span class="text-slate-400 hidden sm:inline">點擊上方圖示體驗作業系統的三大功能！</span>
+                                    </div>
+                                    <button onclick="pressPowerButton()" class="text-amber-300 hover:text-amber-200 font-bold">
+                                        <i class="fa-solid fa-rotate mr-1"></i>重新啟動
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 畫面 D：USB 系統重灌安裝畫面 -->
+                            <div id="screen-usb" class="hidden flex-1 flex flex-col justify-between bg-[#0c2d57] text-white p-5 sm:p-6 z-20">
+                                <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-purple-400 text-slate-950 font-black text-xs">由 USB 隨身碟開機成功</span>
+                                        <span class="font-bold text-sm text-sky-100">OS 系統安裝精靈 (USB Installer)</span>
+                                    </div>
+                                    <i class="fa-brands fa-usb text-xl text-purple-300"></i>
+                                </div>
+
+                                <div class="my-auto bg-slate-900/90 border border-sky-300/30 rounded-2xl p-5 space-y-3 shadow-2xl">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-xl">
+                                            <i class="fa-solid fa-compact-disc animate-spin-slow"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-black text-base text-white">歡迎使用作業系統重灌安裝程式！</h4>
+                                            <p class="text-xs text-slate-300">正在從「USB 隨身碟」讀取安裝檔案...</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-amber-200 bg-amber-500/15 border border-amber-400/30 rounded-xl p-3 leading-relaxed">
+                                        🎯 <strong>秒懂為什麼重灌電腦要進 BIOS：</strong><br>
+                                        因為 BIOS 會按照「開機順序清單」找系統！當硬碟壞掉或你想重灌時，必須把 <strong>USB 隨身碟排在硬碟前面</strong>（或硬碟裡沒系統），BIOS 才會去讀取隨身碟裡的重灌程式！
+                                    </p>
+                                    <div class="flex flex-wrap gap-2 pt-1">
+                                        <button onclick="simulateInstallOsToSsd()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm transition">
+                                            <i class="fa-solid fa-download mr-1"></i>模擬把系統安裝到硬碟並重開機
+                                        </button>
+                                        <button onclick="switchTab('bios'); switchBiosSubTab('boot');" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-xs sm:text-sm border border-slate-700 transition">
+                                            <i class="fa-solid fa-sliders mr-1"></i>回 BIOS 把硬碟改回第 1 順位
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="text-xs text-sky-200/70 flex justify-between">
+                                    <span>Boot Device: USB Flash Drive (32GB)</span>
+                                    <span>UEFI Boot Loader Ready</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- 螢幕下方：老師講解／實驗結果即時提示卡 -->
+                    <div id="teachingTipBox" class="rounded-2xl p-4 sm:p-5 bg-slate-900 border border-slate-700 shadow-lg transition-all duration-300">
+                        <div class="flex items-start gap-3.5">
+                            <div id="tipIconBox" class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-lg shrink-0">
+                                <i id="tipIcon" class="fa-solid fa-chalkboard-user"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <div id="tipTitle" class="font-black text-sm sm:text-base text-cyan-300">實驗準備就緒：觀察 BIOS 與 OS 的接力合作</div>
+                                <p id="tipContent" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                    按下「⚡ 按下電源開機」後，注意看螢幕最先出現的英文檢測畫面——那時候硬碟裡的 Windows / macOS 根本還沒載入，是由主機板上的 <strong>BIOS 韌體</strong> 先出來點名檢查硬體喔！
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             模組 2：模擬 BIOS / UEFI 設定畫面體驗區
+             ========================================== -->
+        <section id="panel-bios" class="hidden space-y-6">
+            <!-- 頂部說明 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30">神秘藍底白字 / UEFI 體驗區</span>
+                        <h2 class="text-lg sm:text-xl font-black text-white">模擬 BIOS 設定公用程式 (CMOS Setup Utility)</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300">平常不敢亂動電腦的 BIOS 嗎？在這裡你可以放心調整<strong>「開機順序」</strong>與<strong>「風扇轉速」</strong>，按下 <strong>F10 儲存並重開機</strong>還會直接連動回開機模擬器驗證結果！</p>
+                </div>
+                <button onclick="saveBiosAndReboot()" class="shrink-0 px-5 py-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>儲存並重新開機 (F10)</span>
+                </button>
+            </div>
+
+            <!-- 經典 BIOS 藍底白字 + 現代教學註解外框 -->
+            <div class="rounded-2xl overflow-hidden border-4 border-slate-600 shadow-2xl font-mono">
+                <!-- BIOS 頂部標題列 -->
+                <div class="bg-biosCyan text-black font-bold px-4 py-2 text-center text-sm sm:text-base tracking-wide">
+                    TaiwanEdu UEFI / CMOS Setup Utility - Copyright (C) 2026 TechLab
+                </div>
+
+                <!-- BIOS 分頁選單列 -->
+                <div class="bg-biosBlue text-biosGray px-3 sm:px-6 pt-3 border-b-2 border-biosGray/50 flex flex-wrap gap-2">
+                    <button onclick="switchBiosSubTab('main')" id="bios-tab-main" class="px-4 py-1.5 rounded-t-lg font-bold text-sm transition bg-biosGray text-biosBlue">
+                        系統資訊 (Main)
+                    </button>
+                    <button onclick="switchBiosSubTab('boot')" id="bios-tab-boot" class="px-4 py-1.5 rounded-t-lg font-bold text-sm transition text-white hover:bg-white/15">
+                        開機順序 (Boot Order) ★重點
+                    </button>
+                    <button onclick="switchBiosSubTab('hw')" id="bios-tab-hw" class="px-4 py-1.5 rounded-t-lg font-bold text-sm transition text-white hover:bg-white/15">
+                        硬體監控與風扇 (Hardware Monitor)
+                    </button>
+                </div>
+
+                <!-- BIOS 內容主體 (左設定區 + 右側 Item Help 解說欄) -->
+                <div class="bg-biosBlue text-white p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[380px]">
+
+                    <!-- 左側設定面板 (8 欄) -->
+                    <div class="lg:col-span-8 border-2 border-biosGray/70 p-4 sm:p-5 rounded-lg flex flex-col justify-between">
+
+                        <!-- 子分頁 1：Main 系統資訊 -->
+                        <div id="bios-sub-main" class="space-y-4">
+                            <div class="text-amber-300 font-bold border-b border-biosGray/40 pb-2 text-sm sm:text-base">
+                                ▶ 基本硬體規格與系統時間 (System Overview)
+                            </div>
+
+                            <div class="space-y-2.5 text-xs sm:text-sm">
+                                <div class="flex justify-between py-1.5 border-b border-white/10">
+                                    <span class="text-biosGray">BIOS 韌體版本 (Version):</span>
+                                    <span class="font-bold text-white">v4.20 (儲存在主機板 Flash ROM)</span>
+                                </div>
+                                <div class="flex justify-between py-1.5 border-b border-white/10">
+                                    <span class="text-biosGray">主機板型號 (Motherboard):</span>
+                                    <span class="font-bold text-white">EDU-Z790-PRO WIFI</span>
+                                </div>
+                                <div class="flex justify-between py-1.5 border-b border-white/10">
+                                    <span class="text-biosGray">中央處理器 (CPU):</span>
+                                    <span class="font-bold text-white">TechCore i7-14700 @ 3.40GHz</span>
+                                </div>
+                                <div class="flex justify-between py-1.5 border-b border-white/10">
+                                    <span class="text-biosGray">偵測到記憶體 (Installed RAM):</span>
+                                    <span id="biosMainRamText" class="font-bold text-emerald-300">16384 MB (DDR5 正常)</span>
+                                </div>
+                                <div class="flex justify-between py-1.5 border-b border-white/10">
+                                    <span class="text-biosGray">SATA / NVMe 硬碟插槽:</span>
+                                    <span id="biosMainSsdText" class="font-bold text-emerald-300">TechSSD 1TB [已連接]</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 bg-black/30 px-3 rounded">
+                                    <span class="text-amber-300 font-bold">系統日期與時間 (System Time):</span>
+                                    <span id="biosLiveClock" class="font-bold text-cyan-300 text-sm sm:text-base">--:--:--</span>
+                                </div>
+                            </div>
+
+                            <!-- CMOS 電池科普框 -->
+                            <div class="mt-4 p-3.5 rounded-lg bg-black/40 border border-cyan-300/50 text-xs sm:text-sm space-y-1.5 font-sans">
+                                <div class="font-bold text-cyan-300 flex items-center gap-2">
+                                    <i class="fa-solid fa-battery-full"></i>
+                                    <span>為什麼電腦關機拔掉插頭，下次開機時間還是準的？</span>
+                                </div>
+                                <p class="text-slate-200 leading-relaxed">
+                                    因為主機板上有一顆圓圓扁扁的銀色水銀/鋰電池（稱為 <strong>CMOS 電池，常見型號 CR2032</strong>），在電腦沒插電時持續供電給主機板上的即時時鐘與設定記憶區，讓你的時間與開機順序設定不會消失！
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 子分頁 2：Boot Order 開機順序 -->
+                        <div id="bios-sub-boot" class="hidden space-y-4">
+                            <div class="text-amber-300 font-bold border-b border-biosGray/40 pb-2 text-sm sm:text-base">
+                                ▶ 開機裝置優先順序設定 (Boot Option Priorities)
+                            </div>
+
+                            <p class="text-xs sm:text-sm text-biosGray font-sans">
+                                請點擊右側的「▲ 上移 / ▼ 下移」箭頭按鈕，決定 BIOS 檢查完硬體後，要<strong>優先去哪一個儲存裝置</strong>尋找作業系統：
+                            </p>
+
+                            <!-- 動態渲染的開機順序清單 -->
+                            <div id="bootOrderList" class="space-y-3 pt-1"></div>
+
+                            <!-- 教學提示 -->
+                            <div class="p-3.5 rounded-lg bg-black/40 border border-amber-300/50 text-xs sm:text-sm font-sans space-y-1.5">
+                                <div class="font-bold text-amber-300">💡 實戰任務挑戰：如何用 USB 隨身碟重灌電腦？</div>
+                                <p class="text-slate-200 leading-relaxed">
+                                    1. 先確定在模組一有把「USB 重灌隨身碟」切換為<strong>已插入</strong>（或按下方快捷鍵插入）。<br>
+                                    2. 把 <strong>USB 隨身碟移到第 [1] 順位</strong>，然後點擊右上角「儲存並重新開機 (F10)」，看看開機後會進到哪裡！
+                                </p>
+                                <div class="pt-1">
+                                    <button onclick="quickInsertUsbFromBios()" id="biosQuickUsbBtn" class="px-3 py-1.5 rounded bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold text-xs transition">
+                                        <i class="fa-brands fa-usb mr-1"></i>幫我插入 USB 重灌隨身碟
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 子分頁 3：Hardware Monitor 硬體監控與風扇 -->
+                        <div id="bios-sub-hw" class="hidden space-y-4">
+                            <div class="text-amber-300 font-bold border-b border-biosGray/40 pb-2 text-sm sm:text-base">
+                                ▶ 底層硬體溫度監控與風扇控制 (PC Health Status)
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-1">
+                                <!-- 風扇動態視覺 -->
+                                <div class="bg-black/35 border border-white/20 rounded-xl p-4 flex items-center gap-4">
+                                    <div class="w-16 h-16 rounded-full border-2 border-cyan-300/60 flex items-center justify-center bg-slate-950 shrink-0">
+                                        <i id="fanSpinIcon" class="fa-solid fa-fan text-3xl text-cyan-300 animate-spin-normal"></i>
+                                    </div>
+                                    <div class="space-y-1 text-xs sm:text-sm">
+                                        <div class="text-biosGray">CPU 散熱風扇轉速</div>
+                                        <div id="fanRpmText" class="text-lg font-black text-cyan-300">1,650 RPM</div>
+                                        <div class="text-biosGray">CPU 目前溫度：<span id="cpuTempText" class="text-emerald-300 font-bold">42°C</span></div>
+                                    </div>
+                                </div>
+
+                                <!-- 電壓狀態 -->
+                                <div class="bg-black/35 border border-white/20 rounded-xl p-4 space-y-2 text-xs sm:text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-biosGray">CPU 核心電壓:</span>
+                                        <span class="text-emerald-300 font-bold">1.184 V [OK]</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-biosGray">主機板 +12V 供電:</span>
+                                        <span class="text-emerald-300 font-bold">12.096 V [OK]</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-biosGray">主機板溫度:</span>
+                                        <span class="text-emerald-300 font-bold">34°C [OK]</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 風扇模式切換按鈕 -->
+                            <div class="space-y-2 pt-1 font-sans">
+                                <div class="text-xs sm:text-sm font-bold text-white">切換 CPU 風扇轉速控制模式：</div>
+                                <div class="grid grid-cols-3 gap-2.5">
+                                    <button onclick="setFanMode('silent')" id="fan-btn-silent" class="py-2.5 px-3 rounded-lg font-bold text-xs sm:text-sm border transition bg-black/30 border-white/30 text-white hover:bg-white/10">
+                                        🌙 靜音模式 (Silent)
+                                    </button>
+                                    <button onclick="setFanMode('normal')" id="fan-btn-normal" class="py-2.5 px-3 rounded-lg font-bold text-xs sm:text-sm border transition bg-amber-300 border-amber-200 text-slate-950">
+                                        ⚖️ 標準模式 (Normal)
+                                    </button>
+                                    <button onclick="setFanMode('turbo')" id="fan-btn-turbo" class="py-2.5 px-3 rounded-lg font-bold text-xs sm:text-sm border transition bg-black/30 border-white/30 text-white hover:bg-white/10">
+                                        🚀 全速模式 (Full Speed)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded-lg bg-black/40 border border-emerald-300/40 text-xs sm:text-sm font-sans text-slate-200">
+                                💡 <strong>發現了嗎？</strong> 就算電腦連硬碟都沒裝、完全沒有作業系統，主機板上的風扇還是知道要隨溫度轉動，因為這是由<strong>直接控制底層硬體的 BIOS 韌體</strong>負責監控的！
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右側 Item Help 說明欄 (4 欄) -->
+                    <div class="lg:col-span-4 border-2 border-biosGray/70 p-4 sm:p-5 rounded-lg flex flex-col justify-between bg-black/20 font-sans">
+                        <div class="space-y-3">
+                            <div class="text-amber-300 font-black border-b border-biosGray/40 pb-2 text-base">
+                                📖 設定項目白話解說 (Help)
+                            </div>
+                            <div id="biosHelpText" class="text-xs sm:text-sm text-slate-100 leading-relaxed space-y-2.5">
+                                <p><strong>【系統資訊 Main】</strong></p>
+                                <p>BIOS 是英文 <strong>Basic Input/Output System（基本輸入/輸出系統）</strong> 的縮寫。現代新電腦多採用升級版的 <strong>UEFI</strong> 介面（支援滑鼠點擊與中文介面），但大家習慣上仍統稱為 BIOS。</p>
+                                <p>在這裡可以看到主機板有沒有成功抓到你的 CPU、記憶體與硬碟。</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-3 border-t border-biosGray/40 space-y-2 text-xs text-biosGray font-mono">
+                            <div>[↑↓] 調整項目順序</div>
+                            <div>[F10] 儲存設定並重新開機</div>
+                            <div>[ESC] 返回開機模擬器</div>
+                            <button onclick="saveBiosAndReboot()" class="w-full mt-2 py-2.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 font-sans font-black text-sm transition">
+                                按下 F10：儲存並重開機測試！
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             模組 3：一張圖看懂 BIOS vs. 作業系統比較表
+             ========================================== -->
+        <section id="panel-compare" class="hidden space-y-6">
+            <div class="text-center max-w-3xl mx-auto space-y-2">
+                <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold border border-cyan-500/30">觀念秒懂懶人包</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">一張圖看懂：BIOS（韌體） vs. 作業系統（系統軟體）</h2>
+                <p class="text-slate-300 text-sm sm:text-base">點擊下方兩張角色卡的「展開生活化比喻」，用大樓警衛與辦公室總管的故事一次記起來！</p>
+            </div>
+
+            <!-- 雙角色互動對照卡 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 左卡：BIOS / UEFI -->
+                <div class="bg-slate-900 border-2 border-amber-500/50 rounded-3xl p-6 flex flex-col justify-between shadow-xl">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-black text-xs border border-amber-500/40">第 1 棒：開機先鋒</span>
+                            <span class="text-xs font-bold text-slate-400">軟體分類：韌體 (Firmware)</span>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-2xl shrink-0">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-black text-white">BIOS / UEFI</h3>
+                                <p class="text-xs sm:text-sm text-amber-300 font-medium">基本輸入/輸出系統 (Basic Input/Output System)</p>
+                            </div>
+                        </div>
+
+                        <!-- 生活化比喻折疊互動盒 -->
+                        <div class="rounded-2xl bg-amber-950/30 border border-amber-500/30 p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-black text-sm text-amber-300"><i class="fa-solid fa-user-shield mr-1.5"></i>生活比喻：大樓機電警衛伯伯</span>
+                                <button onclick="toggleAnalogy('biosAnalogyDetail')" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold transition">
+                                    展開/收合故事
+                                </button>
+                            </div>
+                            <p id="biosAnalogyDetail" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                                每天早上公司還沒開門前，<strong>機電警衛（BIOS）</strong>最先抵達大樓！他會先巡視水電瓦斯與電梯安不安全（<strong>POST 硬體自我檢測</strong>），若有問題立刻拉警報（<strong>嗶嗶聲</strong>）；確認安全後，他才打開辦公室大門，請<strong>行政總管（作業系統）</strong>進來上班！
+                            </p>
+                        </div>
+
+                        <!-- 核心屬性清單 -->
+                        <ul class="space-y-2.5 text-sm">
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-location-dot text-amber-400 mt-1"></i>
+                                <div><strong class="text-white">住在哪裡：</strong>焊在主機板上的 <strong>ROM / 快閃記憶體晶片</strong>（拔掉硬碟它也還在！）。</div>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-clock text-amber-400 mt-1"></i>
+                                <div><strong class="text-white">上班時機：</strong>按下電源鍵後，<strong>CPU 最先執行的第一個程式</strong>。</div>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-list-check text-amber-400 mt-1"></i>
+                                <div><strong class="text-white">主要工作：</strong>POST 開機硬體檢測、初始化底層硬體、依開機順序<strong>引導並載入作業系統</strong>。</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 右卡：作業系統 (OS) -->
+                <div class="bg-slate-900 border-2 border-cyan-500/50 rounded-3xl p-6 flex flex-col justify-between shadow-xl">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 font-black text-xs border border-cyan-500/40">第 2 棒：電腦大總管</span>
+                            <span class="text-xs font-bold text-slate-400">軟體分類：系統軟體 (System Software)</span>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center text-2xl shrink-0">
+                                <i class="fa-solid fa-window-restore"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-black text-white">作業系統 (OS)</h3>
+                                <p class="text-xs sm:text-sm text-cyan-300 font-medium">例如：Windows 11、macOS、Linux、Android、iOS</p>
+                            </div>
+                        </div>
+
+                        <!-- 生活化比喻折疊互動盒 -->
+                        <div class="rounded-2xl bg-cyan-950/30 border border-cyan-500/30 p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-black text-sm text-cyan-300"><i class="fa-solid fa-user-tie mr-1.5"></i>生活比喻：辦公室行政總管</span>
+                                <button onclick="toggleAnalogy('osAnalogyDetail')" class="text-xs px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 font-bold transition">
+                                    展開/收合故事
+                                </button>
+                            </div>
+                            <p id="osAnalogyDetail" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                                等警衛伯伯檢查完水電並開門後，<strong>行政總管（作業系統 OS）</strong>正式進駐辦公室！他負責佈置漂亮的櫃檯接待訪客（<strong>提供使用者操作介面</strong>）、整理公司的檔案櫃（<strong>管理檔案與資料夾</strong>），並分配會議室與辦公桌給員工（<strong>管理硬體與記憶體資源</strong>）。
+                            </p>
+                        </div>
+
+                        <!-- 核心屬性清單 -->
+                        <ul class="space-y-2.5 text-sm">
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-hard-drive text-cyan-400 mt-1"></i>
+                                <div><strong class="text-white">住在哪裡：</strong>安裝在 <strong>硬碟 (SSD / HDD)</strong> 或隨身碟等輔助記憶體中。</div>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-clock text-cyan-400 mt-1"></i>
+                                <div><strong class="text-white">上班時機：</strong>等 BIOS 完成硬體檢測後，<strong>由 BIOS 把它從硬碟載入到記憶體 (RAM)</strong> 才開始運作。</div>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-list-check text-cyan-400 mt-1"></i>
+                                <div><strong class="text-white">主要工作：</strong>管理硬體與軟硬體資源、提供使用者操作介面 (GUI/CLI)、管理檔案與資料夾、提供應用程式執行環境。</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 考試必考重點比較總表 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+                <div class="px-6 py-4 bg-slate-800/70 border-b border-slate-700 flex items-center justify-between">
+                    <h3 class="font-black text-base sm:text-lg text-white"><i class="fa-solid fa-table-list text-cyan-400 mr-2"></i>資訊科技段考／會考／統測必背對照表</h3>
+                    <span class="text-xs text-amber-300 font-bold">★ 注意誰先執行誰！</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-950/60 text-slate-300 border-b border-slate-800">
+                                <th class="py-3.5 px-4 sm:px-6 font-bold w-1/4">比較項目</th>
+                                <th class="py-3.5 px-4 sm:px-6 font-bold text-amber-300 w-3/8">BIOS / UEFI</th>
+                                <th class="py-3.5 px-4 sm:px-6 font-bold text-cyan-300 w-3/8">作業系統 (Operating System)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 text-slate-200">
+                            <tr class="hover:bg-slate-800/40">
+                                <td class="py-3.5 px-4 sm:px-6 font-bold text-slate-300">本質分類</td>
+                                <td class="py-3.5 px-4 sm:px-6"><strong>韌體 (Firmware)</strong>（結合硬體晶片的底層軟體）</td>
+                                <td class="py-3.5 px-4 sm:px-6"><strong>系統軟體 (System Software)</strong></td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/40">
+                                <td class="py-3.5 px-4 sm:px-6 font-bold text-slate-300">儲存位置</td>
+                                <td class="py-3.5 px-4 sm:px-6">主機板上的 <strong>ROM / 快閃記憶體 (Flash Memory)</strong></td>
+                                <td class="py-3.5 px-4 sm:px-6"><strong>硬碟 (SSD / HDD)</strong>（執行時載入至 RAM）</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/40">
+                                <td class="py-3.5 px-4 sm:px-6 font-bold text-slate-300">開機執行順序</td>
+                                <td class="py-3.5 px-4 sm:px-6"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">第 1 棒</span> 按下電源最先執行</td>
+                                <td class="py-3.5 px-4 sm:px-6"><span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">第 2 棒</span> <strong>由 BIOS 引導載入</strong>後才接手（不是 OS 執行 BIOS！）</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/40">
+                                <td class="py-3.5 px-4 sm:px-6 font-bold text-slate-300">沒裝硬碟能否運作？</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-emerald-300 font-bold">可以！依然能開機檢測並進入 BIOS 設定畫面</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-rose-300 font-bold">不行（除非改由 USB/光碟/網路載入 OS）</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/40">
+                                <td class="py-3.5 px-4 sm:px-6 font-bold text-slate-300">核心職責</td>
+                                <td class="py-3.5 px-4 sm:px-6">POST 開機自我檢測、設定開機順序、喚醒作業系統</td>
+                                <td class="py-3.5 px-4 sm:px-6">管理硬體資源、提供使用者操作介面、管理檔案與資料夾</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             模組 4：隨堂闖關小測驗 (5 題情境題＋經典考題)
+             ========================================== -->
+        <section id="panel-quiz" class="hidden space-y-6">
+            <!-- 測驗計分看板 -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950/60 to-slate-900 border border-slate-700 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold border border-amber-400/30">課堂搶答 & 自學驗收</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-white">隨堂闖關小測驗（共 5 題）</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300">點選每一題的答案選項即可<strong>即時批改並查看詳解</strong>！看看你能不能拿到 100 分滿分！</p>
+                </div>
+
+                <div class="flex items-center gap-4 self-end sm:self-center">
+                    <div class="text-right">
+                        <div class="text-xs text-slate-400">目前得分 / 答題進度</div>
+                        <div class="text-2xl sm:text-3xl font-black text-cyan-400">
+                            <span id="quizScoreText">0</span> <span class="text-base text-slate-400 font-bold">/ 100 分 (<span id="quizProgressText">0</span>/5)</span>
+                        </div>
+                    </div>
+                    <button onclick="resetQuiz()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-slate-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-right"></i> 重新作答
+                    </button>
+                </div>
+            </div>
+
+            <!-- 題目容器 -->
+            <div id="quizContainer" class="space-y-4"></div>
+
+            <!-- 全部作答完畢總結橫幅 -->
+            <div id="quizSummaryBanner" class="hidden rounded-3xl p-6 bg-gradient-to-r from-cyan-500/20 via-blue-500/20 to-purple-500/20 border-2 border-cyan-400/50 text-center space-y-3">
+                <div id="quizFinalEmoji" class="text-4xl">🎉</div>
+                <h3 id="quizFinalTitle" class="text-xl sm:text-2xl font-black text-white">闖關完成！</h3>
+                <p id="quizFinalDesc" class="text-sm sm:text-base text-slate-200 max-w-xl mx-auto"></p>
+                <div class="pt-2 flex justify-center gap-3">
+                    <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm transition">
+                        再挑戰一次
+                    </button>
+                    <button onclick="switchTab('sim')" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-600 transition">
+                        回到開機模擬器
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-4 px-6 text-center text-xs text-slate-500">
+        資訊科技互動教學實驗室｜專為國中／高中計算機概論與系統平台課程設計（支援投影教學與平板觸控操作）
+    </footer>
+
+    <!-- ==========================================
+         JavaScript 互動邏輯與音效引擎
+         ========================================== -->
+    <script>
+        // ==========================================
+        // 1. 全域狀態管理
+        // ==========================================
+        const state = {
+            muted: false,
+            isBooting: false,
+            powerOn: false,
+            ramOk: true,
+            ssdOk: true,
+            usbInserted: false,
+            // 開機順序陣列：'ssd' 或 'usb'
+            bootOrder: ['ssd', 'usb'],
+            fanMode: 'normal', // 'silent' | 'normal' | 'turbo'
+            bootTimers: [],
+            quizAnswers: {} // 紀錄學生每題選擇的 index
+        };
+
+        // ==========================================
+        // 2. Web Audio API 逼真主機板蜂鳴器音效引擎
+        // ==========================================
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // 播放單次方波蜂鳴音 (模擬傳統 PC Speaker 800Hz~1000Hz 方波音色)
+        function playTone(freq = 900, durationMs = 150, delayMs = 0) {
+            if (state.muted) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                setTimeout(() => {
+                    if (state.muted) return;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + durationMs / 1000);
+                }, delayMs);
+            } catch (err) {
+                console.warn('Web Audio 播放略過:', err);
+            }
+        }
+
+        // 顯示螢幕右上角視覺音效提示（即使靜音也能看到「嗶！」提示）
+        function showBeepVisual(text, durationMs = 1200, isError = false) {
+            const box = document.getElementById('speakerVisualizer');
+            const label = document.getElementById('beepVisualText');
+            label.textContent = text;
+            box.classList.remove('hidden', 'text-amber-300', 'text-rose-400');
+            box.classList.add('flex', isError ? 'text-rose-400' : 'text-amber-300');
+
+            const t = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, durationMs);
+            state.bootTimers.push(t);
+        }
+
+        // 正常 POST 單短嗶聲
+        function playNormalPostBeep() {
+            playTone(950, 140, 0);
+            showBeepVisual('🔊 嗶！（單短音：硬體檢測正常）', 1600, false);
+        }
+
+        // 記憶體異常急促連續嗶聲警報 (嗶－嗶－嗶！)
+        function playMemoryErrorBeeps() {
+            playTone(880, 260, 0);
+            playTone(880, 260, 380);
+            playTone(880, 340, 760);
+            showBeepVisual('🚨 嗶－嗶－嗶！（硬體故障警報音！）', 2600, true);
+        }
+
+        // 切換靜音開關
+        function toggleMute() {
+            state.muted = !state.muted;
+            const iconClass = state.muted ? 'fa-solid fa-volume-xmark text-slate-400' : 'fa-solid fa-volume-high text-cyan-400';
+
+            document.getElementById('muteIconDesktop').className = iconClass;
+            document.getElementById('muteTextDesktop').textContent = state.muted ? '蜂鳴器音效：靜音' : '蜂鳴器音效：開';
+
+            document.getElementById('muteIconMobile').className = iconClass;
+            document.getElementById('muteTextMobile').textContent = state.muted ? '已靜音' : '音效開';
+        }
+
+        // ==========================================
+        // 3. 四大模組分頁導覽切換
+        // ==========================================
+        function switchTab(tabId) {
+            const tabs = ['sim', 'bios', 'compare', 'quiz'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabId) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/25';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-slate-800 text-slate-300 hover:bg-slate-700';
+                }
+            });
+
+            if (tabId === 'bios') {
+                syncBiosMainHardwareInfo();
+                renderBootOrderList();
+            }
+        }
+
+        // ==========================================
+        // 4. 模組一：硬體狀態切換與開機模擬流程
+        // ==========================================
+        function setHardware(type, val) {
+            if (type === 'ram') {
+                state.ramOk = val;
+                const badge = document.getElementById('ramStatusBadge');
+                const btnOk = document.getElementById('btn-ram-ok');
+                const btnFail = document.getElementById('btn-ram-fail');
+                if (val) {
+                    badge.textContent = '正常插妥';
+                    badge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+                    btnOk.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-emerald-500/20 border-emerald-500 text-emerald-300';
+                    btnFail.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800';
+                } else {
+                    badge.textContent = '鬆脫異常！';
+                    badge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300';
+                    btnFail.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-rose-500/20 border-rose-500 text-rose-300';
+                    btnOk.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800';
+                }
+            } else if (type === 'ssd') {
+                state.ssdOk = val;
+                const badge = document.getElementById('ssdStatusBadge');
+                const btnOk = document.getElementById('btn-ssd-ok');
+                const btnFail = document.getElementById('btn-ssd-fail');
+                if (val) {
+                    badge.textContent = '正常連接';
+                    badge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+                    btnOk.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-emerald-500/20 border-emerald-500 text-emerald-300';
+                    btnFail.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800';
+                } else {
+                    badge.textContent = '未接上/損壞';
+                    badge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+                    btnFail.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-amber-500/20 border-amber-500 text-amber-300';
+                    btnOk.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800';
+                }
+            } else if (type === 'usb') {
+                state.usbInserted = val;
+                const badge = document.getElementById('usbStatusBadge');
+                const btnOut = document.getElementById('btn-usb-out');
+                const btnIn = document.getElementById('btn-usb-in');
+                if (val) {
+                    badge.textContent = '已插入';
+                    badge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300';
+                    btnIn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-purple-500/20 border-purple-400 text-purple-200';
+                    btnOut.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800';
+                } else {
+                    badge.textContent = '未插入';
+                    badge.className = 'text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+                    btnOut.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-800 border-slate-500 text-white';
+                    btnIn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 bg-slate-900 border-slate-700 text-slate-400 hover:bg-slate-800';
+                }
+            }
+
+            syncBiosMainHardwareInfo();
+            renderBootOrderList();
+        }
+
+        // 清除所有計時器
+        function clearBootTimers() {
+            state.bootTimers.forEach(t => clearTimeout(t));
+            state.bootTimers = [];
+        }
+
+        // 更新四階段進度卡片樣式
+        // status: 'idle' | 'active' | 'done' | 'error'
+        function setStepState(stepIdx, status) {
+            const card = document.getElementById(`step-${stepIdx}`);
+            const num = card.querySelector('.step-num');
+
+            if (status === 'idle') {
+                card.className = 'step-card rounded-xl p-3 border border-slate-800 bg-slate-950/70 transition-all duration-300 flex items-center gap-3';
+                num.className = 'step-num w-8 h-8 rounded-lg bg-slate-800 text-slate-400 font-black flex items-center justify-center shrink-0';
+                num.innerHTML = stepIdx;
+            } else if (status === 'active') {
+                card.className = 'step-card rounded-xl p-3 border-2 border-cyan-400 bg-cyan-950/40 shadow-md shadow-cyan-500/20 transition-all duration-300 flex items-center gap-3';
+                num.className = 'step-num w-8 h-8 rounded-lg bg-cyan-400 text-slate-950 font-black flex items-center justify-center shrink-0 animate-pulse';
+                num.innerHTML = stepIdx;
+            } else if (status === 'done') {
+                card.className = 'step-card rounded-xl p-3 border border-emerald-500/50 bg-emerald-950/25 transition-all duration-300 flex items-center gap-3';
+                num.className = 'step-num w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-black flex items-center justify-center shrink-0';
+                num.innerHTML = '<i class="fa-solid fa-check"></i>';
+            } else if (status === 'error') {
+                card.className = 'step-card rounded-xl p-3 border-2 border-rose-500 bg-rose-950/40 shadow-md shadow-rose-500/20 transition-all duration-300 flex items-center gap-3';
+                num.className = 'step-num w-8 h-8 rounded-lg bg-rose-500 text-white font-black flex items-center justify-center shrink-0';
+                num.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            }
+        }
+
+        // 更新螢幕下方的教學提示卡
+        function updateTeachingTip(theme, title, htmlContent) {
+            const box = document.getElementById('teachingTipBox');
+            const iconBox = document.getElementById('tipIconBox');
+            const icon = document.getElementById('tipIcon');
+            const titleEl = document.getElementById('tipTitle');
+            const contentEl = document.getElementById('tipContent');
+
+            if (theme === 'error') {
+                box.className = 'rounded-2xl p-4 sm:p-5 bg-rose-950/40 border-2 border-rose-500/70 shadow-lg transition-all duration-300';
+                iconBox.className = 'w-10 h-10 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center text-lg shrink-0';
+                icon.className = 'fa-solid fa-triangle-exclamation';
+                titleEl.className = 'font-black text-sm sm:text-base text-rose-300';
+            } else if (theme === 'warn') {
+                box.className = 'rounded-2xl p-4 sm:p-5 bg-amber-950/40 border-2 border-amber-500/70 shadow-lg transition-all duration-300';
+                iconBox.className = 'w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg shrink-0';
+                icon.className = 'fa-solid fa-magnifying-glass';
+                titleEl.className = 'font-black text-sm sm:text-base text-amber-300';
+            } else if (theme === 'success') {
+                box.className = 'rounded-2xl p-4 sm:p-5 bg-emerald-950/35 border-2 border-emerald-500/60 shadow-lg transition-all duration-300';
+                iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-lg shrink-0';
+                icon.className = 'fa-solid fa-circle-check';
+                titleEl.className = 'font-black text-sm sm:text-base text-emerald-300';
+            } else {
+                box.className = 'rounded-2xl p-4 sm:p-5 bg-slate-900 border border-slate-700 shadow-lg transition-all duration-300';
+                iconBox.className = 'w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-lg shrink-0';
+                icon.className = 'fa-solid fa-chalkboard-user';
+                titleEl.className = 'font-black text-sm sm:text-base text-cyan-300';
+            }
+
+            titleEl.textContent = title;
+            contentEl.innerHTML = htmlContent;
+        }
+
+        // 切換螢幕內顯示的子畫面 ('off' | 'post' | 'os' | 'usb')
+        function showMonitorView(viewName) {
+            ['off', 'post', 'os', 'usb'].forEach(v => {
+                const el = document.getElementById(`screen-${v}`);
+                if (v === viewName) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        // 新增一行 POST 檢測文字
+        function appendPostLine(html) {
+            const container = document.getElementById('postLines');
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            container.appendChild(div);
+        }
+
+        // 強制關機重設螢幕
+        function resetMonitor() {
+            clearBootTimers();
+            state.isBooting = false;
+            state.powerOn = false;
+
+            document.getElementById('monitorFrame').classList.remove('alarm-glow');
+            document.getElementById('monitorLed').className = 'w-2.5 h-2.5 rounded-full bg-slate-600 inline-block';
+            document.getElementById('speakerVisualizer').classList.add('hidden');
+            document.getElementById('enterBiosPrompt').classList.add('hidden');
+
+            document.getElementById('powerStateBadge').textContent = '● 目前關機中';
+            document.getElementById('powerStateBadge').className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+            document.getElementById('powerBtnText').textContent = '⚡ 按下電源開機';
+            document.getElementById('stageStatusLabel').textContent = '等待按下電源鍵...';
+
+            [1, 2, 3, 4].forEach(i => setStepState(i, 'idle'));
+            showMonitorView('off');
+
+            updateTeachingTip(
+                'info',
+                '電腦已關機：試試調整左側硬體開關再重新開機！',
+                '你可以測試看看「記憶體鬆脫」、「硬碟未接上」或「插入 USB 隨身碟並調整開機順序」，觀察 BIOS 在不同情況下會如何反應。'
+            );
+        }
+
+        // 核心互動：按下電源鍵開機／重開機
+        function pressPowerButton() {
+            initAudio();
+            clearBootTimers();
+            document.getElementById('monitorFrame').classList.remove('alarm-glow');
+
+            state.isBooting = true;
+            state.powerOn = true;
+
+            // 更新電源燈號與按鈕文字
+            document.getElementById('monitorLed').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow shadow-emerald-400 inline-block';
+            document.getElementById('powerStateBadge').textContent = '● 通電開機運作中';
+            document.getElementById('powerStateBadge').className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            document.getElementById('powerBtnText').textContent = '🔄 重新啟動電腦';
+
+            // 重設進度條與畫面
+            [1, 2, 3, 4].forEach(i => setStepState(i, 'idle'));
+            document.getElementById('postLines').innerHTML = '';
+            showMonitorView('post');
+
+            // 階段 1：按下電源喚醒主機板 BIOS 韌體
+            setStepState(1, 'active');
+            document.getElementById('stageStatusLabel').textContent = '階段 ①：電流通入主機板，CPU 喚醒 ROM 裡面的 BIOS 韌體...';
+            document.getElementById('enterBiosPrompt').classList.remove('hidden');
+
+            appendPostLine('<span class="text-slate-400">[0.1s]</span> Power Good Signal Received. CPU Jump to Motherboard Flash ROM...');
+            appendPostLine('<span class="text-cyan-300">[0.3s] 喚醒主機板 BIOS 韌體成功！準備開始硬體點名...</span>');
+
+            updateTeachingTip(
+                'info',
+                '階段 ① 韌體甦醒：主機板上的 BIOS 最先醒來！',
+                '按下電源瞬間，硬碟裡的作業系統還在睡覺！CPU 會直接去讀取主機板 ROM 晶片上的 <strong>BIOS 韌體</strong>。趁現在也可以點擊螢幕右下角的按鈕進入 BIOS 設定喔！'
+            );
+
+            // 階段 2：POST 開機自我測試 (900ms 後)
+            const t1 = setTimeout(() => {
+                setStepState(1, 'done');
+                setStepState(2, 'active');
+                document.getElementById('stageStatusLabel').textContent = '階段 ②：BIOS 正在執行 POST (Power-On Self-Test) 開機自我測試...';
+
+                appendPostLine('<span class="text-slate-300">[0.9s] Running POST (Power-On Self-Test)...</span>');
+                appendPostLine('&nbsp;&nbsp;• Checking CPU: TechCore i7-14700 @ 3.40GHz ... <span class="text-emerald-400 font-bold">OK</span>');
+            }, 900);
+            state.bootTimers.push(t1);
+
+            // 階段 2-B：檢查記憶體 RAM (1800ms 後)
+            const t2 = setTimeout(() => {
+                if (!state.ramOk) {
+                    // 【情境 A：記憶體鬆脫異常】 -> 卡在階段 2 POST，發出嗶嗶警報！
+                    setStepState(2, 'error');
+                    document.getElementById('stageStatusLabel').textContent = '❌ 卡在階段 ② POST：BIOS 偵測到記憶體異常，停止開機並發出嗶聲求救！';
+                    document.getElementById('monitorFrame').classList.add('alarm-glow');
+                    document.getElementById('enterBiosPrompt').classList.add('hidden');
+
+                    playMemoryErrorBeeps();
+
+                    appendPostLine('&nbsp;&nbsp;• Checking Memory (RAM) ... <span class="text-rose-400 font-bold">FAILED! (Memory Module Loose / Not Detected)</span>');
+                    appendPostLine('<div class="mt-3 p-3 rounded-xl bg-rose-950/80 border border-rose-500 text-rose-200 font-sans text-xs sm:text-sm"><strong>🚨 POST Hardware Error (Beep Code: 嗶－嗶－嗶！)</strong><br>System Halted! 主機板蜂鳴器發出連續急促警報音，無法繼續開機。</div>');
+
+                    updateTeachingTip(
+                        'error',
+                        '🎯 抓到了！這就是 BIOS 的「POST 開機自我測試」功能！',
+                        '看！<strong>這時候作業系統根本還沒載入</strong>，是主機板上的 <strong>BIOS</strong> 幫你檢查出記憶體沒插好，並透過蜂鳴器發出「嗶－嗶－嗶！」求救訊號！請在左側把記憶體切回「正常插妥」再按重新啟動。'
+                    );
+                    state.isBooting = false;
+                    return;
+                }
+
+                // 記憶體正常！發出單聲「嗶！」
+                playNormalPostBeep();
+                appendPostLine('&nbsp;&nbsp;• Checking Memory (RAM): 16384 MB DDR5 ... <span class="text-emerald-400 font-bold">OK (單聲「嗶！」檢測通過)</span>');
+                appendPostLine(`&nbsp;&nbsp;• Detecting Storage: SSD [${state.ssdOk ? '<span class="text-emerald-400">TechSSD 1TB</span>' : '<span class="text-rose-400">None</span>'}] | USB [${state.usbInserted ? '<span class="text-purple-300">USB Installer 32GB</span>' : '<span class="text-slate-500">None</span>'}]`);
+            }, 1800);
+            state.bootTimers.push(t2);
+
+            // 階段 3：依開機順序尋找開機裝置 (3100ms 後)
+            const t3 = setTimeout(() => {
+                if (!state.ramOk) return;
+                setStepState(2, 'done');
+                setStepState(3, 'active');
+                document.getElementById('stageStatusLabel').textContent = '階段 ③：硬體正常！BIOS 正在依「開機順序」尋找作業系統...';
+
+                const orderNames = state.bootOrder.map((dev, idx) => `[${idx + 1}] ${dev === 'ssd' ? '硬碟(SSD)' : 'USB隨身碟'}`).join(' → ');
+                appendPostLine(`<span class="text-amber-300">[3.1s] POST Passed! Checking Boot Order: ${orderNames}</span>`);
+            }, 3100);
+            state.bootTimers.push(t3);
+
+            // 階段 3 判定開機裝置並進入階段 4 (4300ms 後)
+            const t4 = setTimeout(() => {
+                if (!state.ramOk) return;
+
+                // 依序檢查 bootOrder 中的裝置是否可用
+                let chosenDevice = null;
+                for (const dev of state.bootOrder) {
+                    if (dev === 'ssd') {
+                        if (state.ssdOk) {
+                            appendPostLine('&nbsp;&nbsp;→ Trying [硬碟 SSD] ... <span class="text-emerald-400 font-bold">找到作業系統啟動磁區！</span>');
+                            chosenDevice = 'ssd';
+                            break;
+                        } else {
+                            appendPostLine('&nbsp;&nbsp;→ Trying [硬碟 SSD] ... <span class="text-slate-400">未偵測到硬碟，跳過找下一順位...</span>');
+                        }
+                    } else if (dev === 'usb') {
+                        if (state.usbInserted) {
+                            appendPostLine('&nbsp;&nbsp;→ Trying [USB 隨身碟] ... <span class="text-purple-300 font-bold">找到 USB 系統重灌程式！</span>');
+                            chosenDevice = 'usb';
+                            break;
+                        } else {
+                            appendPostLine('&nbsp;&nbsp;→ Trying [USB 隨身碟] ... <span class="text-slate-400">未插入隨身碟，跳過找下一順位...</span>');
+                        }
+                    }
+                }
+
+                // 【情境 B：找不到任何可開機裝置 (硬碟未接且無 USB)】
+                if (!chosenDevice) {
+                    setStepState(3, 'error');
+                    document.getElementById('stageStatusLabel').textContent = '⚠️ 卡在階段 ③：No Bootable Device Found（找不到可開機裝置）';
+                    document.getElementById('enterBiosPrompt').classList.add('hidden');
+
+                    appendPostLine('<div class="mt-3 p-3.5 bg-black border border-slate-500 text-white font-mono text-xs sm:text-sm">Reboot and Select proper Boot device<br>or Insert Boot Media in selected Boot device and press a key_<span class="cursor-blink">█</span><br><span class="text-amber-300 font-bold mt-1 inline-block">[No Bootable Device Found]</span></div>');
+
+                    updateTeachingTip(
+                        'warn',
+                        '經典黑底白字畫面：BIOS 找不到人可以交棒！',
+                        '<strong>BIOS 檢查完硬體都正常（所以有通過階段 ②）</strong>，但因為硬碟沒接好、也沒有插 USB 開機碟，找不到裝有作業系統的裝置可以交棒！試著把「硬碟接上」或「插入 USB 隨身碟」再重開機看看！'
+                    );
+                    state.isBooting = false;
+                    return;
+                }
+
+                // 找到開機裝置，準備交棒給階段 4
+                setStepState(3, 'done');
+                setStepState(4, 'active');
+                appendPostLine('<span class="text-cyan-300 font-bold">[4.3s] Handing over control to Operating System Bootloader... (BIOS 功成身退，正式交棒！)</span>');
+
+                const t5 = setTimeout(() => {
+                    document.getElementById('enterBiosPrompt').classList.add('hidden');
+                    setStepState(4, 'done');
+                    state.isBooting = false;
+
+                    if (chosenDevice === 'ssd') {
+                        document.getElementById('stageStatusLabel').textContent = '✅ 階段 ④ 完成交棒：作業系統 (OS) 已載入記憶體並接管電腦！';
+                        showMonitorView('os');
+                        openOsApp('files');
+                        updateTeachingTip(
+                            'success',
+                            '🎉 成功進入作業系統桌面！現在輪到 OS 當家作主！',
+                            'BIOS 把硬碟裡的 <strong>作業系統 (OS)</strong> 載入到記憶體 (RAM) 後就退居幕後了。試著點擊螢幕上的<strong>「檔案總管」、「開啟應用程式」、「硬體資源管理」</strong>——這些全都是 OS 的主要功能！'
+                        );
+                    } else if (chosenDevice === 'usb') {
+                        document.getElementById('stageStatusLabel').textContent = '✅ 階段 ④ 由 USB 開機成功：進入系統重灌安裝程式！';
+                        showMonitorView('usb');
+                        updateTeachingTip(
+                            'success',
+                            '🎯 成功從 USB 隨身碟開機！秒懂重灌電腦的原理！',
+                            '因為開機順序中 <strong>USB 排在前面</strong>（或是硬碟未接上），BIOS 就載入了隨身碟裡的系統安裝程式。這就是為什麼重灌電腦前，工程師都會先按 Del/F2 進 BIOS 改開機順序！'
+                        );
+                    }
+                }, 950);
+                state.bootTimers.push(t5);
+
+            }, 4300);
+            state.bootTimers.push(t4);
+        }
+
+        // 開機途中按 [Del] / [F2] 中斷開機並跳轉至 BIOS 設定公用程式
+        function interruptAndEnterBios() {
+            clearBootTimers();
+            state.isBooting = false;
+            playTone(1200, 90, 0);
+            switchTab('bios');
+        }
+
+        // 在作業系統桌面點擊體驗三大功能
+        function openOsApp(appType) {
+            const icon = document.getElementById('osWindowIcon');
+            const title = document.getElementById('osWindowTitle');
+            const body = document.getElementById('osWindowBody');
+
+            if (appType === 'files') {
+                icon.className = 'fa-solid fa-folder-open text-amber-300';
+                title.textContent = '檔案總管（作業系統功能：管理、檢視檔案和資料夾）';
+                body.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="p-2.5 rounded-xl bg-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-folder text-amber-400"></i>
+                            <span>資訊科技作業/</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-image text-emerald-400"></i>
+                            <span>班級合照.jpg</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 rounded-xl p-2.5 leading-relaxed">
+                        ✅ <strong>考題連結：</strong>「管理、檢視檔案和資料夾」是 <strong>作業系統 (OS)</strong> 的主要功能！BIOS 只負責開機檢測與引導，不管你的資料夾喔！
+                    </p>
+                `;
+            } else if (appType === 'browser') {
+                icon.className = 'fa-solid fa-compass text-cyan-300';
+                title.textContent = '應用程式視窗（作業系統功能：提供使用者操作介面 GUI）';
+                body.innerHTML = `
+                    <div class="p-2.5 rounded-xl bg-slate-800 flex items-center justify-between">
+                        <span class="text-xs text-slate-300">🌐 https://edu-tech-lab.tw</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">執行中</span>
+                    </div>
+                    <p class="text-xs text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 rounded-xl p-2.5 leading-relaxed">
+                        ✅ <strong>考題連結：</strong>「提供使用者操作介面（視窗圖形介面 GUI 或命令列）」並讓你能開啟瀏覽器、遊戲等應用軟體，是 <strong>作業系統 (OS)</strong> 的工作！
+                    </p>
+                `;
+            } else if (appType === 'taskmgr') {
+                icon.className = 'fa-solid fa-chart-pie text-emerald-300';
+                title.textContent = '工作管理員（作業系統功能：管理與分配硬體資源）';
+                body.innerHTML = `
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex justify-between"><span>CPU 運算資源分配</span><span class="text-emerald-300 font-bold">18% 使用中</span></div>
+                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="bg-emerald-400 h-full w-[18%]"></div></div>
+                        <div class="flex justify-between pt-1"><span>RAM 記憶體空間配置</span><span class="text-sky-300 font-bold">6.2 GB / 16 GB</span></div>
+                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div class="bg-sky-400 h-full w-[39%]"></div></div>
+                    </div>
+                    <p class="text-xs text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 rounded-xl p-2.5 leading-relaxed">
+                        ✅ <strong>考題連結：</strong>開機完成後，協調分配 CPU 時間、記憶體空間與印表機等「管理硬體資源」的工作，是由 <strong>作業系統 (OS)</strong> 負責統籌！
+                    </p>
+                `;
+            }
+        }
+
+        // 從 USB 重灌畫面一鍵模擬「修復/安裝系統到硬碟並把硬碟設回第一順位重開機」
+        function simulateInstallOsToSsd() {
+            setHardware('ssd', true);
+            state.bootOrder = ['ssd', 'usb'];
+            updateCurrentBootBadge();
+            renderBootOrderList();
+            pressPowerButton();
+        }
+
+        // ==========================================
+        // 5. 模組二：模擬 BIOS / UEFI 設定畫面邏輯
+        // ==========================================
+        function switchBiosSubTab(subId) {
+            const subs = ['main', 'boot', 'hw'];
+            subs.forEach(s => {
+                const panel = document.getElementById(`bios-sub-${s}`);
+                const btn = document.getElementById(`bios-tab-${s}`);
+                if (s === subId) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'px-4 py-1.5 rounded-t-lg font-bold text-sm transition bg-biosGray text-biosBlue';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'px-4 py-1.5 rounded-t-lg font-bold text-sm transition text-white hover:bg-white/15';
+                }
+            });
+
+            // 更新右側說明欄
+            const helpEl = document.getElementById('biosHelpText');
+            if (subId === 'main') {
+                helpEl.innerHTML = `
+                    <p><strong>【系統資訊 Main】</strong></p>
+                    <p>這裡顯示 BIOS 偵測到的底層硬體規格，以及由主機板 <strong>CMOS 電池</strong> 維持運作的系統時間。</p>
+                    <p>如果在模組一把硬碟拔掉，這裡就會即時顯示「未連接」喔！</p>
+                `;
+            } else if (subId === 'boot') {
+                helpEl.innerHTML = `
+                    <p><strong>【開機順序 Boot Order】★最常用功能！</strong></p>
+                    <p>BIOS 本身不是作業系統，它只負責「按順序找人交棒」。</p>
+                    <p>排在 <strong>第 [1] 順位</strong> 的裝置會最先被檢查。把 <strong>USB 隨身碟</strong> 調到第 1 順位並儲存重開機，就能進入隨身碟裡的重灌系統！</p>
+                `;
+            } else if (subId === 'hw') {
+                helpEl.innerHTML = `
+                    <p><strong>【硬體監控 Hardware Monitor】</strong></p>
+                    <p>BIOS 直接與主機板上的感測器溝通，即時監控 CPU 溫度、電壓與控制散熱風扇轉速，防止電腦過熱燒毀。</p>
+                `;
+            }
+        }
+
+        // 同步模組一的硬體狀態到 BIOS Main 畫面
+        function syncBiosMainHardwareInfo() {
+            const ramEl = document.getElementById('biosMainRamText');
+            const ssdEl = document.getElementById('biosMainSsdText');
+            const usbQuickBtn = document.getElementById('biosQuickUsbBtn');
+
+            if (state.ramOk) {
+                ramEl.textContent = '16384 MB (DDR5 正常)';
+                ramEl.className = 'font-bold text-emerald-300';
+            } else {
+                ramEl.textContent = '0 MB [異常：未偵測到記憶體！]';
+                ramEl.className = 'font-bold text-rose-300';
+            }
+
+            if (state.ssdOk) {
+                ssdEl.textContent = 'TechSSD 1TB [已連接]';
+                ssdEl.className = 'font-bold text-emerald-300';
+            } else {
+                ssdEl.textContent = 'None [未接上或損壞]';
+                ssdEl.className = 'font-bold text-amber-300';
+            }
+
+            if (usbQuickBtn) {
+                if (state.usbInserted) {
+                    usbQuickBtn.innerHTML = '<i class="fa-solid fa-check mr-1"></i>USB 重灌隨身碟已插入';
+                    usbQuickBtn.className = 'px-3 py-1.5 rounded bg-emerald-400 text-slate-950 font-bold text-xs transition';
+                } else {
+                    usbQuickBtn.innerHTML = '<i class="fa-brands fa-usb mr-1"></i>幫我插入 USB 重灌隨身碟';
+                    usbQuickBtn.className = 'px-3 py-1.5 rounded bg-purple-400 hover:bg-purple-300 text-slate-950 font-bold text-xs transition';
+                }
+            }
+        }
+
+        function quickInsertUsbFromBios() {
+            setHardware('usb', true);
+            playTone(1100, 80, 0);
+        }
+
+        // 渲染 BIOS 開機順序調整清單
+        function renderBootOrderList() {
+            const container = document.getElementById('bootOrderList');
+            if (!container) return;
+
+            container.innerHTML = '';
+            state.bootOrder.forEach((dev, index) => {
+                const isSsd = dev === 'ssd';
+                const statusTag = isSsd
+                    ? (state.ssdOk ? '<span class="text-emerald-300 text-xs">[已連接]</span>' : '<span class="text-rose-300 text-xs">[未接上]</span>')
+                    : (state.usbInserted ? '<span class="text-purple-200 text-xs">[已插入]</span>' : '<span class="text-slate-300 text-xs">[未插入]</span>');
+
+                const title = isSsd ? '硬碟 (SSD - Windows / 作業系統)' : 'USB 隨身碟 (系統重灌安裝碟)';
+                const icon = isSsd ? 'fa-hard-drive text-cyan-300' : 'fa-usb fa-brands text-purple-300';
+
+                const item = document.createElement('div');
+                item.className = `p-3.5 rounded-xl border-2 flex items-center justify-between gap-3 transition ${index === 0 ? 'bg-white/15 border-amber-300 shadow-md' : 'bg-black/30 border-white/25'}`;
+                item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="px-2.5 py-1 rounded bg-amber-300 text-slate-950 font-black text-xs sm:text-sm">第 ${index + 1} 順位</span>
+                        <i class="fa-solid ${icon} text-lg"></i>
+                        <div>
+                            <div class="font-bold text-xs sm:text-base text-white font-sans">${title}</div>
+                            <div class="font-sans">${statusTag}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0 font-sans">
+                        <button onclick="swapBootOrder()" ${index === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg font-bold text-xs transition ${index === 0 ? 'bg-white/10 text-white/30 cursor-not-allowed' : 'bg-amber-300 hover:bg-amber-200 text-slate-950'}">
+                            ▲ 上移
+                        </button>
+                        <button onclick="swapBootOrder()" ${index === 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg font-bold text-xs transition ${index === 1 ? 'bg-white/10 text-white/30 cursor-not-allowed' : 'bg-amber-300 hover:bg-amber-200 text-slate-950'}">
+                            ▼ 下移
+                        </button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+
+            updateCurrentBootBadge();
+        }
+
+        function swapBootOrder() {
+            state.bootOrder.reverse();
+            playTone(1050, 60, 0);
+            renderBootOrderList();
+        }
+
+        function updateCurrentBootBadge() {
+            const badge = document.getElementById('currentBootBadge');
+            if (state.bootOrder[0] === 'ssd') {
+                badge.textContent = '[1] 硬碟 (SSD - 作業系統)';
+                badge.className = 'px-3 py-1 rounded-lg bg-blue-500/20 border border-blue-400/40 text-blue-300 text-xs font-bold';
+            } else {
+                badge.textContent = '[1] USB 重灌隨身碟';
+                badge.className = 'px-3 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-purple-300 text-xs font-bold';
+            }
+        }
+
+        // BIOS 風扇轉速切換
+        function setFanMode(mode) {
+            state.fanMode = mode;
+            const icon = document.getElementById('fanSpinIcon');
+            const rpm = document.getElementById('fanRpmText');
+            const temp = document.getElementById('cpuTempText');
+
+            ['silent', 'normal', 'turbo'].forEach(m => {
+                const btn = document.getElementById(`fan-btn-${m}`);
+                if (m === mode) {
+                    btn.className = 'py-2.5 px-3 rounded-lg font-bold text-xs sm:text-sm border transition bg-amber-300 border-amber-200 text-slate-950';
+                } else {
+                    btn.className = 'py-2.5 px-3 rounded-lg font-bold text-xs sm:text-sm border transition bg-black/30 border-white/30 text-white hover:bg-white/10';
+                }
+            });
+
+            if (mode === 'silent') {
+                icon.className = 'fa-solid fa-fan text-3xl text-emerald-300 animate-spin-slow';
+                rpm.textContent = '850 RPM';
+                temp.textContent = '47°C';
+            } else if (mode === 'normal') {
+                icon.className = 'fa-solid fa-fan text-3xl text-cyan-300 animate-spin-normal';
+                rpm.textContent = '1,650 RPM';
+                temp.textContent = '42°C';
+            } else if (mode === 'turbo') {
+                icon.className = 'fa-solid fa-fan text-3xl text-amber-300 animate-spin-fast';
+                rpm.textContent = '3,200 RPM';
+                temp.textContent = '36°C';
+            }
+            playTone(950, 50, 0);
+        }
+
+        // 按下 F10 儲存設定並跳回模擬器重開機驗證！
+        function saveBiosAndReboot() {
+            playTone(1200, 90, 0);
+            switchTab('sim');
+            setTimeout(() => {
+                pressPowerButton();
+            }, 250);
+        }
+
+        // ==========================================
+        // 6. 模組三：生活化比喻折疊互動
+        // ==========================================
+        function toggleAnalogy(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // 7. 模組四：隨堂闖關小測驗 (5 題經典＋情境題)
+        // ==========================================
+        const quizQuestions = [
+            {
+                q: '1. 【經典會考/統測題】在電腦系統中，下列哪一項「不是」作業系統 (OS) 的主要功能？',
+                options: [
+                    '(A) 管理硬體資源（如分配 CPU 與記憶體）',
+                    '(B) 提供使用者操作介面（如桌面視窗或命令列）',
+                    '(C) 管理、檢視檔案和資料夾',
+                    '(D) 執行基本輸入/輸出系統 (BIOS)'
+                ],
+                answer: 3,
+                explanation: '正確答案是 (D)！順序剛好相反——按下電源後，是由主機板上的「BIOS 韌體」最先執行開機硬體檢測，接著才「由 BIOS 引導並載入作業系統」，而不是由作業系統去執行 BIOS 喔！'
+            },
+            {
+                q: '2. 【故障排查情境題】小明組裝電腦時不小心沒把記憶體 (RAM) 插緊，結果一按下電源鍵，螢幕全黑且主機板發出急促的「嗶－嗶－嗶！」警報聲。請問這時是誰發現故障並發出警告的？',
+                options: [
+                    '(A) Windows 作業系統的防毒軟體',
+                    '(B) 主機板上的 BIOS（正在執行 POST 開機自我測試）',
+                    '(C) 硬碟裡的檔案總管',
+                    '(D) 瀏覽器應用程式'
+                ],
+                answer: 1,
+                explanation: '正確答案是 (B)！一按下電源時作業系統根本還沒載入，是主機板上的 BIOS 執行 POST（開機自我測試）檢查出記憶體異常，並透過蜂鳴器發出嗶聲求救。'
+            },
+            {
+                q: '3. 【實務操作情境題】當電腦硬碟裡的系統中毒損壞，想改用「USB 系統安裝隨身碟」來重灌電腦時，開機瞬間應該按 Del 或 F2 進入哪裡修改「開機順序 (Boot Order)」？',
+                options: [
+                    '(A) 進入 BIOS / UEFI 設定畫面修改開機順序',
+                    '(B) 打開小畫家修改設定',
+                    '(C) 打開記事本輸入重灌指令',
+                    '(D) 拔掉主機板上的 CPU'
+                ],
+                answer: 0,
+                explanation: '正確答案是 (A)！BIOS 會依照「開機順序清單」尋找作業系統，因此進 BIOS 把 USB 隨身碟排到第 1 順位，電腦就會優先讀取隨身碟裡的重灌安裝程式！'
+            },
+            {
+                q: '4. 【日常應用情境題】當電腦已經順利開機進入桌面後，你在「檔案總管 / Finder」裡面新增了一個「資訊課報告」資料夾，並把照片複製進去。請問這項工作是由誰負責？',
+                options: [
+                    '(A) BIOS 韌體',
+                    '(B) CMOS 水銀電池',
+                    '(C) 作業系統 (Operating System)',
+                    '(D) 電源供應器'
+                ],
+                answer: 2,
+                explanation: '正確答案是 (C)！開機完成交棒後，舉凡檔案與資料夾的存取管理、視窗操作介面以及硬體資源調度，全部都是「作業系統 (OS)」負責的工作。'
+            },
+            {
+                q: '5. 【硬體結構觀念題】為什麼把電腦裡的硬碟 (SSD/HDD) 完全拔掉後，按下電源鍵依然能看到開機檢測畫面並進入 BIOS 設定介面？BIOS 到底儲存在哪裡？',
+                options: [
+                    '(A) 儲存在雲端硬碟裡',
+                    '(B) 儲存在主機板上的 ROM / 快閃記憶體 (Flash Memory) 晶片中',
+                    '(C) 儲存在滑鼠裡面',
+                    '(D) 儲存在螢幕的電源線裡'
+                ],
+                answer: 1,
+                explanation: '正確答案是 (B)！BIOS 是直接燒錄在主機板 ROM / 快閃記憶體晶片中的「韌體」，不依賴硬碟存在；而作業系統 (Windows/macOS) 則是安裝在硬碟裡。'
+            }
+        ];
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((item, qIdx) => {
+                const userChoice = state.quizAnswers[qIdx];
+                const isAnswered = userChoice !== undefined;
+                const isCorrect = userChoice === item.answer;
+
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4 shadow-lg';
+
+                let optionsHtml = '';
+                item.options.forEach((optText, optIdx) => {
+                    let btnStyle = 'bg-slate-950/80 hover:bg-slate-800 border-slate-700 text-slate-200';
+                    let iconHtml = '<span class="w-5 h-5 rounded-full border border-slate-500 inline-block shrink-0"></span>';
+
+                    if (isAnswered) {
+                        if (optIdx === item.answer) {
+                            btnStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
+                            iconHtml = '<i class="fa-solid fa-circle-check text-emerald-400 text-lg shrink-0"></i>';
+                        } else if (optIdx === userChoice && !isCorrect) {
+                            btnStyle = 'bg-rose-500/20 border-rose-500 text-rose-200';
+                            iconHtml = '<i class="fa-solid fa-circle-xmark text-rose-400 text-lg shrink-0"></i>';
+                        } else {
+                            btnStyle = 'bg-slate-950/40 border-slate-800 text-slate-500 opacity-70';
+                        }
+                    }
+
+                    optionsHtml += `
+                        <button onclick="selectQuizAnswer(${qIdx}, ${optIdx})" ${isAnswered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-xl border transition flex items-center gap-3 text-xs sm:text-sm ${btnStyle}">
+                            ${iconHtml}
+                            <span>${optText}</span>
+                        </button>
+                    `;
+                });
+
+                const explanationHtml = isAnswered ? `
+                    <div class="p-4 rounded-xl text-xs sm:text-sm leading-relaxed border ${isCorrect ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200' : 'bg-rose-950/40 border-rose-500/50 text-rose-200'}">
+                        <div class="font-black mb-1">${isCorrect ? '🎉 答對了！觀念超清楚 (+20分)' : '💡 差一點點！來看看正確解析：'}</div>
+                        <p class="text-slate-200">${item.explanation}</p>
+                    </div>
+                ` : '';
+
+                card.innerHTML = `
+                    <h3 class="font-bold text-sm sm:text-base text-white leading-relaxed">${item.q}</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        ${optionsHtml}
+                    </div>
+                    ${explanationHtml}
+                `;
+                container.appendChild(card);
+            });
+
+            updateQuizScoreBoard();
+        }
+
+        function selectQuizAnswer(qIdx, optIdx) {
+            if (state.quizAnswers[qIdx] !== undefined) return;
+            state.quizAnswers[qIdx] = optIdx;
+
+            const isCorrect = optIdx === quizQuestions[qIdx].answer;
+            if (isCorrect) {
+                playTone(1046, 100, 0);
+                playTone(1318, 140, 110);
+            } else {
+                playTone(440, 220, 0);
+            }
+
+            renderQuiz();
+        }
+
+        function updateQuizScoreBoard() {
+            const answeredCount = Object.keys(state.quizAnswers).length;
+            let score = 0;
+            Object.entries(state.quizAnswers).forEach(([qIdx, ans]) => {
+                if (ans === quizQuestions[qIdx].answer) score += 20;
+            });
+
+            document.getElementById('quizScoreText').textContent = score;
+            document.getElementById('quizProgressText').textContent = answeredCount;
+
+            const banner = document.getElementById('quizSummaryBanner');
+            if (answeredCount === quizQuestions.length) {
+                banner.classList.remove('hidden');
+                const emoji = document.getElementById('quizFinalEmoji');
+                const title = document.getElementById('quizFinalTitle');
+                const desc = document.getElementById('quizFinalDesc');
+
+                if (score === 100) {
+                    emoji.textContent = '🏆';
+                    title.textContent = '太強啦！100 分滿分通關！';
+                    desc.textContent = '你已經徹底搞懂 BIOS（韌體）與作業系統（OS）的分工、開機自我測試 (POST) 與開機順序的原理了！';
+                } else if (score >= 60) {
+                    emoji.textContent = '👍';
+                    title.textContent = `表現很棒！總分 ${score} 分！`;
+                    desc.textContent = '大部分核心觀念都掌握囉！可以看一下答錯題目的詳解，再挑戰一次衝刺 100 分！';
+                } else {
+                    emoji.textContent = '💪';
+                    title.textContent = `完成挑戰！總分 ${score} 分`;
+                    desc.textContent = '別氣餒！建議回到「1. 開機實境模擬」與「3. BIOS vs. 作業系統比較表」動手玩一次，馬上就能秒懂拿滿分！';
+                }
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function resetQuiz() {
+            state.quizAnswers = {};
+            renderQuiz();
+        }
+
+        // ==========================================
+        // 8. 即時時鐘與頁面初始化
+        // ==========================================
+        function updateClocks() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            const timeStr = now.toTimeString().split(' ')[0];
+            const biosClock = document.getElementById('biosLiveClock');
+            const osClock = document.getElementById('osClock');
+
+            if (biosClock) biosClock.textContent = `${dateStr} ${timeStr}`;
+            if (osClock) osClock.textContent = timeStr.slice(0, 5);
+        }
+
+        window.onload = function () {
+            updateClocks();
+            setInterval(updateClocks, 1000);
+            syncBiosMainHardwareInfo();
+            renderBootOrderList();
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
