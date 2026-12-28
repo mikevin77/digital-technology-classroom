@@ -96,7 +96,7 @@
                     <span class="text-3xl">🎯</span>
                     <div>
                         <div class="text-xs font-bold uppercase tracking-wider text-blue-200">教學核心觀念</div>
-                        <p class="text-base sm:text-lg font-black">點擊左側任一種程式語言，觀察它如何經過翻譯程式，最終都走向「機器語言 (0 與 1) ➔ CPU 執行」！</p>
+                        <p class="text-base sm:text-lg font-black">點擊左側任一種程式語言，觀察它如何經過翻譯或執行環境，最後由 CPU 執行機器指令！</p>
                     </div>
                 </div>
             </div>
@@ -148,7 +148,7 @@
                                     <div class="font-black text-slate-900 text-base">程序導向語言</div>
                                     <div class="text-xs font-bold text-slate-500 mt-0.5">第 3 代 (3GL)・代表：C、BASIC、Pascal</div>
                                 </div>
-                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700">編譯/直譯</span>
+                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700">依語言而異</span>
                             </button>
 
                             <button onclick="selectLanguage('oop')" id="lang-btn-oop" class="lang-btn w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 transition-all flex items-center justify-between">
@@ -156,7 +156,7 @@
                                     <div class="font-black text-slate-900 text-base">物件導向語言</div>
                                     <div class="text-xs font-bold text-slate-500 mt-0.5">第 3 代 (3GL)・代表：C++、Java、Python、VB</div>
                                 </div>
-                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700">編譯/直譯</span>
+                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700">依語言而異</span>
                             </button>
 
                             <button onclick="selectLanguage('query')" id="lang-btn-query" class="lang-btn w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 transition-all flex items-center justify-between">
@@ -164,7 +164,7 @@
                                     <div class="font-black text-slate-900 text-base">查詢語言 (非程序導向)</div>
                                     <div class="text-xs font-bold text-slate-500 mt-0.5">第 4 代 (4GL)・代表：SQL、QBE</div>
                                 </div>
-                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">編譯/直譯</span>
+                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">依語言而異</span>
                             </button>
 
                             <button onclick="selectLanguage('ai')" id="lang-btn-ai" class="lang-btn w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 transition-all flex items-center justify-between">
@@ -172,7 +172,7 @@
                                     <div class="font-black text-slate-900 text-base">人工智慧語言</div>
                                     <div class="text-xs font-bold text-slate-500 mt-0.5">第 5 代 (5GL)・代表：Prolog、LISP</div>
                                 </div>
-                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700">編譯/直譯</span>
+                                <span class="text-xs font-black px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700">依語言而異</span>
                             </button>
                         </div>
                     </div>
@@ -230,7 +230,7 @@
                         <!-- CPU 執行條 -->
                         <div class="mt-4 bg-slate-900 text-white rounded-xl p-3.5 flex items-center justify-center gap-3">
                             <span class="text-emerald-400 font-black text-lg">➔</span>
-                            <span class="font-black text-base tracking-wide">送入 CPU（中央處理器）直接執行！</span>
+                            <span class="font-black text-base tracking-wide">CPU（中央處理器）執行底層機器指令！</span>
                         </div>
                     </div>
 
@@ -257,10 +257,56 @@
                     </div>
                 </div>
             </div>
+
+            <!-- 高階語言翻譯分類與統測比較 -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-5">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900">高階語言：編譯式還是直譯式？</h2>
+                    <p class="text-slate-600 mt-2">語言的世代／程式設計方式與翻譯方式是不同的分類。C 和 Python 都是高階語言，但常見的執行流程不同。</p>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-slate-200" tabindex="0" aria-label="高階語言分類表">
+                    <table class="w-full text-left text-sm sm:text-base min-w-[560px]">
+                        <thead class="bg-slate-900 text-white"><tr><th class="p-3">語言</th><th class="p-3">課本考試分類</th><th class="p-3">實際常見的執行方式</th></tr></thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr class="bg-blue-50"><th class="p-3">C、C++</th><td class="p-3 font-bold text-blue-800">編譯式</td><td class="p-3">原始碼 → 目的碼 → 連結成執行檔 → 執行。</td></tr>
+                            <tr><th class="p-3">Java、C#</th><td class="p-3 font-bold text-blue-800">編譯式（課本註明混合方式）</td><td class="p-3">先編譯成 Java bytecode 或 CIL，JVM／.NET 執行環境再直譯或即時編譯（JIT）；C# 通常使用 JIT，也可 AOT。</td></tr>
+                            <tr class="bg-teal-50"><th class="p-3">Python</th><td class="p-3 font-bold text-teal-800">直譯式</td><td class="p-3">常見 CPython 先將原始碼編譯為位元組碼，再交給 Python 虛擬機執行，並非真的逐行讀取原始碼。</td></tr>
+                            <tr><th class="p-3">JavaScript、PHP</th><td class="p-3 font-bold text-teal-800">直譯式</td><td class="p-3">由引擎執行；現代引擎可能使用位元組碼與 JIT。</td></tr>
+                            <tr><th class="p-3">HTML</th><td class="p-3">課本表 3-1.8 列在直譯式範例</td><td class="p-3 font-bold">實際是標記語言，描述網頁結構，由瀏覽器解析；不是一般程式語言。</td></tr>
+                            <tr class="bg-slate-50"><th class="p-3">BASIC、Pascal、VB、SQL、QBE、LISP、Prolog</th><td class="p-3">不在本頁課本表的範例中</td><td class="p-3">取決於版本及實作。SQL 由資料庫引擎解析、最佳化並執行，不宜一律套用編譯／直譯二分法。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="bg-amber-50 rounded-xl p-4 border-l-4 border-amber-500 text-amber-950"><strong>考試記憶：</strong> C、C++、Java、C# → 編譯式；Python、JavaScript、PHP → 直譯式。Java、C# 要記得中間碼與執行環境。真實技術的分類取決於實作，不是語言本身永遠固定。</div>
+                <h3 class="text-xl font-black">編譯器與直譯器比較</h3>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div class="rounded-xl bg-blue-50 border border-blue-200 p-4"><h4 class="font-black text-blue-800">編譯器 Compiler</h4><div class="mt-3 flex flex-wrap items-center gap-2 text-sm font-bold"><span class="bg-white rounded-lg p-2">原始碼</span> → <span class="bg-blue-700 text-white rounded-lg p-2">編譯</span> → <span class="bg-white rounded-lg p-2">目的碼</span> → <span class="bg-white rounded-lg p-2">連結／執行檔</span> → 執行</div><p class="mt-3 text-sm">先翻譯再執行；未修改程式通常可重複執行原本的執行檔。</p></div>
+                    <div class="rounded-xl bg-teal-50 border border-teal-200 p-4"><h4 class="font-black text-teal-800">直譯器 Interpreter</h4><div class="mt-3 flex flex-wrap items-center gap-2 text-sm font-bold"><span class="bg-white rounded-lg p-2">原始碼</span> → <span class="bg-teal-700 text-white rounded-lg p-2">翻譯並執行指令</span> → <span class="bg-white rounded-lg p-2">結果</span></div><p class="mt-3 text-sm">傳統教學模型：邊翻譯邊執行，每次執行都需要直譯環境。</p></div>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-slate-200" tabindex="0" aria-label="編譯器直譯器比較表">
+                    <table class="w-full text-left text-sm sm:text-base min-w-[480px]">
+                        <thead class="bg-slate-900 text-white"><tr><th class="p-3">比較項目</th><th class="p-3">編譯器</th><th class="p-3">直譯器（傳統模型）</th></tr></thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr><th class="p-3">翻譯時機</th><td class="p-3">先整體翻譯，再執行</td><td class="p-3">逐一翻譯並執行</td></tr>
+                            <tr class="bg-slate-50"><th class="p-3">產生目的檔</th><td class="p-3">通常產生目的碼，可再連結</td><td class="p-3">通常不產生獨立的原生執行檔</td></tr>
+                            <tr><th class="p-3">重複執行</th><td class="p-3">未修改通常不須重新編譯</td><td class="p-3">須再次透過執行環境</td></tr>
+                            <tr class="bg-slate-50"><th class="p-3">執行效率</th><td class="p-3">通常較快</td><td class="p-3">通常較慢（非絕對）</td></tr>
+                            <tr><th class="p-3">語法錯誤</th><td class="p-3">編譯失敗，本次不產生新的執行檔</td><td class="p-3">傳統模型遇錯停止，較易逐步觀察</td></tr>
+                            <tr class="bg-slate-50"><th class="p-3">代表</th><td class="p-3">C、C++</td><td class="p-3">Python、PHP（課本分類）</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-sm text-slate-600"><strong>目的碼 ≠ 執行檔：</strong>以 C 為例，目的檔（如 .o／.obj）通常需由連結器整合成可執行檔（Windows 常見 .exe）。編譯器也可能產生中間碼；CPU 直接執行的是機器指令。實務中 Python 語法錯誤可能在開始執行前被發現。</p>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="switchTab('simulator'); selectSimPath('high')" class="bg-blue-600 text-white font-bold rounded-xl px-4 py-2">觀看 C 編譯流程 →</button>
+                    <button onclick="switchTab('simulator'); selectSimPath('interpreted')" class="bg-teal-700 text-white font-bold rounded-xl px-4 py-2">觀看 Python 執行流程 →</button>
+                </div>
+                <p class="text-xs text-slate-500">教材依據：數位科技概論（上）p.164 延伸學習、表 3-1.8；滿分總複習 A5-6 程式的翻譯；隨堂手札 B-18 第3題。實務說明為補充。</p>
+            </div>
         </section>
 
         <!-- ========================================== -->
-        <!-- 分頁二：「萬法歸宗」翻譯模擬器 (三條獨立路徑) -->
+        <!-- 分頁二：「萬法歸宗」翻譯模擬器 (四條獨立路徑) -->
         <!-- ========================================== -->
         <section id="section-simulator" class="hidden animate-fade-in space-y-6">
             <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
@@ -269,7 +315,7 @@
                     <div>
                         <h2 class="text-2xl font-black text-slate-900">「萬法歸宗」翻譯模擬器</h2>
                         <p class="text-slate-600 font-medium mt-1">
-                            切換下方三條獨立路徑，以 <code class="bg-slate-100 px-2 py-0.5 rounded font-mono-code text-blue-700 font-bold">a = 3 + 5</code> 為例，觀察各語言如何透過對應翻譯程式，最終都匯聚到機器語言與 CPU 執行。
+                            切換下方四條獨立路徑，以 <code class="bg-slate-100 px-2 py-0.5 rounded font-mono-code text-blue-700 font-bold">a = 3 + 5</code> 為例，觀察各語言如何透過對應翻譯程式，最終都匯聚到機器語言與 CPU 執行。
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-2 shrink-0">
@@ -288,20 +334,27 @@
                     </div>
                 </div>
 
-                <!-- 三條獨立路徑切換按鈕 -->
-                <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+                <!-- 四條獨立路徑切換按鈕 -->
+                <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                     <button onclick="selectSimPath('high')" id="sim-path-high" class="sim-path-btn p-4 rounded-xl border-2 text-left transition-all flex items-center justify-between">
                         <div>
                             <div class="text-xs font-black uppercase tracking-wider text-blue-600">路徑 1（4 步驟）</div>
-                            <div class="text-lg font-black text-slate-900 mt-0.5">高階語言（如 C / Python）</div>
-                            <div class="text-xs font-bold text-slate-500 mt-0.5">經「編譯／直譯程式」➔ 機器語言</div>
+                            <div class="text-lg font-black text-slate-900 mt-0.5">高階語言（C）</div>
+                            <div class="text-xs font-bold text-slate-500 mt-0.5">先編譯 ➔ 目的碼 ➔ 連結與執行</div>
                         </div>
                         <span class="text-2xl">💻</span>
                     </button>
 
+                    <button onclick="selectSimPath('interpreted')" id="sim-path-interpreted" class="sim-path-btn p-4 rounded-xl border-2 text-left transition-all flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-black uppercase tracking-wider text-teal-700">路徑 2（4 步驟）</div>
+                            <div class="text-lg font-black text-slate-900 mt-0.5">高階語言（Python）</div>
+                            <div class="text-xs font-bold text-slate-500 mt-0.5">位元組碼 ➔ 直譯執行</div>
+                        </div><span class="text-2xl">🐍</span>
+                    </button>
                     <button onclick="selectSimPath('assembly')" id="sim-path-assembly" class="sim-path-btn p-4 rounded-xl border-2 text-left transition-all flex items-center justify-between">
                         <div>
-                            <div class="text-xs font-black uppercase tracking-wider text-amber-600">路徑 2（4 步驟）</div>
+                            <div class="text-xs font-black uppercase tracking-wider text-amber-600">路徑 3（4 步驟）</div>
                             <div class="text-lg font-black text-slate-900 mt-0.5">組合語言（助記符號）</div>
                             <div class="text-xs font-bold text-slate-500 mt-0.5">經「組譯程式」➔ 機器語言</div>
                         </div>
@@ -310,7 +363,7 @@
 
                     <button onclick="selectSimPath('machine')" id="sim-path-machine" class="sim-path-btn p-4 rounded-xl border-2 text-left transition-all flex items-center justify-between">
                         <div>
-                            <div class="text-xs font-black uppercase tracking-wider text-emerald-600">路徑 3（3 步驟）</div>
+                            <div class="text-xs font-black uppercase tracking-wider text-emerald-600">路徑 4（3 步驟）</div>
                             <div class="text-lg font-black text-slate-900 mt-0.5">機器語言（0 與 1）</div>
                             <div class="text-xs font-bold text-slate-500 mt-0.5">「不需翻譯」➔ CPU 直接執行</div>
                         </div>
@@ -333,6 +386,35 @@
                     </p>
                 </div>
             </div>
+
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-5" id="translation-lab">
+                <div>
+                    <h2 class="text-2xl font-black">翻譯實驗室：第三行發生錯誤會怎樣？</h2>
+                    <p class="text-slate-600 mt-2">使用同一組虛擬指令，分別操作編譯器和直譯器。先猜猜前兩行會不會輸出，再按按鈕驗證。</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 bg-amber-50 rounded-xl p-4">
+                    <label class="flex items-center gap-2 font-bold cursor-pointer"><input id="lab-error" type="checkbox" class="w-5 h-5 accent-rose-600" checked onchange="resetTranslationLab()"> 第 3 行加入錯誤指令</label>
+                    <button onclick="resetTranslationLab()" class="rounded-lg bg-white border border-slate-300 px-3 py-2 font-bold">重新實驗</button>
+                </div>
+                <div class="rounded-xl bg-slate-900 p-4 font-mono-code text-white space-y-1">
+                    <div>1　輸出 10</div><div>2　輸出 20</div><div id="lab-line3" class="text-rose-300">3　錯誤指令</div><div>4　輸出 40</div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="rounded-2xl border-2 border-blue-200 bg-blue-50 p-4 sm:p-5 space-y-3">
+                        <h3 class="text-lg font-black text-blue-900">編譯器 Compiler</h3>
+                        <p class="text-sm text-slate-700">先檢查完整程式，再產生可執行檔。</p>
+                        <button id="lab-c-button" onclick="labCompileStep()" class="w-full bg-blue-700 text-white rounded-xl p-3 font-bold disabled:opacity-50 disabled:cursor-not-allowed">開始編譯</button>
+                        <div class="bg-slate-900 text-white rounded-xl p-4 min-h-[160px]"><div class="text-xs text-slate-300 font-bold mb-2">編譯狀態／輸出</div><pre id="lab-c-output" aria-live="polite" class="whitespace-pre-wrap text-sm leading-relaxed">等待編譯...</pre></div>
+                    </div>
+                    <div class="rounded-2xl border-2 border-teal-200 bg-teal-50 p-4 sm:p-5 space-y-3">
+                        <h3 class="text-lg font-black text-teal-900">直譯器 Interpreter</h3>
+                        <p class="text-sm text-slate-700">課本模型：翻譯一行，就執行一行。</p>
+                        <button id="lab-i-button" onclick="labInterpretStep()" class="w-full bg-teal-700 text-white rounded-xl p-3 font-bold disabled:opacity-50 disabled:cursor-not-allowed">執行第 1 行</button>
+                        <div class="bg-slate-900 text-white rounded-xl p-4 min-h-[160px]"><div class="text-xs text-slate-300 font-bold mb-2">執行狀態／輸出</div><pre id="lab-i-output" aria-live="polite" class="whitespace-pre-wrap text-sm leading-relaxed">等待執行...</pre></div>
+                    </div>
+                </div>
+                <div class="border-l-4 border-amber-500 bg-amber-50 rounded-r-xl p-4 text-sm text-amber-950"><strong>注意：</strong>本實驗是課本的簡化教學模型，使用虛擬指令，不是真實 C 或 Python。CPython 在執行前會解析整份程式，語法錯誤可能使前面各行都不執行；若是執行階段錯誤，則可能保留之前的輸出。</div>
+            </div>
         </section>
 
         <!-- ========================================== -->
@@ -349,7 +431,7 @@
                     <div class="flex items-center gap-4">
                         <div class="text-right">
                             <div class="text-xs text-slate-400 font-bold">目前進度</div>
-                            <div id="quiz-progress" class="text-lg font-black text-blue-400">第 1 / 5 題</div>
+                            <div id="quiz-progress" class="text-lg font-black text-blue-400">第 1 / 7 題</div>
                         </div>
                         <div class="bg-slate-800 px-4 py-2 rounded-xl text-center">
                             <div class="text-xs text-slate-400 font-bold">得分</div>
@@ -391,7 +473,7 @@
                     <div class="text-6xl">🏆</div>
                     <h3 class="text-3xl font-black text-slate-900">隨堂測驗完成！</h3>
                     <p class="text-xl font-bold text-slate-600">
-                        本次答對題數：<span id="final-score" class="text-blue-600 text-3xl font-black mx-1">0</span> / 5 題
+                        本次答對題數：<span id="final-score" class="text-blue-600 text-3xl font-black mx-1">0</span> / <span id="final-total">7</span> 題
                     </p>
                     <p id="final-comment" class="text-base font-bold text-emerald-700 bg-emerald-50 inline-block px-5 py-2.5 rounded-xl"></p>
                     <div class="pt-4">
@@ -407,7 +489,7 @@
 
     <!-- 頁尾 -->
     <footer class="bg-white border-t border-slate-200 py-4 text-center text-sm text-slate-500 font-medium mt-auto">
-        高職計算機概論互動教學工具・核心觀念：不論高階或低階語言，最終皆須轉為「機器語言 (0與1)」由 CPU 執行
+        高職計算機概論互動教學工具・核心觀念：不論高階或低階語言，最終皆由 CPU 執行機器指令（可能是執行環境本身的指令）
     </footer>
 
     <!-- JavaScript 互動邏輯 -->
@@ -422,6 +504,7 @@
                 simInterval = null;
             }
 
+            window.scrollTo(0, 0);
             const sections = ['diagram', 'simulator', 'quiz'];
             sections.forEach(sec => {
                 const sectionEl = document.getElementById(`section-${sec}`);
@@ -450,7 +533,7 @@
                 translator: '不需翻譯程式',
                 translatorBoxClass: 'border-emerald-500 bg-emerald-50',
                 examples: '0 與 1 二進位碼',
-                desc: '完全由 0 與 1 構成的指令碼，是電腦硬體（CPU）唯一能直接看懂並執行的語言。執行速度最快，但人類極難撰寫與除錯，且高度依賴特定硬體架構（可攜性最低）。',
+                desc: '完全由 0 與 1 構成的指令碼，是電腦硬體（CPU）唯一能直接看懂並執行的語言。不需額外語言翻譯，但人類極難撰寫與除錯，且高度依賴特定硬體架構（可攜性最低）。',
                 examTip: '統測常考觀念：① 低階語言包含「機器語言」與「組合語言」兩者。② 機器語言是所有其他語言翻譯後的「最終歸宿」，也是唯一不需翻譯即可執行的語言。',
                 activeBtnClass: 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200'
             },
@@ -471,10 +554,10 @@
                 fullTitle: '程序導向語言 (Procedural)',
                 categoryBadge: '高階語言・第 3 代 (3GL)',
                 badgeClass: 'bg-blue-100 text-blue-800',
-                translator: '編譯程式 / 直譯程式',
+                translator: '依語言及實作而異',
                 translatorBoxClass: 'border-blue-500 bg-blue-50',
                 examples: 'C、BASIC、Pascal、FORTRAN',
-                desc: '採用接近人類自然語言與數學算式的語法，以「步驟與副程式（函數）」為核心來解決問題。可攜性高、易於維護，須經編譯程式（如 C）或直譯程式（如 BASIC）翻譯成機器語言執行。',
+                desc: '採用接近人類自然語言與數學算式的語法，以「步驟與副程式（函數）」為核心來解決問題。可攜性高、易於維護，C 通常先編譯；BASIC 有直譯式與編譯式實作，Pascal 通常使用編譯器。',
                 examTip: 'C 語言常被拿來當作陷阱題：雖然 C 語言可以操作記憶體指標、效能極高，但在統測分類中它明確屬於「第三代高階語言」，透過「編譯程式 (Compiler)」翻譯！',
                 activeBtnClass: 'border-blue-500 bg-blue-50 ring-2 ring-blue-200'
             },
@@ -483,10 +566,10 @@
                 fullTitle: '物件導向語言 (OOP)',
                 categoryBadge: '高階語言・第 3 代 (3GL)',
                 badgeClass: 'bg-blue-100 text-blue-800',
-                translator: '編譯程式 / 直譯程式',
+                translator: '依語言及實作而異',
                 translatorBoxClass: 'border-blue-500 bg-blue-50',
                 examples: 'C++、Java、Python、VB、C#',
-                desc: '將資料與操作資料的方法封裝成「物件」，具備封裝、繼承、多型三大特性，大幅提升大型軟體的開發效率與程式碼重複使用率。',
+                desc: '將資料與操作資料的方法封裝成「物件」，具備封裝、繼承、多型三大特性，大幅提升大型軟體的開發效率與程式碼重複使用率。C++ 常見原生編譯；Java、C# 先編譯中間碼；Python 常見位元組碼直譯執行。',
                 examTip: '世代分類補充：部分舊講義會將物件導向歸類在第四代，但目前主流統測計概課本皆將 C++、Java、Python 歸類為「第三代高階語言 (3GL)」，第四代則以 SQL 等查詢語言為主。',
                 activeBtnClass: 'border-blue-500 bg-blue-50 ring-2 ring-blue-200'
             },
@@ -495,7 +578,7 @@
                 fullTitle: '查詢語言 / 非程序導向 (4GL)',
                 categoryBadge: '高階語言・第 4 代 (4GL)',
                 badgeClass: 'bg-indigo-100 text-indigo-800',
-                translator: '編譯程式 / 直譯程式',
+                translator: '資料庫引擎解析與執行',
                 translatorBoxClass: 'border-indigo-500 bg-indigo-50',
                 examples: 'SQL、QBE',
                 desc: '使用者只需描述「想要什麼結果」，而不需詳述「一步一步怎麼做」（非程序導向），大幅降低開發門檻，最常見於關聯式資料庫的資料查詢與管理。',
@@ -507,7 +590,7 @@
                 fullTitle: '人工智慧語言 (5GL)',
                 categoryBadge: '高階語言・第 5 代 (5GL)',
                 badgeClass: 'bg-purple-100 text-purple-800',
-                translator: '編譯程式 / 直譯程式',
+                translator: '依語言及實作而異',
                 translatorBoxClass: 'border-purple-500 bg-purple-50',
                 examples: 'Prolog、LISP (現代 AI 常用 Python、R)',
                 desc: '專為邏輯推論、知識表達與專家系統所設計的語言，讓電腦能依據規則與限制條件自行推導出解答。',
@@ -550,71 +633,21 @@
         }
 
         // ==========================================
-        // 3. 「萬法歸宗」翻譯模擬器邏輯 (三條獨立路徑)
+        // 3. 「萬法歸宗」翻譯模擬器邏輯 (四條獨立路徑)
         // ==========================================
         let currentSimPath = 'high';
         let currentSimStep = 1;
         let simInterval = null;
 
         const simPaths = {
-            high: {
-                activeBtnClass: 'border-blue-600 bg-blue-50 ring-2 ring-blue-200',
-                badgeBg: 'bg-blue-600',
-                gridCols: 'md:grid-cols-4',
-                steps: [
-                    {
-                        stepTag: 'STEP 1',
-                        tagBg: 'bg-blue-600',
-                        subTag: '人類最易讀',
-                        subTagColor: 'text-blue-700',
-                        title: '高階語言原始碼',
-                        codeHtml: `<div class="bg-slate-900 text-emerald-400 font-mono-code p-4 rounded-xl text-lg font-bold shadow-inner">a = 3 + 5;</div>`,
-                        desc: '工程師使用接近人類數學與英文的語法撰寫程式，但電腦硬體完全看不懂。',
-                        explanation: '【高階語言路徑 - 步驟 1】寫下 a = 3 + 5;，對人類非常直覺，但 CPU 無法直接理解英文字母與數學符號。'
-                    },
-                    {
-                        stepTag: 'STEP 2',
-                        tagBg: 'bg-indigo-600',
-                        subTag: '高階專屬翻譯',
-                        subTagColor: 'text-indigo-700',
-                        title: '編譯程式 / 直譯程式',
-                        codeHtml: `<div class="bg-indigo-950 text-indigo-200 p-4 rounded-xl text-center shadow-inner space-y-1">
-                            <div class="text-base font-black text-white">Compiler / Interpreter</div>
-                            <div class="text-xs font-bold text-indigo-300">直接翻譯成機器碼（不經組譯程式）</div>
-                        </div>`,
-                        desc: '高階語言對應「編譯程式 (如 C)」或「直譯程式 (如 Python)」，負責將原始碼轉為機器語言。',
-                        explanation: '【高階語言路徑 - 步驟 2】透過「編譯程式或直譯程式」直接進行翻譯。注意：統測觀念中高階語言不需經過組譯程式！'
-                    },
-                    {
-                        stepTag: 'STEP 3',
-                        tagBg: 'bg-emerald-600',
-                        subTag: '萬法歸宗',
-                        subTagColor: 'text-emerald-700',
-                        title: '機器語言 (0 與 1)',
-                        codeHtml: `<div class="bg-slate-900 text-cyan-300 font-mono-code p-4 rounded-xl text-xs font-bold shadow-inner space-y-1.5 leading-relaxed">
-                            <div>10111000 00000011</div>
-                            <div>00000101 00000101</div>
-                            <div>10100011 00010000</div>
-                        </div>`,
-                        desc: '翻譯完成！所有指令最終都化為一連串 0 與 1 的二進位機器碼。',
-                        explanation: '【高階語言路徑 - 步驟 3】翻譯結果化為 0 與 1 的機器語言，這是電腦唯一能直接讀懂的語言。'
-                    },
-                    {
-                        stepTag: 'STEP 4',
-                        tagBg: 'bg-purple-600',
-                        subTag: '硬體直接運算',
-                        subTagColor: 'text-purple-700',
-                        title: 'CPU 執行結果',
-                        codeHtml: `<div class="bg-purple-950 text-white font-mono-code p-4 rounded-xl text-center shadow-inner">
-                            <div class="text-xs text-purple-300 mb-1">ALU 算術邏輯單元</div>
-                            <div class="text-2xl font-black text-emerald-400">a = 8</div>
-                            <div class="text-xs text-purple-200 mt-1">(00001000₂)</div>
-                        </div>`,
-                        desc: 'CPU 讀取機器語言，透過 ALU 完成加法運算並將結果 8 存入記憶體。',
-                        explanation: '【高階語言路徑 - 步驟 4】CPU 執行 0 與 1 機器碼，算出 a = 8 (二進位 00001000₂) 並存入記憶體，任務完成！'
-                    }
-                ]
-            },
+            high: {activeBtnClass:'border-blue-600 bg-blue-50 ring-2 ring-blue-200',badgeBg:'bg-blue-600',gridCols:'sm:grid-cols-2 xl:grid-cols-4',steps:[{stepTag:'STEP 1',tagBg:'bg-blue-600',subTag:'原始碼',subTagColor:'text-slate-700',title:'C 原始碼',codeHtml:`<div class="bg-slate-900 text-emerald-300 font-mono-code p-4 rounded-xl text-sm font-bold shadow-inner break-words">int a = 3 + 5;</div>`,desc:'使用 C 語言撰寫，CPU 無法直接執行原始碼。',explanation:'步驟 1：撰寫 C 原始碼。這是一段程式片段。'},
+{stepTag:'STEP 2',tagBg:'bg-indigo-600',subTag:'先翻譯',subTagColor:'text-slate-700',title:'編譯器 Compiler',codeHtml:`<div class="bg-slate-900 text-emerald-300 font-mono-code p-4 rounded-xl text-sm font-bold shadow-inner break-words">source.c → source.o</div>`,desc:'編譯成目的碼，編譯器工具鏈可能包含組譯器。',explanation:'步驟 2：整體編譯，若有語法錯誤通常無法產生本次新的目的檔。'},
+{stepTag:'STEP 3',tagBg:'bg-emerald-600',subTag:'產生執行檔',subTagColor:'text-slate-700',title:'連結器 Linker',codeHtml:`<div class="bg-slate-900 text-emerald-300 font-mono-code p-4 rounded-xl text-sm font-bold shadow-inner break-words">source.o + 函式庫 → app.exe</div>`,desc:'將目的碼與所需函式庫連結，產生可執行檔。此處 .exe 為 Windows 範例。',explanation:'步驟 3：連結目的檔，取得執行檔；原始碼沒變更即可重複執行。'},
+{stepTag:'STEP 4',tagBg:'bg-purple-600',subTag:'硬體執行',subTagColor:'text-slate-700',title:'CPU 執行結果',codeHtml:`<div class="bg-slate-900 text-emerald-300 font-mono-code p-4 rounded-xl text-sm font-bold shadow-inner break-words">a = 8</div>`,desc:'CPU 執行原生機器指令，取得結果 8；最佳化可能直接得到常數。',explanation:'步驟 4：執行已連結的程式，變數 a 的結果為 8。'}]},
+            interpreted: {activeBtnClass:'border-teal-600 bg-teal-50 ring-2 ring-teal-200',badgeBg:'bg-teal-600',gridCols:'sm:grid-cols-2 xl:grid-cols-4',steps:[{stepTag:'STEP 1',tagBg:'bg-teal-600',subTag:'原始碼',subTagColor:'text-slate-700',title:'Python 原始碼',codeHtml:`<div class="bg-slate-900 text-emerald-300 font-mono-code p-4 rounded-xl text-sm font-bold shadow-inner break-words">a = 3 + 5</div>`,desc:'使用 Python 撰寫，不需要 C 語言的分號。',explanation:'步驟 1：撰寫 Python 原始碼。'},
+{stepTag:'STEP 2',tagBg:'bg-indigo-600',subTag:'中間碼',subTagColor:'text-slate-700',title:'編譯為位元組碼',codeHtml:`<div class="bg-slate-900 text-emerald-300 font-mono-code p-4 rounded-xl text-sm font-bold shadow-inner break-words">source.py → bytecode</div>`,desc:'以 CPython 為例，先解析整份程式並編譯為位元組碼；可能快取為 .pyc。',explanation:'步驟 2：Python 位元組碼不是 CPU 可以直接執行的機器碼。'},
+{stepTag:'STEP 3',tagBg:'bg-teal-600',subTag:'直譯執行',subTagColor:'text-slate-700',title:'Python 虛擬機',codeHtml:`<div class="bg-slate-900 text-emerald-300 font-mono-code p-4 rounded-xl text-sm font-bold shadow-inner break-words">bytecode → Python VM</div>`,desc:'虛擬機依位元組碼指令執行，底層由 CPU 執行直譯器自身的機器指令。',explanation:'步驟 3：Python 虛擬機處理位元組碼，而非直接讓 CPU 執行 Python 原始碼。'},
+{stepTag:'STEP 4',tagBg:'bg-purple-600',subTag:'執行結果',subTagColor:'text-slate-700',title:'變數 a 的結果',codeHtml:`<div class="bg-slate-900 text-emerald-300 font-mono-code p-4 rounded-xl text-sm font-bold shadow-inner break-words">a = 8</div>`,desc:'相同的運算結果，但執行時需要 Python 執行環境。',explanation:'步驟 4：取得 a = 8；不會因為直譯式語言而產生獨立的原生執行檔。'}]},
             assembly: {
                 activeBtnClass: 'border-amber-500 bg-amber-50 ring-2 ring-amber-200',
                 badgeBg: 'bg-amber-600',
@@ -704,10 +737,10 @@
                         title: '不需任何翻譯程式',
                         codeHtml: `<div class="bg-teal-950 text-teal-200 p-4 rounded-xl text-center shadow-inner space-y-1">
                             <div class="text-base font-black text-white">⚡ 免翻譯・直接通行</div>
-                            <div class="text-xs font-bold text-teal-300">省去翻譯時間，執行速度最快</div>
+                            <div class="text-xs font-bold text-teal-300">不需再翻譯原始碼</div>
                         </div>`,
                         desc: '因為本身就是電腦看得懂的電位訊號，完全不需要編譯、直譯或組譯程式！',
-                        explanation: '【機器語言路徑 - 步驟 2】不需經過任何翻譯程式，直接送入 CPU，因此執行速度是所有語言中最快的！'
+                        explanation: '【機器語言路徑 - 步驟 2】不需經過任何翻譯程式，直接送入 CPU，不需要額外的語言翻譯階段。'
                     },
                     {
                         stepTag: 'STEP 3',
@@ -891,11 +924,28 @@
                 options: [
                     '(A) 編譯程式是逐行翻譯並立即執行，除錯較方便',
                     '(B) 直譯程式會將整個程式一次翻譯成目的檔，執行速度較快',
-                    '(C) 編譯程式會先將整份程式碼翻譯成機器碼，產生執行檔後再執行',
+                    '(C) 編譯程式會先翻譯程式碼，通常產生目的碼，再經必要處理後執行',
                     '(D) 兩者翻譯完後都不會變成機器語言'
                 ],
                 answer: 2,
-                explanation: '編譯程式 (Compiler) 會一次將整份原始碼翻譯成目的碼/執行檔，執行速度較快；直譯程式 (Interpreter) 則是逐行翻譯並執行，除錯較方便。'
+                explanation: '依傳統教學模型，編譯器先翻譯原始碼，通常產生目的碼，再連結為執行檔；直譯器逐一翻譯並執行，實際執行方式視語言實作而異。'
+            },
+            {
+                question: '6. 程式語言的翻譯程式主要分為「編譯器（Compiler）」與「直譯器（Interpreter）」。有關兩者，下列敘述何者正確？',
+                options: [
+                    '(A) 編譯器會將原始程式碼逐行翻譯並立即執行，不會產生目的檔',
+                    '(B) 直譯器執行速度通常比編譯器快',
+                    '(C) 直譯器會將所有程式碼一次翻譯成目的檔後才執行',
+                    '(D) 編譯器翻譯成功後會產生可執行的目的檔（如 .exe），除非程式有更改，往後執行不需重新翻譯'
+                ],
+                answer: 3,
+                explanation: '依題意選 D。A、C 顛倒了編譯與直譯；B 通常相反。嚴謹而言，目的檔與執行檔並不相同，C 的目的檔通常要連結才能形成 .exe。觀念依據：課本 p.164；原題為使用者提供第34題。'
+            },
+            {
+                question: '7. 在軟體開發的過程中，下列哪種工具執行一次即可將高階語言的程式碼轉換成目的碼？',
+                options: ['(A) 直譯器','(B) 編譯器','(C) 組譯器','(D) 翻譯器'],
+                answer: 1,
+                explanation: '答案 B。編譯器可將原始程式碼轉成目的碼；組譯器則對應組合語言。出處：隨堂手札 B-18 第八回第3題；課本 p.164。'
             }
         ];
 
@@ -971,10 +1021,11 @@
                 document.getElementById('quiz-body').classList.add('hidden');
                 document.getElementById('quiz-result').classList.remove('hidden');
                 document.getElementById('final-score').textContent = quizScore;
+                document.getElementById('final-total').textContent = quizQuestions.length;
                 const commentEl = document.getElementById('final-comment');
-                if (quizScore === 5) {
+                if (quizScore === quizQuestions.length) {
                     commentEl.textContent = '滿分過關！統測這單元的分數穩穩拿下了！';
-                } else if (quizScore >= 3) {
+                } else if (quizScore >= Math.ceil(quizQuestions.length * 0.6)) {
                     commentEl.textContent = '表現不錯！可以把錯的觀念再點回第一頁複習一下喔。';
                 } else {
                     commentEl.textContent = '加油！建議搭配第一頁的「翻譯路徑圖」再重新複習一次！';
@@ -991,11 +1042,65 @@
             renderQuestion();
         }
 
+
+        let labCState = 0;
+        let labIState = 0;
+        let labILines = [];
+        function resetTranslationLab() {
+            labCState = 0; labIState = 0; labILines = [];
+            const error = document.getElementById('lab-error').checked;
+            const line = document.getElementById('lab-line3');
+            line.textContent = error ? '3　錯誤指令' : '3　輸出 30';
+            line.className = error ? 'text-rose-300' : 'text-white';
+            for (const mode of ['c','i']) {
+                document.getElementById('lab-'+mode+'-button').disabled = false;
+            }
+            document.getElementById('lab-c-button').textContent = '開始編譯';
+            document.getElementById('lab-i-button').textContent = '執行第 1 行';
+            document.getElementById('lab-c-output').textContent = '等待編譯...';
+            document.getElementById('lab-i-output').textContent = '等待執行...';
+        }
+        function labCompileStep() {
+            const btn = document.getElementById('lab-c-button');
+            const out = document.getElementById('lab-c-output');
+            if (btn.disabled) return;
+            if (labCState === 0) {
+                if (document.getElementById('lab-error').checked) {
+                    out.textContent = '❌ 編譯失敗：第 3 行錯誤。\n未產生新的執行檔。\n本次沒有任何輸出。';
+                    btn.textContent = '編譯失敗'; btn.disabled = true;
+                } else {
+                    out.textContent = '✅ 編譯成功，產生目的碼。\n連結完成，已產生執行檔。\n尚未開始執行。';
+                    btn.textContent = '執行程式'; labCState = 1;
+                }
+            } else {
+                out.textContent = '✅ 執行成功！\n10\n20\n30\n40';
+                btn.textContent = '再次執行（不重新編譯）';
+            }
+        }
+        function labInterpretStep() {
+            const btn = document.getElementById('lab-i-button');
+            if (btn.disabled) return;
+            labIState++;
+            if (labIState === 3 && document.getElementById('lab-error').checked) {
+                labILines.push('❌ 第 3 行錯誤，停止執行。');
+                btn.textContent = '執行中斷'; btn.disabled = true;
+            } else {
+                labILines.push('輸出：'+labIState*10);
+                if (labIState === 4) {
+                    labILines.push('✅ 執行完成');
+                    btn.textContent = '執行完成'; btn.disabled = true;
+                } else {
+                    btn.textContent = '執行第 '+(labIState+1)+' 行';
+                }
+            }
+            document.getElementById('lab-i-output').textContent = labILines.join('\n');
+        }
         // 頁面載入初始化
         window.onload = function() {
             selectLanguage('machine');
             selectSimPath('high');
             renderQuestion();
+            resetTranslationLab();
         };
     </script>
 </body>
