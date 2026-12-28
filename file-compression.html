@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>檔案壓縮互動小教室 2.1｜高職統測必考概念</title>
+  <style>
+    /* =========================================
+       全域變數與基礎樣式 (100% 離線、大字體高對比)
+       ========================================= */
+    :root {
+      --bg-color: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #eef2ff;
+      --secondary: #0284c7;
+      --secondary-light: #e0f2fe;
+      --success: #059669;
+      --success-light: #d1fae5;
+      --warning: #d97706;
+      --warning-light: #fef3c7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --transition: all 0.22s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "PingFang TC", "Microsoft JhengHei", "Heiti TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.65;
+      font-size: 17px;
+      padding-bottom: 70px;
+    }
+
+    /* =========================================
+       頂部標題與分頁導覽列
+       ========================================= */
+    header {
+      background: linear-gradient(135deg, #4338ca 0%, #0284c7 100%);
+      color: #ffffff;
+      padding: 28px 20px 44px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(67, 56, 202, 0.25);
+    }
+
+    header h1 {
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+      opacity: 0.95;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .tab-nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      max-width: 1040px;
+      margin: -26px auto 26px;
+      padding: 0 16px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 2px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 通用卡片 */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+    }
+
+    .card-header-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    /* =========================================
+       分頁 1：三大軟體完整比較表 + 遮罩背誦模式
+       ========================================= */
+    .quiz-mode-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--primary-light);
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid #c7d2fe;
+      margin-bottom: 18px;
+    }
+
+    .quiz-mode-label {
+      font-weight: 800;
+      color: #312e81;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+    }
+
+    .btn-small {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: var(--transition);
+    }
+
+    .btn-small:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      background: #ffffff;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 15px 16px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #e2e8f0;
+      font-size: 1.05rem;
+    }
+
+    .compare-table th:last-child,
+    .compare-table td:last-child {
+      border-right: none;
+    }
+
+    .compare-table thead th {
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+    }
+
+    .compare-table tbody th {
+      background: #f8fafc;
+      color: var(--text-main);
+      font-weight: 800;
+      text-align: left;
+      width: 18%;
+    }
+
+    .compare-table tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    /* 色彩標籤 */
+    .tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .tag-share { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .tag-free { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+    .tag-closed { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+    .tag-open { background: #e0f2fe; color: #075985; border: 1px solid #0284c7; }
+    .tag-ext { background: #f1f5f9; color: #0f172a; font-family: monospace; font-size: 1.05rem; border: 1px solid #94a3b8; }
+    .tag-ok { color: #059669; font-weight: 900; }
+    .tag-no { color: #dc2626; font-weight: 900; }
+
+    /* 互動遮罩背誦格子 */
+    .mask-cell {
+      position: relative;
+      cursor: default;
+      transition: var(--transition);
+    }
+
+    .mask-cell.masked {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mask-cell.masked .cell-content {
+      visibility: hidden;
+    }
+
+    .mask-cell.masked::after {
+      content: "❓ 點我揭曉";
+      position: absolute;
+      inset: 6px;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #ffffff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+      transition: var(--transition);
+    }
+
+    .mask-cell.masked:hover::after {
+      background: linear-gradient(135deg, #4f46e5, #3730a3);
+      transform: scale(1.02);
+    }
+
+    /* 5 秒考前口訣卡片 */
+    .mantra-card {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 3px solid #f59e0b;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      text-align: center;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .mantra-label {
+      display: inline-block;
+      background: #b45309;
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .mantra-text {
+      font-size: clamp(1.3rem, 3vw, 1.75rem);
+      font-weight: 900;
+      color: #78350f;
+      letter-spacing: 1px;
+    }
+
+    /* 開放 vs 封閉比喻卡 */
+    .versus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .versus-card {
+      background: #ffffff;
+      border-radius: var(--radius);
+      padding: 22px;
+      border-top: 6px solid var(--secondary);
+      box-shadow: var(--shadow);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .versus-card.closed-card {
+      border-top-color: var(--danger);
+    }
+
+    .versus-card h3 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .versus-card p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .versus-highlight {
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      border-left: 4px solid var(--secondary);
+    }
+
+    .closed-card .versus-highlight {
+      border-left-color: var(--danger);
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    /* 年代時間軸 */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .timeline-item {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      position: relative;
+    }
+
+    .timeline-year {
+      display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.95rem;
+      padding: 3px 12px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    .timeline-item h4 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .timeline-item p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       分頁 2：互動打包實驗室
+       ========================================= */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 840px) {
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .file-item:hover {
+      border-color: #818cf8;
+      background: #f8fafc;
+    }
+
+    .file-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .file-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .file-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .file-icon { font-size: 1.7rem; }
+
+    .file-info h4 { font-size: 1.02rem; font-weight: 800; }
+    .file-info span { font-size: 0.86rem; color: var(--text-muted); }
+
+    .file-badge {
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #e2e8f0;
+      white-space: nowrap;
+    }
+    .file-badge.high { background: var(--success-light); color: #065f46; }
+    .file-badge.low { background: var(--warning-light); color: #92400e; }
+
+    .selector-label {
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .btn-group-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .choice-btn {
+      padding: 11px 8px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .choice-btn:hover { border-color: var(--primary); }
+    .choice-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* 紅色防呆警告卡 */
+    .rar-warning-card {
+      display: none;
+      background: var(--danger-light);
+      border: 2px solid var(--danger);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      color: #991b1b;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .rar-warning-card.show { display: block; }
+
+    .rar-warning-card h4 {
+      font-size: 1.08rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .rar-warning-card p {
+      font-size: 0.94rem;
+      margin-bottom: 12px;
+    }
+
+    .warning-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-fix {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-fix-rar { background: var(--danger); color: #ffffff; }
+    .btn-fix-open { background: #ffffff; color: #991b1b; border: 2px solid var(--danger); }
+
+    /* 開關控制區 */
+    .option-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .option-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: 0.25s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider { background-color: var(--primary); }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .option-detail {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: none;
+      font-size: 0.92rem;
+    }
+
+    .option-detail.show { display: block; }
+
+    .split-preview-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-family: monospace;
+      font-size: 0.95rem;
+      color: #0f172a;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.12rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* 壓縮結果與長條圖 */
+    .result-section {
+      display: none;
+      margin-top: 20px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .chart-box {
+      background: #f8fafc;
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .bar-row { margin-bottom: 14px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 24px;
+      background: #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .bar-fill-before { height: 100%; background: #94a3b8; width: 100%; }
+    .bar-fill-after {
+      height: 100%;
+      background: var(--success);
+      width: 0%;
+      transition: width 0.7s ease;
+    }
+
+    .save-summary {
+      text-align: center;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #065f46;
+      background: var(--success-light);
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .output-files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .archive-card {
+      background: #ffffff;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      position: relative;
+    }
+
+    .lock-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--warning-light);
+      border: 1px solid var(--warning);
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .split-rule-alert {
+      background: var(--warning-light);
+      border-left: 5px solid var(--warning);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      color: #92400e;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* =========================================
+       分頁 3：搬家圖解 ＆ 避坑口訣
+       ========================================= */
+    .analogy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .analogy-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .analogy-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+    }
+
+    .analogy-card.trap-card {
+      border-color: var(--danger);
+      background: #fff5f5;
+    }
+
+    .analogy-emoji {
+      font-size: 3.2rem;
+      margin-bottom: 12px;
+    }
+
+    .analogy-card h3 {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .trap-card h3 { color: var(--danger); }
+
+    .analogy-card p {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       分頁 4：統測實戰小測驗
+       ========================================= */
+    .quiz-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-q {
+      font-size: 1.12rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .quiz-tag {
+      display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.82rem;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-opt {
+      padding: 13px 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--success);
+      background: var(--success-light);
+      color: #065f46;
+      font-weight: 800;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--danger);
+      background: var(--danger-light);
+      color: #991b1b;
+    }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--success-light); color: #065f46; border-left: 5px solid var(--success); }
+    .quiz-feedback.no { background: var(--danger-light); color: #991b1b; border-left: 5px solid var(--danger); }
+
+    .score-board {
+      display: none;
+      text-align: center;
+      padding: 28px;
+      background: linear-gradient(135deg, #eef2ff, #d1fae5);
+      border: 3px solid var(--primary);
+      border-radius: var(--radius);
+      margin-top: 20px;
+    }
+
+    .score-num {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 10px 0;
+    }
+
+    /* 自訂彈窗與 Toast (取代 alert) */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.3s ease;
+      z-index: 1000;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius);
+      max-width: 450px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部標題 -->
+  <header>
+    <h1>📦 檔案壓縮互動小教室 2.1</h1>
+    <p>台灣高職統測必考概念｜完整比較表・課堂抽考遮罩・動手打包實驗室（100% 離線可用）</p>
+  </header>
+
+  <!-- 4 大分頁導覽列 -->
+  <nav class="tab-nav" role="tablist">
+    <button class="tab-btn active" data-tab="compare">📊 三大軟體完整比較表</button>
+    <button class="tab-btn" data-tab="lab">🧪 互動打包實驗室</button>
+    <button class="tab-btn" data-tab="analogy">🧳 搬家圖解 ＆ 避坑口訣</button>
+    <button class="tab-btn" data-tab="quiz">📝 統測實戰小測驗 (5題)</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- =========================================
+         分頁 1：三大軟體完整比較表 (預設首頁)
+         ========================================= -->
+    <section id="tab-compare" class="tab-panel active">
+
+      <div class="card">
+        <div class="card-header-flex">
+          <div class="card-title">📋 WinRAR、WinZip、7-Zip 統測完整對照表</div>
+        </div>
+
+        <!-- 課堂抽考：遮罩背誦模式控制列 -->
+        <div class="quiz-mode-bar">
+          <label class="quiz-mode-label" for="maskModeToggle">
+            <span>🎯 課堂抽考：遮罩背誦模式</span>
+            <label class="switch">
+              <input type="checkbox" id="maskModeToggle">
+              <span class="slider"></span>
+            </label>
+          </label>
+          <div id="maskControls" style="display:none; gap:8px;">
+            <button class="btn-small" id="revealAllBtn">👀 全部揭曉</button>
+            <button class="btn-small" id="hideAllBtn">🙈 全部遮起來</button>
+          </div>
+          <span style="font-size:0.9rem; color:#4338ca; margin-left:auto;">
+            （開啟後點選表格格子即可逐格揭曉答案！）
+          </span>
+        </div>
+
+        <!-- 完整 6 列比較表 -->
+        <div class="table-wrap">
+          <table class="compare-table" id="mainCompareTable">
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th>WinRAR</th>
+                <th>WinZip</th>
+                <th>7-Zip</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>軟體授權</th>
+                <td class="mask-cell"><span class="cell-content"><span class="tag tag-share">共享軟體</span></span></td>
+                <td class="mask-cell"><span class="cell-content"><span class="tag tag-share">共享軟體</span></span></td>
+                <td class="mask-cell"><span class="cell-content"><span class="tag tag-free">自由軟體（免費開源）</span></span></td>
+              </tr>
+              <tr>
+                <th>主打格式</th>
+                <td class="mask-cell"><span class="cell-content"><span class="tag tag-ext">.rar</span></span></td>
+                <td class="mask-cell"><span class="cell-content"><span class="tag tag-ext">.zip</span></span></td>
+                <td class="mask-cell"><span class="cell-content"><span class="tag tag-ext">.7z</span></span></td>
+              </tr>
+              <tr>
+                <th>格式性質</th>
+                <td class="mask-cell"><span class="cell-content"><span class="tag tag-closed">封閉格式</span></span></td>
+                <td class="mask-cell"><span class="cell-content"><span class="tag tag-open">開放格式</span></span></td>
+                <td class="mask-cell"><span class="cell-content"><span class="tag tag-open">開放格式</span></span></td>
+              </tr>
+              <tr>
+                <th>分片 / 加密</th>
+                <td class="mask-cell"><span class="cell-content"><strong>皆支援</strong></span></td>
+                <td class="mask-cell"><span class="cell-content"><strong>皆支援</strong></span></td>
+                <td class="mask-cell"><span class="cell-content"><strong>皆支援</strong></span></td>
+              </tr>
+              <tr>
+                <th>壓縮成 RAR</th>
+                <td class="mask-cell"><span class="cell-content"><span class="tag-ok">✅ 可以</span></span></td>
+                <td class="mask-cell"><span class="cell-content"><span class="tag-no">❌ 不行</span></span></td>
+                <td class="mask-cell"><span class="cell-content"><span class="tag-no">❌ 不行</span></span></td>
+              </tr>
+              <tr>
+                <th>解壓縮 RAR</th>
+                <td class="mask-cell"><span class="cell-content"><span class="tag-ok">✅ 可以</span></span></td>
+                <td class="mask-cell"><span class="cell-content"><span class="tag-ok">✅ 可以</span></span></td>
+                <td class="mask-cell"><span class="cell-content"><span class="tag-ok">✅ 可以</span></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5 秒考前口訣卡片 -->
+      <div class="mantra-card">
+        <div class="mantra-label">⚡ 5 秒考前必背口訣</div>
+        <div class="mantra-text">「雙 Win 共享，7-Zip 自由；只有 RAR 是封閉。」</div>
+      </div>
+
+      <!-- 開放格式 vs 封閉格式 生活化比喻卡 -->
+      <div class="versus-grid">
+        <div class="versus-card">
+          <h3>📖 開放格式（.zip / .7z）＝ 公開食譜</h3>
+          <p>技術規格完全公開，任何軟體廠商或工程師都可以自由寫程式來「壓縮」和「解壓縮」。</p>
+          <div class="versus-highlight">
+            💡 就像公開的食譜：大家都可以照著自己做（壓縮），也可以開心吃（解壓縮）！
+          </div>
+        </div>
+
+        <div class="versus-card closed-card">
+          <h3>🥤 封閉格式（.rar）＝ 可口可樂祕密配方</h3>
+          <p>屬於 RARLAB 的專屬專利格式。官方只開放「解壓縮」演算法給別人，把「壓縮」功能鎖住。</p>
+          <div class="versus-highlight">
+            🔒 就像可口可樂：大家都能買來喝（7-Zip、WinZip 可解壓縮 RAR），但只有原廠 WinRAR 能生產（壓縮成 RAR）！
+          </div>
+        </div>
+      </div>
+
+      <!-- 簡易年代時間軸 -->
+      <div class="card">
+        <div class="card-title">⏳ 壓縮軟體簡易年代時間軸</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <span class="timeline-year">1991 年</span>
+            <h4>WinZip（共享軟體）</h4>
+            <p>最早稱霸 Windows 時代的壓縮老大哥，主打開放格式 <code>.zip</code>。</p>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-year">1995 年</span>
+            <h4>WinRAR（共享軟體）</h4>
+            <p>壓縮率與分片功能強大，主打封閉格式 <code>.rar</code>，是 2000 年代台灣最紅的軟體。</p>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-year">1999 年</span>
+            <h4>7-Zip（自由／免費開源）</h4>
+            <p>完全免費、學校電腦教室裝了免付費！後來在台灣爆紅，主打開放格式 <code>.7z</code>。</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================
+         分頁 2：互動打包實驗室
+         ========================================= -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="lab-grid">
+        <!-- 左側：挑選檔案 -->
+        <div class="card">
+          <div class="card-title">1️⃣ 挑選要放進壓縮箱的檔案</div>
+          <p style="font-size:0.95rem; color:var(--text-muted); margin-bottom:14px;">
+            自由勾選不同類型檔案，體驗<strong>「不只執行檔，什麼都能壓」</strong>，並觀察壓縮率差異：
+          </p>
+          <div class="file-list" id="fileList"></div>
+        </div>
+
+        <!-- 右側：壓縮設定 -->
+        <div class="card">
+          <div class="card-title">2️⃣ 選擇軟體、格式與進階功能</div>
+
+          <span class="selector-label">選擇壓縮軟體：</span>
+          <div class="btn-group-3" id="softSelector">
+            <button class="choice-btn active" data-soft="WinRAR">WinRAR</button>
+            <button class="choice-btn" data-soft="WinZip">WinZip</button>
+            <button class="choice-btn" data-soft="7-Zip">7-Zip</button>
+          </div>
+
+          <span class="selector-label">選擇目標壓縮格式：</span>
+          <div class="btn-group-3" id="formatSelector">
+            <button class="choice-btn" data-fmt="zip">.zip (開放)</button>
+            <button class="choice-btn" data-fmt="7z">.7z (開放)</button>
+            <button class="choice-btn active" data-fmt="rar">.rar (封閉)</button>
+          </div>
+
+          <!-- RAR 封閉格式防呆警告卡 -->
+          <div class="rar-warning-card" id="rarWarningCard">
+            <h4>🚨 封閉格式警告：無法壓縮成 .rar！</h4>
+            <p id="rarWarningText">
+              RAR 是專屬封閉格式，只有原廠 <strong>WinRAR</strong> 能夠壓縮成 .rar，其他軟體只能解壓縮！
+            </p>
+            <div class="warning-actions">
+              <button class="btn-fix btn-fix-rar" id="switchToWinRarBtn">🔄 一鍵切換為 WinRAR</button>
+              <button class="btn-fix btn-fix-open" id="switchToOpenFmtBtn">📖 改用開放格式 (.zip)</button>
+            </div>
+          </div>
+
+          <!-- 分片壓縮開關 -->
+          <div class="option-box">
+            <div class="option-header">
+              <span>✂️ 分片壓縮（每片上限 40 MB）</span>
+              <label class="switch">
+                <input type="checkbox" id="splitToggle">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="option-detail" id="splitDetail">
+              <div>目前所選軟體的真實分片檔名範例：</div>
+              <div class="split-preview-box" id="splitPreviewBox">報告.part1.rar, 報告.part2.rar</div>
+              <div style="color:#b45309; font-weight:800; margin-top:6px;">
+                ⚠️ 提醒：解壓縮分片檔時，所有分片都要在同一個資料夾，少一片都不行！
+              </div>
+            </div>
+          </div>
+
+          <!-- 密碼加密開關 -->
+          <div class="option-box">
+            <div class="option-header">
+              <span>🔒 密碼加密（AES 保護）</span>
+              <label class="switch">
+                <input type="checkbox" id="encryptToggle">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="option-detail" id="encryptDetail">
+              <input type="text" id="encryptPassword" value="1234" placeholder="輸入密碼（預設 1234）" style="width:100%; padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:1rem;">
+            </div>
+          </div>
+
+          <button class="btn-primary" id="compressBtn">🚀 開始打包壓縮！</button>
+        </div>
+      </div>
+
+      <!-- 壓縮結果區 -->
+      <div class="card result-section" id="resultSection">
+        <div class="card-title">✅ 壓縮完成！實驗結果分析</div>
+
+        <div class="chart-box">
+          <div class="bar-row">
+            <div class="bar-label">
+              <span>📦 壓縮前總容量</span>
+              <span id="beforeSizeText">0 MB</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill-before"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">
+              <span>🗜️ 壓縮後總容量</span>
+              <span id="afterSizeText">0 MB</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill-after" id="afterBarFill"></div></div>
+          </div>
+          <div class="save-summary" id="saveSummaryText"></div>
+        </div>
+
+        <h4 style="margin-bottom:8px;">📁 產出的壓縮檔（依軟體真實命名規則）：</h4>
+        <div class="output-files-grid" id="outputFilesGrid"></div>
+
+        <div class="split-rule-alert" id="splitRuleAlert">
+          ⚠️ 分片解壓縮鐵則：這幾片必須全部放在同一個資料夾，只要少任何一片就無法解壓縮！
+        </div>
+
+        <div style="text-align:center; margin-top:16px;">
+          <button class="btn-primary" style="max-width:280px;" id="extractBtn">🔓 模擬解壓縮（檢視內容）</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         分頁 3：搬家圖解 ＆ 避坑口訣
+         ========================================= -->
+    <section id="tab-analogy" class="tab-panel">
+      <div class="card">
+        <div class="card-title">🧳 用「搬家打包」一秒懂檔案壓縮</div>
+        <p style="color:var(--text-muted); margin-bottom:20px;">
+          把電腦裡的檔案想像成搬家時要帶走的衣服、課本和照片，4 張卡片輕鬆記住所有考點！
+        </p>
+
+        <div class="analogy-grid">
+          <div class="analogy-card">
+            <div class="analogy-emoji">🗜️🧳</div>
+            <h3>1. 檔案壓縮</h3>
+            <p><strong>抽真空塞進行李箱</strong><br>把散落各處的文件、照片、程式全部打包並縮小體積，好整理又省空間。</p>
+          </div>
+
+          <div class="analogy-card">
+            <div class="analogy-emoji">🧳➕🧳</div>
+            <h3>2. 分片壓縮</h3>
+            <p><strong>拆成兩個登機箱</strong><br>行李箱太重搬不動（超過信箱或隨身碟上限）？拆成 part1、part2 分批扛！</p>
+          </div>
+
+          <div class="analogy-card">
+            <div class="analogy-emoji">🔐✨</div>
+            <h3>3. 密碼加密</h3>
+            <p><strong>行李箱上密碼鎖</strong><br>怕別人偷看裡面的考卷或機密文件？設上 AES 密碼鎖，沒密碼就打不開。</p>
+          </div>
+
+          <div class="analogy-card trap-card">
+            <div class="analogy-emoji">🚨❓</div>
+            <h3>4. 統測避坑口訣</h3>
+            <p><strong>看到「只能、僅限、絕對」先打問號！</strong><br>例如「只能壓執行檔」就是典型陷阱，壓縮軟體什麼檔案都能壓。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         分頁 4：統測實戰小測驗 (5 題)
+         ========================================= -->
+    <section id="tab-quiz" class="tab-panel">
+      <div id="quizContainer"></div>
+
+      <div class="score-board" id="scoreBoard">
+        <h3>🎉 測驗完成！你的統測戰力報告</h3>
+        <div class="score-num" id="finalScoreText">0 分</div>
+        <p id="finalComment" style="font-size:1.08rem; font-weight:800; margin-bottom:16px;"></p>
+        <button class="btn-primary" style="max-width:240px;" id="retryQuizBtn">🔄 重新挑戰一次</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 自訂解壓縮彈窗 (取代 alert/prompt) -->
+  <div class="modal-overlay" id="extractModal">
+    <div class="modal-box">
+      <h3 id="modalTitle" style="margin-bottom:12px;">🔓 模擬解壓縮</h3>
+      <div id="modalBody"></div>
+      <div id="modalActions" style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;"></div>
+    </div>
+  </div>
+
+  <!-- 底部提示吐司 -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================
+       1. 測試檔案與 5 題統測題庫
+       ========================================= */
+    const TEST_FILES = [
+      { id: 'f1', icon: '📄', name: 'Word報告.docx', size: 20, saveRate: 0.65, desc: '文字排版多，壓縮率高（省約 65%）', badgeClass: 'high', checked: true },
+      { id: 'f2', icon: '🖼️', name: '畢業照.jpg', size: 15, saveRate: 0.05, desc: 'JPG 本身已壓縮，壓縮率低（省約 5%）', badgeClass: 'low', checked: true },
+      { id: 'f3', icon: '🎬', name: '專題影片.mp4', size: 60, saveRate: 0.05, desc: 'MP4 影音已高度壓縮，省空間有限（省約 5%）', badgeClass: 'low', checked: true },
+      { id: 'f4', icon: '🎮', name: '小遊戲.exe', size: 10, saveRate: 0.35, desc: '執行檔，中等壓縮率（省約 35%）', badgeClass: '', checked: false },
+      { id: 'f5', icon: '📕', name: 'PDF講義.pdf', size: 15, saveRate: 0.45, desc: '含大量文字圖表，壓縮率高（省約 45%）', badgeClass: 'high', checked: false }
+    ];
+
+    const QUIZ_DATA = [
+      {
+        tag: '統測原題',
+        question: '1. 有關壓縮軟體的敘述，何者錯誤？',
+        options: [
+          '(A) WinRAR是常見的壓縮及解壓縮軟體之一，具有分片壓縮功能',
+          '(B) 7-Zip是能提供加密解密服務的壓縮軟體',
+          '(C) WinZip壓縮軟體能夠解壓縮RAR及ZIP等格式的檔案',
+          '(D) 壓縮軟體只能對執行檔進行壓縮'
+        ],
+        answer: 3,
+        explain: '答案是 (D)！壓縮軟體除了執行檔，照片、Word 文件、影片、資料夾通通都能壓。看到「只能」先打問號！'
+      },
+      {
+        tag: '軟體授權',
+        question: '2. 關於軟體授權，哪一套屬於「自由軟體（免費開源）」，學校電腦教室安裝完全不用付費？',
+        options: [
+          '(A) WinRAR',
+          '(B) WinZip',
+          '(C) 7-Zip',
+          '(D) 以上皆是'
+        ],
+        answer: 2,
+        explain: '答案是 (C)！口訣「雙 Win 共享，7-Zip 自由」。WinRAR 和 WinZip 都是共享軟體，只有 7-Zip 是免費開源的自由軟體。'
+      },
+      {
+        tag: '格式性質',
+        question: '3. 下列哪一種壓縮格式屬於「封閉格式」？',
+        options: [
+          '(A) .zip',
+          '(B) .7z',
+          '(C) .rar',
+          '(D) 以上皆是'
+        ],
+        answer: 2,
+        explain: '答案是 (C)！口訣「只有 RAR 是封閉」。.zip 和 .7z 都是開放格式，只有 .rar 是專屬封閉格式。'
+      },
+      {
+        tag: '實務觀念',
+        question: '4. 小明電腦只裝了免費的 7-Zip，同學傳來一個 .rar 檔，請問小明可以怎麼做？',
+        options: [
+          '(A) 完全無法開啟',
+          '(B) 可以解壓縮，但不能把檔案壓縮成 .rar',
+          '(C) 可以壓縮成 .rar，但不能解壓縮',
+          '(D) 必須付費才能解壓縮'
+        ],
+        answer: 1,
+        explain: '答案是 (B)！RAR 就像可口可樂，7-Zip 可以「解壓縮（喝）」，但只有原廠 WinRAR 才能「壓縮成 .rar（生產）」。'
+      },
+      {
+        tag: '分片與加密',
+        question: '5. 關於分片壓縮與密碼加密，下列何者正確？',
+        options: [
+          '(A) 只有 WinRAR 支援分片壓縮',
+          '(B) 只有 7-Zip 支援密碼加密',
+          '(C) WinRAR、WinZip、7-Zip 三者皆支援分片與加密',
+          '(D) 解壓縮分片檔時只要有 part1 就能打開'
+        ],
+        answer: 2,
+        explain: '答案是 (C)！這三套軟體全部都支援分片壓縮和密碼加密；而且解壓縮分片檔時，所有分片都必須在同一個資料夾，少一片都不行！'
+      }
+    ];
+
+    /* =========================================
+       2. 狀態變數與共用 Toast
+       ========================================= */
+    let currentSoft = 'WinRAR';
+    let currentFmt = 'rar';
+    let lastCompressed = null;
+    let quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* =========================================
+       3. 分頁切換
+       ========================================= */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    /* =========================================
+       4. 分頁 1：課堂抽考遮罩背誦模式
+       ========================================= */
+    const maskModeToggle = document.getElementById('maskModeToggle');
+    const maskControls = document.getElementById('maskControls');
+    const maskCells = document.querySelectorAll('.mask-cell');
+
+    maskModeToggle.addEventListener('change', (e) => {
+      const isOn = e.target.checked;
+      maskControls.style.display = isOn ? 'flex' : 'none';
+      maskCells.forEach(cell => {
+        if (isOn) {
+          cell.classList.add('masked');
+        } else {
+          cell.classList.remove('masked');
+        }
+      });
+      if (isOn) showToast('🎯 遮罩背誦模式已開啟！點選格子即可揭曉答案');
+    });
+
+    maskCells.forEach(cell => {
+      cell.addEventListener('click', () => {
+        if (maskModeToggle.checked) {
+          cell.classList.toggle('masked');
+        }
+      });
+    });
+
+    document.getElementById('revealAllBtn').addEventListener('click', () => {
+      maskCells.forEach(cell => cell.classList.remove('masked'));
+    });
+
+    document.getElementById('hideAllBtn').addEventListener('click', () => {
+      maskCells.forEach(cell => cell.classList.add('masked'));
+    });
+
+    /* =========================================
+       5. 分頁 2：互動打包實驗室
+       ========================================= */
+    function renderFileList() {
+      const container = document.getElementById('fileList');
+      container.innerHTML = '';
+      TEST_FILES.forEach((file, idx) => {
+        const label = document.createElement('label');
+        label.className = 'file-item' + (file.checked ? ' selected' : '');
+        label.innerHTML = `
+          <div class="file-left">
+            <input type="checkbox" class="file-checkbox" ${file.checked ? 'checked' : ''}>
+            <span class="file-icon">${file.icon}</span>
+            <div class="file-info">
+              <h4>${file.name}</h4>
+              <span>${file.desc}</span>
+            </div>
+          </div>
+          <span class="file-badge ${file.badgeClass}">${file.size} MB</span>
+        `;
+        label.querySelector('input').addEventListener('change', (e) => {
+          TEST_FILES[idx].checked = e.target.checked;
+          label.classList.toggle('selected', e.target.checked);
+        });
+        container.appendChild(label);
+      });
+    }
+
+    // 檢查 RAR 封閉格式防呆 & 更新分片檔名範例
+    function updateLabState() {
+      const isInvalidRar = (currentFmt === 'rar' && currentSoft !== 'WinRAR');
+      const warnCard = document.getElementById('rarWarningCard');
+      const compressBtn = document.getElementById('compressBtn');
+
+      if (isInvalidRar) {
+        warnCard.classList.add('show');
+        document.getElementById('rarWarningText').innerHTML =
+          `你目前選擇 <strong>${currentSoft}</strong>，但 <strong>.rar</strong> 是封閉格式！只有原廠 <strong>WinRAR</strong> 能壓縮成 .rar，${currentSoft} 只能解壓縮。`;
+        compressBtn.disabled = true;
+      } else {
+        warnCard.classList.remove('show');
+        compressBtn.disabled = false;
+      }
+
+      // 即時更新分片檔名預覽
+      const previewBox = document.getElementById('splitPreviewBox');
+      if (currentSoft === 'WinRAR') {
+        previewBox.textContent = `報告.part1.${currentFmt}, 報告.part2.${currentFmt}`;
+      } else if (currentSoft === '7-Zip') {
+        previewBox.textContent = `報告.${currentFmt}.001, 報告.${currentFmt}.002`;
+      } else {
+        previewBox.textContent = `報告.z01, 報告.z02, 報告.zip`;
+      }
+    }
+
+    function syncSelectorButtons() {
+      document.querySelectorAll('#softSelector .choice-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.soft === currentSoft);
+      });
+      document.querySelectorAll('#formatSelector .choice-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.fmt === currentFmt);
+      });
+      updateLabState();
+    }
+
+    document.querySelectorAll('#softSelector .choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentSoft = btn.dataset.soft;
+        syncSelectorButtons();
+      });
+    });
+
+    document.querySelectorAll('#formatSelector .choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFmt = btn.dataset.fmt;
+        syncSelectorButtons();
+      });
+    });
+
+    // 防呆卡片一鍵修正按鈕
+    document.getElementById('switchToWinRarBtn').addEventListener('click', () => {
+      currentSoft = 'WinRAR';
+      syncSelectorButtons();
+      showToast('✅ 已切換為 WinRAR，現在可以壓縮成 .rar 了！');
+    });
+
+    document.getElementById('switchToOpenFmtBtn').addEventListener('click', () => {
+      currentFmt = currentSoft === '7-Zip' ? '7z' : 'zip';
+      syncSelectorButtons();
+      showToast(`✅ 已改用開放格式 .${currentFmt}！`);
+    });
+
+    // 分片與加密開關
+    document.getElementById('splitToggle').addEventListener('change', (e) => {
+      document.getElementById('splitDetail').classList.toggle('show', e.target.checked);
+    });
+
+    document.getElementById('encryptToggle').addEventListener('change', (e) => {
+      document.getElementById('encryptDetail').classList.toggle('show', e.target.checked);
+    });
+
+    // 執行壓縮
+    document.getElementById('compressBtn').addEventListener('click', () => {
+      const selected = TEST_FILES.filter(f => f.checked);
+      if (selected.length === 0) {
+        showToast('⚠️ 請至少勾選 1 個檔案放進壓縮箱喔！');
+        return;
+      }
+
+      const isEncrypted = document.getElementById('encryptToggle').checked;
+      const password = document.getElementById('encryptPassword').value.trim();
+      if (isEncrypted && !password) {
+        showToast('🔒 開啟密碼加密時，請輸入密碼！');
+        return;
+      }
+
+      const isSplit = document.getElementById('splitToggle').checked;
+      const splitLimit = 40; // 每片 40 MB
+
+      const totalBefore = selected.reduce((s, f) => s + f.size, 0);
+      const totalAfter = Number(
+        selected.reduce((s, f) => s + f.size * (1 - f.saveRate), 0).toFixed(1)
+      );
+      const savedPct = Math.round(((totalBefore - totalAfter) / totalBefore) * 100);
+
+      lastCompressed = {
+        files: selected,
+        soft: currentSoft,
+        fmt: currentFmt,
+        isEncrypted,
+        password
+      };
+
+      // 更新長條圖
+      document.getElementById('beforeSizeText').textContent = `${totalBefore} MB`;
+      document.getElementById('afterSizeText').textContent = `${totalAfter} MB`;
+      document.getElementById('saveSummaryText').textContent =
+        `🎉 使用 ${currentSoft} 打包成 .${currentFmt}：容量從 ${totalBefore} MB 縮減為 ${totalAfter} MB（節省 ${savedPct}%）！`;
+
+      const afterBar = document.getElementById('afterBarFill');
+      afterBar.style.width = '0%';
+      setTimeout(() => {
+        afterBar.style.width = Math.max(8, (totalAfter / totalBefore) * 100) + '%';
+      }, 60);
+
+      // 產出壓縮檔卡片（依真實分片命名規則）
+      const grid = document.getElementById('outputFilesGrid');
+      grid.innerHTML = '';
+      const splitAlert = document.getElementById('splitRuleAlert');
+
+      if (isSplit && totalAfter > splitLimit) {
+        const parts = Math.ceil(totalAfter / splitLimit);
+        let rem = totalAfter;
+        for (let i = 1; i <= parts; i++) {
+          const sz = rem > splitLimit ? splitLimit : Number(rem.toFixed(1));
+          rem -= sz;
+          let fname = '';
+          if (currentSoft === 'WinRAR') {
+            fname = `報告.part${i}.${currentFmt}`;
+          } else if (currentSoft === '7-Zip') {
+            fname = `報告.${currentFmt}.${String(i).padStart(3, '0')}`;
+          } else {
+            fname = (i === parts) ? `報告.zip` : `報告.z${String(i).padStart(2, '0')}`;
+          }
+          grid.appendChild(createArchiveCard(fname, sz, isEncrypted));
+        }
+        splitAlert.style.display = 'block';
+      } else {
+        grid.appendChild(createArchiveCard(`報告.${currentFmt}`, totalAfter, isEncrypted));
+        splitAlert.style.display = 'none';
+      }
+
+      const res = document.getElementById('resultSection');
+      res.style.display = 'block';
+      res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    function createArchiveCard(name, size, locked) {
+      const div = document.createElement('div');
+      div.className = 'archive-card';
+      div.innerHTML = `
+        ${locked ? '<span class="lock-badge" title="AES 密碼保護">🔒</span>' : ''}
+        <div style="font-size:2.2rem; margin-bottom:4px;">📦</div>
+        <div style="font-weight:900; word-break:break-all;">${name}</div>
+        <div style="font-size:0.9rem; color:var(--text-muted);">${size} MB</div>
+      `;
+      return div;
+    }
+
+    // 模擬解壓縮彈窗
+    const modal = document.getElementById('extractModal');
+    const closeModal = () => modal.classList.remove('show');
+
+    document.getElementById('extractBtn').addEventListener('click', () => {
+      if (!lastCompressed) return;
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalBody');
+      const actions = document.getElementById('modalActions');
+
+      if (lastCompressed.isEncrypted) {
+        title.textContent = '🔒 此壓縮檔已開啟 AES 加密';
+        body.innerHTML = `
+          <p style="margin-bottom:10px;">請輸入剛剛設定的密碼，才能解壓縮檢視檔案：</p>
+          <input type="password" id="unlockPwd" placeholder="請輸入密碼..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1rem;">
+          <p id="unlockErr" style="color:#dc2626; font-weight:800; margin-top:6px; display:none;">❌ 密碼錯誤，請再試一次！</p>
+        `;
+        actions.innerHTML = `
+          <button class="btn-small" id="cancelUnlock">取消</button>
+          <button class="btn-primary" style="width:auto; padding:8px 18px; font-size:0.95rem;" id="confirmUnlock">解鎖</button>
+        `;
+        modal.classList.add('show');
+        document.getElementById('cancelUnlock').onclick = closeModal;
+        document.getElementById('confirmUnlock').onclick = () => {
+          if (document.getElementById('unlockPwd').value === lastCompressed.password) {
+            showExtractedList();
+          } else {
+            document.getElementById('unlockErr').style.display = 'block';
+          }
+        };
+      } else {
+        showExtractedList();
+        modal.classList.add('show');
+      }
+    });
+
+    function showExtractedList() {
+      document.getElementById('modalTitle').textContent = '✅ 解壓縮成功！完整還原檔案';
+      const items = lastCompressed.files.map(f => `<li style="padding:6px 0; border-bottom:1px dashed #cbd5e1;">${f.icon} <strong>${f.name}</strong> (${f.size} MB)</li>`).join('');
+      document.getElementById('modalBody').innerHTML = `<ul style="list-style:none; background:#f8fafc; padding:12px; border-radius:8px;">${items}</ul>`;
+      document.getElementById('modalActions').innerHTML = `<button class="btn-primary" style="width:auto; padding:8px 20px; font-size:0.95rem;" id="okClose">關閉</button>`;
+      document.getElementById('okClose').onclick = closeModal;
+    }
+
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    /* =========================================
+       6. 分頁 4：統測實戰小測驗 (5 題)
+       ========================================= */
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+      quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+      document.getElementById('scoreBoard').style.display = 'none';
+
+      QUIZ_DATA.forEach((item, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'quiz-card';
+        const optsHtml = item.options
+          .map((opt, oIdx) => `<button class="quiz-opt" data-q="${qIdx}" data-o="${oIdx}">${opt}</button>`)
+          .join('');
+
+        card.innerHTML = `
+          <div class="quiz-q"><span class="quiz-tag">${item.tag}</span>${item.question}</div>
+          <div class="options-list">${optsHtml}</div>
+          <div class="quiz-feedback" id="fb-${qIdx}"></div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const qIdx = Number(e.target.dataset.q);
+          const oIdx = Number(e.target.dataset.o);
+          if (quizAnswers[qIdx] !== null) return;
+
+          quizAnswers[qIdx] = oIdx;
+          const qData = QUIZ_DATA[qIdx];
+          const isCorrect = (oIdx === qData.answer);
+
+          container.querySelectorAll(`.quiz-opt[data-q="${qIdx}"]`).forEach((b, idx) => {
+            b.disabled = true;
+            if (idx === qData.answer) b.classList.add('correct');
+            if (idx === oIdx && !isCorrect) b.classList.add('wrong');
+          });
+
+          const fb = document.getElementById(`fb-${qIdx}`);
+          fb.className = `quiz-feedback show ${isCorrect ? 'ok' : 'no'}`;
+          fb.innerHTML = `${isCorrect ? '✅ 答對了！' : '❌ 再記一下喔！'} ${qData.explain}`;
+
+          if (quizAnswers.every(a => a !== null)) {
+            const right = quizAnswers.filter((a, i) => a === QUIZ_DATA[i].answer).length;
+            const score = Math.round((right / QUIZ_DATA.length) * 100);
+            document.getElementById('finalScoreText').textContent = `${score} 分（答對 ${right} / ${QUIZ_DATA.length} 題）`;
+            document.getElementById('finalComment').textContent =
+              score === 100 ? '🏆 滿分神人！統測壓縮軟體考點你已經完全制霸！' :
+              score >= 60 ? '👍 表現很棒！回第一頁開「遮罩背誦模式」複習一下就能滿分！' :
+              '💪 別氣餒！記住「雙 Win 共享，7-Zip 自由；只有 RAR 是封閉」再戰一次！';
+            const board = document.getElementById('scoreBoard');
+            board.style.display = 'block';
+            board.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      });
+    }
+
+    document.getElementById('retryQuizBtn').addEventListener('click', () => {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* =========================================
+       7. 初始化
+       ========================================= */
+    renderFileList();
+    syncSelectorButtons();
+    renderQuiz();
+  </script>
+</body>
+</html>

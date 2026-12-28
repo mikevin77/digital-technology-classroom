@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P 共享經濟秒懂大作戰｜高職電商互動實驗室</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 確保繁體中文清晰好讀 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #EEF2FF 0%, #FDF2F8 50%, #ECFDF5 100%);
+            min-height: 100vh;
+        }
+        /* 微互動動畫設計 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .pop-in {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* 流動箭頭動畫 */
+        @keyframes pulseRight {
+            0%, 100% { transform: translateX(0); opacity: 0.7; }
+            50% { transform: translateX(6px); opacity: 1; }
+        }
+        .arrow-flow {
+            animation: pulseRight 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+    <!-- 頂部導覽與主視覺 Header -->
+    <header class="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl sm:text-4xl animate-float">🚀</span>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-400 text-slate-900 text-xs font-black px-2.5 py-0.5 rounded-full">統測電商必考</span>
+                        <span class="text-indigo-100 text-xs font-medium">3分鐘破除迷思</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight mt-0.5">P2P 共享經濟秒懂大作戰</h1>
+                </div>
+            </div>
+            <!-- 進度小徽章 -->
+            <div class="bg-white/15 backdrop-blur-md px-4 py-1.5 rounded-2xl text-sm font-bold flex items-center gap-2 border border-white/20">
+                <span>🎯 核心口訣：</span>
+                <span class="text-amber-300">先問「東西到底是誰買的？」</span>
+            </div>
+        </div>
+
+        <!-- 四大關卡切換分頁列 (支援手機橫向滑動與大螢幕並排) -->
+        <nav class="max-w-5xl mx-auto px-2 sm:px-4 pb-2 overflow-x-auto">
+            <div class="flex space-x-2 min-w-max sm:grid sm:grid-cols-4 sm:gap-2">
+                <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn bg-white text-indigo-700 font-black px-4 py-2.5 rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-1.5">
+                    <span>💡</span> 1. 秒懂老闆是誰
+                </button>
+                <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn bg-indigo-800/50 hover:bg-indigo-700/60 text-indigo-100 font-bold px-4 py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-1.5">
+                    <span>👾</span> 2. 33%魔王題拆解
+                </button>
+                <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn bg-indigo-800/50 hover:bg-indigo-700/60 text-indigo-100 font-bold px-4 py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-1.5">
+                    <span>⚡</span> 3. 快問快答挑戰
+                </button>
+                <button onclick="switchTab(4)" id="tab-btn-4" class="tab-btn bg-indigo-800/50 hover:bg-indigo-700/60 text-indigo-100 font-bold px-4 py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-1.5">
+                    <span>💰</span> 4. 平台抽成模擬器
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 主要內容容器 -->
+    <main class="max-w-5xl mx-auto px-4 mt-6">
+
+        <!-- ==========================================
+             區塊 1：【秒懂核心觀念：借東西的老闆是誰？】
+             ========================================== -->
+        <section id="section-1" class="pop-in space-y-6">
+            <!-- 白話破題橫幅 -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-indigo-100 text-center relative overflow-hidden">
+                <div class="inline-block bg-indigo-100 text-indigo-700 font-black px-4 py-1 rounded-full text-sm mb-3">
+                    別背課本定義了！一句話直接破題 👇
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800 leading-snug">
+                    東西是<span class="text-orange-500 underline decoration-4 decoration-orange-300 mx-1">「一般路人」</span>拿出來借的，<br class="hidden sm:inline">
+                    還是<span class="text-indigo-600 underline decoration-4 decoration-indigo-300 mx-1">「大公司」</span>自己買來租你的？
+                </h2>
+                <p class="text-slate-500 mt-3 text-sm sm:text-base font-medium">
+                    👇 點擊下方兩種模式切換看看，看懂誰才是真正的物主！
+                </p>
+
+                <!-- 雙卡片切換按鈕 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 max-w-2xl mx-auto">
+                    <button onclick="setConceptMode('p2p')" id="mode-btn-p2p" class="p-4 rounded-2xl border-4 border-orange-400 bg-orange-50 text-left transition-all transform hover:scale-[1.02] shadow-md flex items-center gap-4">
+                        <div class="text-4xl bg-orange-400 text-white w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow">🙋‍♂️</div>
+                        <div>
+                            <div class="text-xs font-black text-orange-600 uppercase tracking-wider">Peer-to-Peer (C2C延伸)</div>
+                            <div class="text-lg font-black text-slate-800">P2P 共享（個人對個人）</div>
+                            <div class="text-xs text-slate-600 mt-0.5">點擊看 Airbnb 怎麼運作</div>
+                        </div>
+                    </button>
+
+                    <button onclick="setConceptMode('b2c')" id="mode-btn-b2c" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50/50 text-left transition-all transform hover:scale-[1.02] flex items-center gap-4 opacity-75">
+                        <div class="text-4xl bg-indigo-600 text-white w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow">🏢</div>
+                        <div>
+                            <div class="text-xs font-black text-indigo-600 uppercase tracking-wider">Business-to-Customer</div>
+                            <div class="text-lg font-black text-slate-800">B2C 共享租賃（企業對個人）</div>
+                            <div class="text-xs text-slate-600 mt-0.5">點擊看 WeMo / iRent 怎麼運作</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 動態圖解展示舞台 -->
+            <div id="concept-stage-p2p" class="pop-in bg-gradient-to-br from-orange-500 to-amber-500 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <span class="bg-white text-orange-600 font-black px-4 py-1.5 rounded-full text-sm w-fit shadow">✨ 純正 P2P 模式圖解</span>
+                    <span class="text-orange-100 text-sm font-bold">代表案例：Airbnb 房間共享、早期 Uber 私家車</span>
+                </div>
+
+                <!-- 三步驟角色互動流程 -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-center text-slate-800">
+                    <!-- 角色 1：供給者 -->
+                    <div class="bg-white rounded-2xl p-5 text-center shadow-lg">
+                        <div class="text-5xl mb-2">🧑‍🦱🏠</div>
+                        <div class="bg-orange-100 text-orange-700 text-xs font-black px-2.5 py-1 rounded-full inline-block mb-1">物主：一般個人</div>
+                        <h3 class="font-black text-lg">阿明（路人甲）</h3>
+                        <p class="text-xs text-slate-500 mt-1">家裡剛好有一間空房間沒人住，放著也是生灰塵</p>
+                    </div>
+
+                    <!-- 箭頭 -->
+                    <div class="text-center text-white font-black text-2xl md:rotate-0 rotate-90 arrow-flow">
+                        ➡️ <span class="text-xs block font-bold">上架空房</span>
+                    </div>
+
+                    <!-- 角色 2：平台 -->
+                    <div class="bg-amber-100 border-4 border-white rounded-2xl p-5 text-center shadow-lg relative">
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-rose-500 text-white text-xs font-black px-3 py-0.5 rounded-full whitespace-nowrap shadow">
+                            關鍵：平台自己不買房！
+                        </div>
+                        <div class="text-5xl mb-2 mt-1">📱🤝</div>
+                        <h3 class="font-black text-lg text-amber-900">Airbnb 平台</h3>
+                        <p class="text-xs text-amber-800 mt-1 font-medium">只負責「牽線媒合」與「代收租金」，從中抽手續費！</p>
+                    </div>
+
+                    <!-- 箭頭 -->
+                    <div class="text-center text-white font-black text-2xl md:rotate-0 rotate-90 arrow-flow">
+                        ➡️ <span class="text-xs block font-bold">付費入住</span>
+                    </div>
+
+                    <!-- 角色 3：需求者 -->
+                    <div class="bg-white rounded-2xl p-5 text-center shadow-lg">
+                        <div class="text-5xl mb-2">🧳👧</div>
+                        <div class="bg-emerald-100 text-emerald-700 text-xs font-black px-2.5 py-1 rounded-full inline-block mb-1">租客：一般個人</div>
+                        <h3 class="font-black text-lg">小美（一般旅客）</h3>
+                        <p class="text-xs text-slate-500 mt-1">出去玩想找便宜特色住宿，直接住進阿明家的空房</p>
+                    </div>
+                </div>
+
+                <!-- 必背口訣卡 -->
+                <div class="mt-6 bg-white/20 backdrop-blur-sm rounded-2xl p-4 border border-white/30 flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left">
+                    <span class="text-3xl">🧠</span>
+                    <div>
+                        <span class="text-amber-200 font-black text-sm block">秒殺記憶口訣：</span>
+                        <p class="text-lg sm:text-xl font-black tracking-wide">「平台只當媒人婆，東西是路人甲的！」</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- B2C 模式舞台 (預設隱藏) -->
+            <div id="concept-stage-b2c" class="hidden pop-in bg-gradient-to-br from-indigo-600 to-blue-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <span class="bg-white text-indigo-700 font-black px-4 py-1.5 rounded-full text-sm w-fit shadow">🏢 B2C 共享租賃圖解（考試最常騙你！）</span>
+                    <span class="text-indigo-100 text-sm font-bold">代表案例：WeMo、iRent、GoShare、YouBike</span>
+                </div>
+
+                <!-- 三步驟角色互動流程 -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-center text-slate-800">
+                    <!-- 角色 1：企業 -->
+                    <div class="bg-white rounded-2xl p-5 text-center shadow-lg">
+                        <div class="text-5xl mb-2">🏢🛵</div>
+                        <div class="bg-indigo-100 text-indigo-700 text-xs font-black px-2.5 py-1 rounded-full inline-block mb-1">物主：大型企業</div>
+                        <h3 class="font-black text-lg">大公司自己買車</h3>
+                        <p class="text-xs text-slate-500 mt-1">WeMo / iRent / YouBike 營運商自己砸大錢買幾千台車</p>
+                    </div>
+
+                    <!-- 箭頭 -->
+                    <div class="text-center text-white font-black text-2xl md:rotate-0 rotate-90 arrow-flow">
+                        ➡️ <span class="text-xs block font-bold">投放路邊</span>
+                    </div>
+
+                    <!-- 角色 2：官方App -->
+                    <div class="bg-indigo-100 border-4 border-white rounded-2xl p-5 text-center shadow-lg relative">
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-900 text-amber-300 text-xs font-black px-3 py-0.5 rounded-full whitespace-nowrap shadow">
+                            關鍵：沒有路人車主參與！
+                        </div>
+                        <div class="text-5xl mb-2 mt-1">📲🔑</div>
+                        <h3 class="font-black text-lg text-indigo-950">公司官方 App</h3>
+                        <p class="text-xs text-indigo-800 mt-1 font-medium">用手機解鎖取代傳統櫃檯店員，租金 100% 進公司口袋！</p>
+                    </div>
+
+                    <!-- 箭頭 -->
+                    <div class="text-center text-white font-black text-2xl md:rotate-0 rotate-90 arrow-flow">
+                        ➡️ <span class="text-xs block font-bold">按分鐘租車</span>
+                    </div>
+
+                    <!-- 角色 3：消費者 -->
+                    <div class="bg-white rounded-2xl p-5 text-center shadow-lg">
+                        <div class="text-5xl mb-2">🛵👧</div>
+                        <div class="bg-emerald-100 text-emerald-700 text-xs font-black px-2.5 py-1 rounded-full inline-block mb-1">租客：一般個人</div>
+                        <h3 class="font-black text-lg">小美（一般民眾）</h3>
+                        <p class="text-xs text-slate-500 mt-1">打開 App 租車代步，騎完停在路邊合法車格還車</p>
+                    </div>
+                </div>
+
+                <!-- 必背口訣卡 -->
+                <div class="mt-6 bg-white/20 backdrop-blur-sm rounded-2xl p-4 border border-white/30 flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left">
+                    <span class="text-3xl">🚨</span>
+                    <div>
+                        <span class="text-amber-300 font-black text-sm block">防騙記憶口訣：</span>
+                        <p class="text-lg sm:text-xl font-black tracking-wide">「公司自己當車主，本質就是數位版租車行（B2C）！」</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下一步引導按鈕 -->
+            <div class="text-center pt-2">
+                <button onclick="switchTab(2)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-8 py-3.5 rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 inline-flex items-center gap-2">
+                    <span>觀念懂了！來挑戰 33% 答對率大魔王題</span>
+                    <span>👉</span>
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             區塊 2：【統測 33% 答對率大魔王題：實戰拆解】
+             ========================================== -->
+        <section id="section-2" class="hidden pop-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-rose-100">
+                <!-- 考題標籤列 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-rose-500 text-white text-xs font-black px-3 py-1 rounded-full animate-pulse">🔥 統測專一 電子商務歷屆真題</span>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full">全國答對率僅 33%</span>
+                    </div>
+                    <span class="text-xs text-slate-400 font-bold">請點擊下方任一選項看實戰解析 👇</span>
+                </div>
+
+                <!-- 考題題幹 -->
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 mb-6">
+                    <p class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">
+                        <span class="bg-amber-300 px-1.5 py-0.5 rounded font-black mr-1">11.</span>
+                        共享經濟 (The Sharing Economy) 是種新興的電子商務模式，利用網際網路作為媒介，使個人或公司企業可以用合理的價格，透過出租或共用的方式與他人共享資源。請根據以上描述，判斷下列何者最可能採用 <span class="text-rose-600 font-black underline decoration-2">P2P (Peer-to-Peer) 個人對個人</span> 的經營模式？
+                    </p>
+                </div>
+
+                <!-- 四個互動選項按鈕 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="exam-options">
+                    <button onclick="checkExamOption('A')" id="exam-btn-A" class="exam-opt-btn group p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 bg-white hover:bg-indigo-50/40 text-left transition-all flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white font-black flex items-center justify-center transition-colors">A</span>
+                            <div>
+                                <div class="font-black text-base sm:text-lg text-slate-800">Airbnb 房間共享</div>
+                                <div class="text-xs text-slate-400">點我看誰是屋主？</div>
+                            </div>
+                        </div>
+                        <span class="text-2xl">🏠</span>
+                    </button>
+
+                    <button onclick="checkExamOption('B')" id="exam-btn-B" class="exam-opt-btn group p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 bg-white hover:bg-indigo-50/40 text-left transition-all flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white font-black flex items-center justify-center transition-colors">B</span>
+                            <div>
+                                <div class="font-black text-base sm:text-lg text-slate-800">WeMo Scooter 電動機車共享</div>
+                                <div class="text-xs text-slate-400">點我看誰是車主？</div>
+                            </div>
+                        </div>
+                        <span class="text-2xl">🛵</span>
+                    </button>
+
+                    <button onclick="checkExamOption('C')" id="exam-btn-C" class="exam-opt-btn group p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 bg-white hover:bg-indigo-50/40 text-left transition-all flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white font-black flex items-center justify-center transition-colors">C</span>
+                            <div>
+                                <div class="font-black text-base sm:text-lg text-slate-800">YouBike 單車共享</div>
+                                <div class="text-xs text-slate-400">點我看誰是車主？</div>
+                            </div>
+                        </div>
+                        <span class="text-2xl">🚲</span>
+                    </button>
+
+                    <button onclick="checkExamOption('D')" id="exam-btn-D" class="exam-opt-btn group p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 bg-white hover:bg-indigo-50/40 text-left transition-all flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white font-black flex items-center justify-center transition-colors">D</span>
+                            <div>
+                                <div class="font-black text-base sm:text-lg text-slate-800">iRent 汽機車共享</div>
+                                <div class="text-xs text-slate-400">點我看誰是車主？</div>
+                            </div>
+                        </div>
+                        <span class="text-2xl">🚗</span>
+                    </button>
+                </div>
+
+                <!-- 動態彈出「白話破題卡」 -->
+                <div id="exam-feedback-card" class="hidden mt-6 rounded-2xl p-6 border-2 transition-all">
+                    <!-- 由 JS 動態填入解析內容 -->
+                </div>
+
+                <!-- 為什麼 67% 學長姐都答錯？固定揭秘區塊 -->
+                <div class="mt-6 bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <div class="text-4xl shrink-0">😱</div>
+                    <div>
+                        <h4 class="font-black text-amber-900 text-base">為什麼高達 67% 的學長姐都栽在這題？</h4>
+                        <p class="text-sm text-amber-800 mt-1 leading-relaxed">
+                            因為大家平常在路上每天看到 <b>YouBike、iRent、WeMo</b>，看到選項有「共享」兩個字就開心選下去了！卻忘了看題目最後一句問的是 <b>「P2P（個人對個人）」</b>。記住：台灣街頭常見的共享汽機車，車子全都是公司買的，通通屬於 <b>B2C</b> 喔！
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center pt-2">
+                <button onclick="switchTab(3)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-black px-8 py-3.5 rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 inline-flex items-center gap-2">
+                    <span>換你上場！挑戰 6 題快問快答</span>
+                    <span>⚡</span>
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             區塊 3：【快問快答：我是 P2P 還是 B2C？】
+             ========================================== -->
+        <section id="section-3" class="hidden pop-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-emerald-100">
+                <!-- 頂部計分狀態列 -->
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <span class="bg-emerald-100 text-emerald-700 text-xs font-black px-3 py-1 rounded-full">台灣生活實例挑戰</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">我是 P2P 還是 B2C？</h2>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs text-slate-400 font-bold">目前得分</div>
+                        <div class="text-2xl sm:text-3xl font-black text-emerald-600"><span id="quiz-score">0</span> <span class="text-sm text-slate-400">/ 100</span></div>
+                    </div>
+                </div>
+
+                <!-- 進度條 -->
+                <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden mb-6">
+                    <div id="quiz-progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full transition-all duration-300" style="width: 16.6%"></div>
+                </div>
+
+                <!-- 題目進行區 -->
+                <div id="quiz-play-area">
+                    <div class="bg-gradient-to-br from-slate-50 to-indigo-50/50 border-2 border-indigo-100 rounded-3xl p-6 sm:p-8 text-center mb-6">
+                        <div id="quiz-q-badge" class="inline-block bg-indigo-600 text-white text-xs font-black px-3 py-1 rounded-full mb-3">
+                            第 1 / 6 題
+                        </div>
+                        <div id="quiz-q-emoji" class="text-6xl mb-4">🚕</div>
+                        <h3 id="quiz-q-title" class="text-xl sm:text-2xl font-black text-slate-800 mb-2">
+                            Uber 初期的「優步」私家車順風載客
+                        </h3>
+                        <p id="quiz-q-desc" class="text-slate-600 font-medium text-sm sm:text-base">
+                            （阿伯下班開自己買的「神A轎車」順路載你賺外快）
+                        </p>
+                    </div>
+
+                    <!-- 二選一作答大按鈕 -->
+                    <div id="quiz-action-btns" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button onclick="submitQuizAnswer('P2P')" class="p-5 rounded-2xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-black shadow-lg transition-all flex items-center justify-center gap-3">
+                            <span class="text-3xl">🙋‍♂️</span>
+                            <div class="text-left">
+                                <div class="text-lg">P2P 模式</div>
+                                <div class="text-xs text-orange-100 font-normal">路人借路人（平台純媒合）</div>
+                            </div>
+                        </button>
+
+                        <button onclick="submitQuizAnswer('B2C')" class="p-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black shadow-lg transition-all flex items-center justify-center gap-3">
+                            <span class="text-3xl">🏢</span>
+                            <div class="text-left">
+                                <div class="text-lg">B2C 模式</div>
+                                <div class="text-xs text-indigo-200 font-normal">公司買來租給你</div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- 單題即時回饋區 -->
+                    <div id="quiz-instant-feedback" class="hidden mt-6 p-5 rounded-2xl border-2 pop-in">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div id="quiz-feedback-text" class="text-sm sm:text-base font-bold"></div>
+                            <button onclick="nextQuizQuestion()" class="bg-slate-900 hover:bg-slate-800 text-white font-black px-6 py-3 rounded-xl shrink-0 shadow transition-all">
+                                下一題 👉
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 結算成績單區 (答完顯示) -->
+                <div id="quiz-result-area" class="hidden text-center py-6 pop-in">
+                    <div id="result-emoji" class="text-7xl mb-3">🏆</div>
+                    <div class="text-sm font-black text-emerald-600 uppercase tracking-widest">挑戰完成！你的專屬稱號</div>
+                    <h3 id="result-title" class="text-3xl font-black text-slate-800 mt-1 mb-2">電商大宗師</h3>
+                    <p id="result-comment" class="text-slate-600 text-sm sm:text-base max-w-md mx-auto mb-6">
+                        太強啦！不管是真 P2P 還是假共享真租賃，全都逃不過你的火眼金睛！
+                    </p>
+                    <div class="inline-block bg-slate-100 rounded-2xl px-8 py-4 mb-6">
+                        <div class="text-xs font-bold text-slate-500">最終總分</div>
+                        <div id="result-final-score" class="text-4xl font-black text-indigo-600">100 分</div>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="restartQuiz()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-black px-6 py-3 rounded-xl transition-all">
+                            🔄 重新挑戰一次
+                        </button>
+                        <button onclick="switchTab(4)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-3 rounded-xl shadow-lg transition-all">
+                            去玩 P2P 平台抽成模擬器 💰
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             區塊 4：【共享經濟 P2P 媒合模擬器】
+             ========================================== -->
+        <section id="section-4" class="hidden pop-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-violet-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="bg-violet-100 text-violet-700 text-xs font-black px-3 py-1 rounded-full">程式金流邏輯體驗區</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">P2P 平台不買東西，到底怎麼賺錢？</h2>
+                    </div>
+                    <span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">動手調調看租金與天數 👇</span>
+                </div>
+
+                <!-- 預設測試數據一鍵帶入按鈕 -->
+                <div class="mb-6">
+                    <label class="block text-xs font-black text-slate-500 mb-2">⚡ 點擊一鍵帶入「測試數據範例」（扮演物主上架閒置寶貝）：</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button onclick="loadPreset('閒置 PS5 遊戲主機', 250, 3, '🎮')" class="p-3 rounded-2xl border-2 border-violet-200 bg-violet-50 hover:bg-violet-100 text-left transition-all flex items-center gap-3">
+                            <span class="text-3xl">🎮</span>
+                            <div>
+                                <div class="font-black text-sm text-slate-800">閒置 PS5 主機</div>
+                                <div class="text-xs text-violet-700 font-bold">日租 $250 / 借 3 天</div>
+                            </div>
+                        </button>
+
+                        <button onclick="loadPreset('台北東區溫馨空房間', 1500, 2, '🏠')" class="p-3 rounded-2xl border-2 border-orange-200 bg-orange-50 hover:bg-orange-100 text-left transition-all flex items-center gap-3">
+                            <span class="text-3xl">🏠</span>
+                            <div>
+                                <div class="font-black text-sm text-slate-800">台北東區空房間</div>
+                                <div class="text-xs text-orange-700 font-bold">日租 $1,500 / 住 2 晚</div>
+                            </div>
+                        </button>
+
+                        <button onclick="loadPreset('Sony 專業單眼相機', 400, 5, '📷')" class="p-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-left transition-all flex items-center gap-3">
+                            <span class="text-3xl">📷</span>
+                            <div>
+                                <div class="font-black text-sm text-slate-800">單眼相機鏡頭組</div>
+                                <div class="text-xs text-emerald-700 font-bold">日租 $400 / 租 5 天</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 互動控制表單區 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200 mb-8">
+                    <div>
+                        <label class="block text-xs font-black text-slate-600 mb-1">📦 你的閒置物品名稱</label>
+                        <input type="text" id="sim-item-name" value="閒置 PS5 遊戲主機" oninput="calculateP2P()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-black text-slate-600 mb-1">💵 每日租金單價 (NT$)</label>
+                        <input type="number" id="sim-daily-price" value="250" min="50" max="50000" step="50" oninput="calculateP2P()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-black text-indigo-700 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-black text-slate-600 mb-1">
+                            <span>📅 出租天數</span>
+                            <span class="text-violet-600"><span id="sim-days-label">3</span> 天</span>
+                        </div>
+                        <input type="range" id="sim-days" value="3" min="1" max="14" oninput="calculateP2P()" class="w-full accent-violet-600 mt-2 cursor-pointer">
+                        <div class="flex justify-between text-[11px] text-slate-400 font-bold">
+                            <span>1天</span>
+                            <span>7天</span>
+                            <span>14天</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 金流拆帳視覺化流程圖 -->
+                <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white rounded-3xl p-6 sm:p-8 shadow-inner">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-2">
+                            <span id="sim-emoji-display" class="text-2xl">🎮</span>
+                            <span id="sim-title-display" class="font-black text-base sm:text-lg text-amber-300">閒置 PS5 遊戲主機（出租 3 天）</span>
+                        </div>
+                        <span class="text-xs bg-white/10 px-3 py-1 rounded-full text-indigo-200 font-bold">平台抽成比例：10%</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+                        <!-- 步驟 1：租客付費 -->
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="text-xs font-black text-sky-300 mb-1">STEP 1｜租客刷卡總金額</div>
+                                <div class="text-sm text-slate-300">小美租借付出的總費用</div>
+                            </div>
+                            <div class="my-4">
+                                <div class="text-3xl sm:text-4xl font-black text-white">NT$ <span id="out-total">750</span></div>
+                                <div id="out-formula" class="text-xs text-slate-400 mt-1">$250 × 3 天 = $750</div>
+                            </div>
+                            <div class="text-xs bg-sky-500/20 text-sky-200 px-3 py-1.5 rounded-lg font-bold">
+                                💳 先由平台第三方代管金流
+                            </div>
+                        </div>
+
+                        <!-- 步驟 2：平台抽成 -->
+                        <div class="bg-amber-500/20 backdrop-blur-sm border-2 border-amber-400/60 rounded-2xl p-5 flex flex-col justify-between relative">
+                            <div class="absolute -top-3 right-4 bg-amber-400 text-slate-900 text-[11px] font-black px-2.5 py-0.5 rounded-full">
+                                P2P 平台賺這個！
+                            </div>
+                            <div>
+                                <div class="text-xs font-black text-amber-300 mb-1">STEP 2｜平台媒合手續費 (10%)</div>
+                                <div class="text-sm text-amber-100/80">不用買商品就能收過路費</div>
+                            </div>
+                            <div class="my-4">
+                                <div class="text-3xl sm:text-4xl font-black text-amber-300">NT$ <span id="out-fee">75</span></div>
+                                <div class="text-xs text-amber-200/70 mt-1">維護 App、客服與保險成本</div>
+                            </div>
+                            <div class="text-xs bg-amber-400/20 text-amber-200 px-3 py-1.5 rounded-lg font-bold">
+                                🤝 撮合買賣雙方抽佣金
+                            </div>
+                        </div>
+
+                        <!-- 步驟 3：個人物主實拿 -->
+                        <div class="bg-emerald-500/20 backdrop-blur-sm border-2 border-emerald-400/60 rounded-2xl p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="text-xs font-black text-emerald-300 mb-1">STEP 3｜個人物主實拿 (90%)</div>
+                                <div class="text-sm text-emerald-100/80">你把閒置物品變現的收入</div>
+                            </div>
+                            <div class="my-4">
+                                <div class="text-3xl sm:text-4xl font-black text-emerald-300">NT$ <span id="out-owner">675</span></div>
+                                <div class="text-xs text-emerald-200/70 mt-1">原本放著積灰塵，現在變零用錢！</div>
+                            </div>
+                            <div class="text-xs bg-emerald-400/20 text-emerald-200 px-3 py-1.5 rounded-lg font-bold">
+                                🎉 閒置資源最大化利用
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 視覺化比例分潤條 -->
+                    <div class="mt-6">
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="text-emerald-300">🙋‍♂️ 個人物主拿走 90%</span>
+                            <span class="text-amber-300">📱 平台抽成 10%</span>
+                        </div>
+                        <div class="w-full h-4 rounded-full overflow-hidden flex bg-slate-800">
+                            <div class="bg-emerald-400 h-full" style="width: 90%"></div>
+                            <div class="bg-amber-400 h-full" style="width: 10%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 觀念收斂小結卡 -->
+                <div class="mt-6 bg-violet-50 border-2 border-violet-200 rounded-2xl p-5 flex items-start sm:items-center gap-4">
+                    <span class="text-3xl">💡</span>
+                    <p class="text-sm sm:text-base font-bold text-violet-950 leading-relaxed">
+                        看懂了嗎？<b>Airbnb 全球沒有自己買半間房間</b>，卻能成為世界級住宿巨頭，因為它靠程式系統幫千萬個「有空房的路人」與「想住宿的旅客」配對，光靠這 <b>10% 媒合手續費</b> 就賺翻啦！這就是純正 P2P 共享經濟的威力！
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾資訊 -->
+    <footer class="max-w-5xl mx-auto px-4 mt-10 text-center text-xs text-slate-400 font-medium">
+        專為台灣高職電子商務課程設計｜互動式白話教學實驗室
+    </footer>
+
+    <!-- ==========================================
+         互動邏輯 JavaScript 程式碼（含完整繁體中文註解）
+         ========================================== -->
+    <script>
+        // ==========================================
+        // 1. 頂部四大區塊分頁切換邏輯
+        // ==========================================
+        function switchTab(tabIndex) {
+            for (let i = 1; i <= 4; i++) {
+                const section = document.getElementById(`section-${i}`);
+                const btn = document.getElementById(`tab-btn-${i}`);
+                if (i === tabIndex) {
+                    section.classList.remove('hidden');
+                    btn.className = "tab-btn bg-white text-indigo-700 font-black px-4 py-2.5 rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-1.5";
+                } else {
+                    section.classList.add('hidden');
+                    btn.className = "tab-btn bg-indigo-800/50 hover:bg-indigo-700/60 text-indigo-100 font-bold px-4 py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-1.5";
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 2. 區塊一：P2P 與 B2C 視覺圖解切換邏輯
+        // ==========================================
+        function setConceptMode(mode) {
+            const p2pStage = document.getElementById('concept-stage-p2p');
+            const b2cStage = document.getElementById('concept-stage-b2c');
+            const p2pBtn = document.getElementById('mode-btn-p2p');
+            const b2cBtn = document.getElementById('mode-btn-b2c');
+
+            if (mode === 'p2p') {
+                p2pStage.classList.remove('hidden');
+                b2cStage.classList.add('hidden');
+
+                p2pBtn.className = "p-4 rounded-2xl border-4 border-orange-400 bg-orange-50 text-left transition-all transform hover:scale-[1.02] shadow-md flex items-center gap-4";
+                b2cBtn.className = "p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50/50 text-left transition-all transform hover:scale-[1.02] flex items-center gap-4 opacity-75";
+            } else {
+                p2pStage.classList.add('hidden');
+                b2cStage.classList.remove('hidden');
+
+                b2cBtn.className = "p-4 rounded-2xl border-4 border-indigo-500 bg-indigo-50 text-left transition-all transform hover:scale-[1.02] shadow-md flex items-center gap-4";
+                p2pBtn.className = "p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-orange-50/50 text-left transition-all transform hover:scale-[1.02] flex items-center gap-4 opacity-75";
+            }
+        }
+
+        // ==========================================
+        // 3. 區塊二：統測 33% 魔王題選項拆解資料庫與互動
+        // ==========================================
+        const examExplanations = {
+            'A': {
+                correct: true,
+                badge: '✅ 答對啦！這才是全場唯一真 P2P！',
+                owner: '一般個人屋主（路人甲、阿明、民宿主人）',
+                detail: 'Airbnb 自己一間房子都沒有買！房子是一般屋主拿出來上架租給你的，Airbnb 只負責在中間當媒人婆牽線，這才是純正的 P2P（個人對個人）共享模式！'
+            },
+            'B': {
+                correct: false,
+                badge: '❌ 錯囉！這是 B2C（企業對個人）！',
+                owner: '威摩科技股份有限公司（WeMo 官方自己買的）',
+                detail: '路邊的 WeMo 電動機車，每一台都是 WeMo 公司自己花錢買、自己派人去換電池維護的，沒有任何一台是一般民眾借出來的，所以本質是數位租車行（B2C）！'
+            },
+            'C': {
+                correct: false,
+                badge: '❌ 錯囉！這是政企合作 B2C 公共租賃！',
+                owner: '政府出資建置 / 微笑單車公司（捷安特團隊）營運維護',
+                detail: '雖然名字叫共享單車，但你不能把你家自己的腳踏車鎖進 YouBike 車柱收租金對吧？單車全部都是官方統一採購投放的，不是個人對個人的 P2P 喔！'
+            },
+            'D': {
+                correct: false,
+                badge: '❌ 錯囉！這是 B2C（和運租車數位版）！',
+                owner: '和雲行動服務 / 和運租車公司',
+                detail: 'iRent 的汽車跟機車全都是和運租車公司名下的資產，只是把以前「去租車行櫃檯簽名拿鑰匙」改成「用手機 App 自助開鎖」，本質依然是公司租車給你的 B2C！'
+            }
+        };
+
+        function checkExamOption(opt) {
+            const info = examExplanations[opt];
+            const card = document.getElementById('exam-feedback-card');
+
+            // 重置四個按鈕外框樣式
+            ['A', 'B', 'C', 'D'].forEach(key => {
+                const btn = document.getElementById(`exam-btn-${key}`);
+                btn.className = "exam-opt-btn group p-4 rounded-2xl border-2 border-slate-200 bg-white text-left transition-all flex items-center justify-between opacity-80 hover:opacity-100";
+            });
+
+            // 標示當前點擊的選項顏色
+            const activeBtn = document.getElementById(`exam-btn-${opt}`);
+            if (info.correct) {
+                activeBtn.className = "exam-opt-btn p-4 rounded-2xl border-4 border-emerald-500 bg-emerald-50 text-left transition-all flex items-center justify-between shadow-md";
+                card.className = "mt-6 rounded-2xl p-6 border-2 border-emerald-400 bg-emerald-50 text-emerald-950 pop-in";
+            } else {
+                activeBtn.className = "exam-opt-btn p-4 rounded-2xl border-4 border-rose-400 bg-rose-50 text-left transition-all flex items-center justify-between shadow-md";
+                card.className = "mt-6 rounded-2xl p-6 border-2 border-rose-300 bg-rose-50 text-rose-950 pop-in";
+            }
+
+            // 渲染白話破題卡內容
+            card.innerHTML = `
+                <div class="text-lg sm:text-xl font-black mb-2">${info.badge}</div>
+                <div class="inline-block bg-white/80 px-3 py-1 rounded-lg text-xs sm:text-sm font-black mb-3 border border-black/10">
+                    🔍 追查真正物主：${info.owner}
+                </div>
+                <p class="text-sm sm:text-base font-medium leading-relaxed">${info.detail}</p>
+            `;
+            card.classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 4. 區塊三：6 題台灣在地案例快問快答遊戲邏輯
+        // ==========================================
+        const quizQuestions = [
+            {
+                emoji: '🚕',
+                title: 'Uber 初期的「優步」私家車順風載客',
+                desc: '（阿伯下班開自己買的「神A轎車」順路載你賺外快）',
+                answer: 'P2P',
+                explain: '車子是阿伯自己買的私家車，Uber 平台只負責用 App 配對乘客與抽成，屬於典型 P2P！'
+            },
+            {
+                emoji: '🔋',
+                title: 'ChargeSPOT 共享行動電源',
+                desc: '（在超商甲地借、捷運站乙地還的行動電源租借機台）',
+                answer: 'B2C',
+                explain: '機台裡每一顆行動電源都是 ChargeSPOT 公司統一製造投放的，沒有路人把自己的行動電源塞進去租人，所以是 B2C！'
+            },
+            {
+                emoji: '🚗',
+                title: 'iRent 路邊租還共享汽車',
+                desc: '（半夜想衝陽明山看夜景，用 App 在路邊解鎖一台轎車）',
+                answer: 'B2C',
+                explain: '車子全都是「和運租車」公司的企業資產，屬於無人化自助租車行（B2C）！'
+            },
+            {
+                emoji: '🛵',
+                title: 'Lalamove 機車跑腿快遞',
+                desc: '（大學生騎自己的機車，接單幫你把忘記帶的課本送到學校）',
+                answer: 'P2P',
+                explain: '機車是大學生自己的，平台負責媒合「有空跑腿的個人司機」與「需要送件的個人用戶」，屬於 P2P 勞務與運力媒合！'
+            },
+            {
+                emoji: '⚡',
+                title: 'GoShare 共享電動機車',
+                desc: '（街頭常見藍白或黃色塗裝，騎完去換電站自己換電池）',
+                answer: 'B2C',
+                explain: '這些 Gogoro 全都是睿能官方車隊自己投放營運的車輛，屬於 B2C 模式！'
+            },
+            {
+                emoji: '⛺',
+                title: '露營裝備個人出租媒合網',
+                desc: '（熱愛爬山的山友，把家裡一年只用兩次的高級帳篷租給別人）',
+                answer: 'P2P',
+                explain: '帳篷是一般山友家裡的閒置物品，透過網站租給另一個需要露營的路人，100% 純正 P2P 共享經濟！'
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let currentScore = 0;
+        let isAnsweredCurrent = false;
+
+        function renderQuizQuestion() {
+            const q = quizQuestions[currentQuizIdx];
+            document.getElementById('quiz-q-badge').innerText = `第 ${currentQuizIdx + 1} / ${quizQuestions.length} 題`;
+            document.getElementById('quiz-q-emoji').innerText = q.emoji;
+            document.getElementById('quiz-q-title').innerText = q.title;
+            document.getElementById('quiz-q-desc').innerText = q.desc;
+
+            // 更新進度條
+            const progressPercent = ((currentQuizIdx) / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${Math.max(12, progressPercent)}%`;
+
+            // 隱藏回饋卡並啟用按鈕
+            document.getElementById('quiz-instant-feedback').classList.add('hidden');
+            document.getElementById('quiz-action-btns').classList.remove('opacity-50', 'pointer-events-none');
+            isAnsweredCurrent = false;
+        }
+
+        function submitQuizAnswer(userChoice) {
+            if (isAnsweredCurrent) return;
+            isAnsweredCurrent = true;
+
+            const q = quizQuestions[currentQuizIdx];
+            const isCorrect = (userChoice === q.answer);
+            const feedbackBox = document.getElementById('quiz-instant-feedback');
+            const feedbackText = document.getElementById('quiz-feedback-text');
+
+            // 鎖定作答按鈕避免重複點擊
+            document.getElementById('quiz-action-btns').classList.add('opacity-50', 'pointer-events-none');
+
+            if (isCorrect) {
+                // 每題約 16~17 分，全對滿分 100 分
+                currentScore = Math.min(100, currentScore + (currentQuizIdx === 5 ? 15 : 17));
+                // 若全對修正為整數 100（藉由答對題數精準換算）
+                document.getElementById('quiz-score').innerText = currentScore;
+
+                feedbackBox.className = "mt-6 p-5 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950 pop-in";
+                feedbackText.innerHTML = `<span class="text-lg font-black block mb-1">🎉 答對啦！（正解：${q.answer}）</span>${q.explain}`;
+            } else {
+                feedbackBox.className = "mt-6 p-5 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-950 pop-in";
+                feedbackText.innerHTML = `<span class="text-lg font-black block mb-1">💥 哎呀被騙啦！（正解其實是：${q.answer}）</span>${q.explain}`;
+            }
+
+            feedbackBox.classList.remove('hidden');
+        }
+
+        // 紀錄實際答對題數以確保滿分為精準 100 分
+        let correctCount = 0;
+        const originalSubmit = submitQuizAnswer;
+        submitQuizAnswer = function(userChoice) {
+            if (isAnsweredCurrent) return;
+            if (userChoice === quizQuestions[currentQuizIdx].answer) {
+                correctCount++;
+            }
+            originalSubmit(userChoice);
+            currentScore = Math.round((correctCount / quizQuestions.length) * 100);
+            document.getElementById('quiz-score').innerText = currentScore;
+        };
+
+        function nextQuizQuestion() {
+            currentQuizIdx++;
+            if (currentQuizIdx < quizQuestions.length) {
+                renderQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-progress-bar').style.width = '100%';
+            document.getElementById('quiz-play-area').classList.add('hidden');
+            const resultArea = document.getElementById('quiz-result-area');
+            resultArea.classList.remove('hidden');
+
+            document.getElementById('result-final-score').innerText = `${currentScore} 分（答對 ${correctCount}/6 題）`;
+
+            const emojiEl = document.getElementById('result-emoji');
+            const titleEl = document.getElementById('result-title');
+            const commentEl = document.getElementById('result-comment');
+
+            if (correctCount === 6) {
+                emojiEl.innerText = '👑';
+                titleEl.innerText = '統測電商大宗師';
+                commentEl.innerText = '太神啦 100 分滿分！不管是真 P2P 還是假共享真租車行，全都逃不過你的火眼金睛！';
+            } else if (correctCount >= 4) {
+                emojiEl.innerText = '🔥';
+                titleEl.innerText = '差一點點就滿分高手';
+                commentEl.innerText = '觀念已經贏過全國 80% 的考生囉！再記熟「先看東西是不是路人買的」就無敵了！';
+            } else {
+                emojiEl.innerText = '😵‍💫';
+                titleEl.innerText = '小心被假共享騙走啦';
+                commentEl.innerText = '別灰心！很多學長姐一開始也被「共享」兩個字騙到，回第一關看一次口訣馬上就能逆轉勝！';
+            }
+        }
+
+        function restartQuiz() {
+            currentQuizIdx = 0;
+            currentScore = 0;
+            correctCount = 0;
+            document.getElementById('quiz-score').innerText = '0';
+            document.getElementById('quiz-result-area').classList.add('hidden');
+            document.getElementById('quiz-play-area').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        // ==========================================
+        // 5. 區塊四：P2P 媒合平台金流拆帳模擬器邏輯
+        // ==========================================
+        let currentSimEmoji = '🎮';
+
+        function loadPreset(name, price, days, emoji) {
+            currentSimEmoji = emoji;
+            document.getElementById('sim-item-name').value = name;
+            document.getElementById('sim-daily-price').value = price;
+            document.getElementById('sim-days').value = days;
+            calculateP2P();
+        }
+
+        function calculateP2P() {
+            const nameInput = document.getElementById('sim-item-name').value.trim() || '神秘閒置好物';
+            const dailyPrice = Math.max(0, parseInt(document.getElementById('sim-daily-price').value) || 0);
+            const days = parseInt(document.getElementById('sim-days').value) || 1;
+
+            // 更新天數標籤與標題
+            document.getElementById('sim-days-label').innerText = days;
+            document.getElementById('sim-emoji-display').innerText = currentSimEmoji;
+            document.getElementById('sim-title-display').innerText = `${nameInput}（出租 ${days} 天）`;
+
+            // 計算總金額、平台 10% 抽成、個人物主 90% 實拿
+            const totalAmount = dailyPrice * days;
+            const platformFee = Math.round(totalAmount * 0.10);
+            const ownerNet = totalAmount - platformFee;
+
+            // 格式化千分位並渲染至畫面
+            document.getElementById('out-total').innerText = totalAmount.toLocaleString();
+            document.getElementById('out-formula').innerText = `NT$ ${dailyPrice.toLocaleString()} × ${days} 天 = NT$ ${totalAmount.toLocaleString()}`;
+            document.getElementById('out-fee').innerText = platformFee.toLocaleString();
+            document.getElementById('out-owner').innerText = ownerNet.toLocaleString();
+        }
+
+        // 網頁載入完成時初始化快問快答與模擬器數據
+        window.onload = function() {
+            renderQuizQuestion();
+            calculateP2P();
+        };
+    </script>
+</body>
+</html>

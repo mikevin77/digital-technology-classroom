@@ -1,0 +1,3380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word 商業文書全攻略互動模擬器（100% 純原生離線版）</title>
+    <style>
+        /* ==========================================================================
+           基礎色票與全域版面（100% 純原生離線 CSS，無外部 CDN）
+           ========================================================================== */
+        :root {
+            --word-blue: #185abd;
+            --word-blue-dark: #103f8a;
+            --bg-main: #f1f5f9;
+            --card-bg: #ffffff;
+            --border-soft: #cbd5e1;
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+            --indigo-light: #e0e7ff;
+            --purple-light: #f3e8ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        body {
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-soft);
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 900;
+        }
+
+        .btn-action {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.1s, opacity 0.15s, background 0.15s;
+        }
+
+        .btn-action:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .feedback-card {
+            background: #f8fafc;
+            border: 2px solid #93c5fd;
+            border-radius: 14px;
+            padding: 14px 16px;
+        }
+
+        /* 浮動 Word 黃色超連結提示框 */
+        #word-hover-tooltip {
+            position: fixed;
+            z-index: 9999;
+            background: #fef9c3;
+            color: #1e293b;
+            border: 1.5px solid #ca8a04;
+            border-radius: 6px;
+            padding: 7px 11px;
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.45;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+            pointer-events: none;
+            max-width: 280px;
+        }
+
+        /* ==========================================================================
+           左側直立式可縮合頁籤導覽欄
+           ========================================================================== */
+        #app-sidebar {
+            width: 248px;
+            min-width: 248px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            background: linear-gradient(180deg, #103f8a 0%, #185abd 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            padding: 12px 10px;
+            gap: 10px;
+            box-shadow: 4px 0 18px rgba(15, 23, 42, 0.16);
+            transition: width 0.24s ease, min-width 0.24s ease;
+            z-index: 50;
+            overflow-y: auto;
+        }
+
+        #app-sidebar.collapsed {
+            width: 72px;
+            min-width: 72px;
+            padding: 12px 8px;
+        }
+
+        #app-sidebar.collapsed .sidebar-text {
+            display: none !important;
+        }
+
+        .sidebar-toggle-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.28);
+            border-radius: 10px;
+            padding: 9px 10px;
+            font-size: 13.5px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.15s;
+        }
+
+        .sidebar-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .sidebar-brand {
+            padding: 6px 8px 10px 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar-group-label {
+            font-size: 11.5px;
+            font-weight: 900;
+            color: #bfdbfe;
+            padding: 8px 6px 3px 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-tabs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .nav-tab-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            border: 1.5px solid transparent;
+            border-radius: 11px;
+            padding: 8px 9px;
+            font-size: 13.5px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            text-align: left;
+            transition: all 0.15s;
+        }
+
+        #app-sidebar.collapsed .nav-tab-btn {
+            justify-content: center;
+            padding: 8px 0;
+        }
+
+        .nav-tab-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        .nav-tab-btn.active {
+            background: #ffffff;
+            color: var(--word-blue-dark);
+            border-color: #fde047;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-num-badge {
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .nav-tab-btn.active .tab-num-badge {
+            background: var(--word-blue);
+            color: #ffffff;
+        }
+
+        .sidebar-reset-btn {
+            width: 100%;
+            background: rgba(239, 68, 68, 0.2);
+            color: #fecaca;
+            border: 1.5px solid rgba(252, 165, 165, 0.45);
+            border-radius: 10px;
+            padding: 9px;
+            font-size: 13.5px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .sidebar-reset-btn:hover {
+            background: rgba(239, 68, 68, 0.36);
+            color: #ffffff;
+        }
+
+        /* 右側滿版內容舞台 */
+        .tab-panel {
+            flex: 1;
+            min-width: 0;
+            padding: 16px 20px 24px 20px;
+            overflow-x: hidden;
+        }
+
+        @media (max-width: 860px) {
+            body { flex-direction: column; }
+            #app-sidebar, #app-sidebar.collapsed {
+                width: 100%;
+                min-width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .nav-tabs-list {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .nav-tab-btn { width: auto; }
+            .sidebar-group-label, .sidebar-toggle-btn { display: none; }
+        }
+
+        /* ==========================================================================
+           頁籤 1：超連結跳頁模擬（Ctrl + 左鍵）
+           ========================================================================== */
+        .tab1-split {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 980px) {
+            .tab1-split { grid-template-columns: 1fr; }
+        }
+
+        .word-doc-scroll {
+            height: calc(100vh - 96px);
+            min-height: 520px;
+            overflow-y: auto;
+            background: #cbd5e1;
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            scroll-behavior: smooth;
+        }
+
+        .word-page {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 26px 32px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+            position: relative;
+            min-height: 320px;
+        }
+
+        .word-page-badge {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 900;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .toc-zone {
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-top: 12px;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .toc-zone.ctrl-ready {
+            background: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+        }
+
+        .toc-item {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            padding: 10px 10px;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 800;
+            color: #1e293b;
+            cursor: text;
+            transition: background 0.15s;
+            user-select: none;
+        }
+
+        .toc-item:hover {
+            background: #e2e8f0;
+        }
+
+        .toc-zone.ctrl-ready .toc-item {
+            cursor: pointer !important;
+            color: #1d4ed8;
+        }
+
+        .toc-zone.ctrl-ready .toc-item:hover {
+            background: #dbeafe;
+            text-decoration: underline;
+        }
+
+        .toc-dots {
+            flex: 1;
+            border-bottom: 2px dotted #94a3b8;
+            margin: 0 6px;
+        }
+
+        .fake-caret {
+            display: inline-block;
+            width: 2.5px;
+            height: 1.15em;
+            background: #ef4444;
+            vertical-align: middle;
+            margin-left: 3px;
+            animation: blinkCaret 0.7s infinite;
+        }
+
+        @keyframes blinkCaret {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .chapter-heading {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--word-blue-dark);
+            border-bottom: 2px solid #dbeafe;
+            padding-bottom: 6px;
+            margin: 0 0 12px 0;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+
+        .flash-highlight {
+            animation: flashYellow 1.6s ease-out;
+        }
+
+        @keyframes flashYellow {
+            0% { background: #fef08a; box-shadow: 0 0 0 6px #fde047; }
+            70% { background: #fef9c3; }
+            100% { background: transparent; box-shadow: none; }
+        }
+
+        .vkey-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .vkey-btn {
+            padding: 15px 12px;
+            border-radius: 13px;
+            background: #f8fafc;
+            border: 2.5px solid #cbd5e1;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transition: all 0.15s;
+        }
+
+        .vkey-btn:hover {
+            border-color: #94a3b8;
+            background: #f1f5f9;
+        }
+
+        .vkey-btn.locked-ctrl {
+            background: #2563eb;
+            border-color: #1d4ed8;
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+        }
+
+        .vkey-btn.locked-alt {
+            background: #7c3aed;
+            border-color: #6d28d9;
+            color: #ffffff;
+        }
+
+        .vkey-btn.locked-shift {
+            background: #0d9488;
+            border-color: #0f766e;
+            color: #ffffff;
+        }
+
+        .vkey-btn.locked-f9 {
+            background: #ea580c;
+            border-color: #c2410c;
+            color: #ffffff;
+        }
+
+        /* ==========================================================================
+           頁籤 2：Alt 垂直矩形選取 vs Shift 連續範圍反白
+           ========================================================================== */
+        .tab2-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 980px) {
+            .tab2-grid { grid-template-columns: 1fr; }
+        }
+
+        .alt-stage-box, .shift-stage-box {
+            position: relative;
+            background: #ffffff;
+            border: 2px dashed #94a3b8;
+            border-radius: 14px;
+            padding: 16px 18px;
+            font-family: Consolas, "Courier New", "Microsoft JhengHei", monospace;
+            font-size: 19px;
+            overflow-x: auto;
+            margin-top: 12px;
+            user-select: none;
+        }
+
+        .alt-line-row, .shift-line-row {
+            min-height: 1.75em;
+            line-height: 1.75em;
+            white-space: nowrap;
+        }
+
+        .alt-cell, .shift-cell {
+            display: inline-block;
+            width: 1.18em;
+            height: 1.65em;
+            line-height: 1.65em;
+            text-align: center;
+            font-weight: 800;
+            border-radius: 3px;
+        }
+
+        .alt-cell { cursor: crosshair; }
+        .shift-cell { cursor: text; }
+
+        .alt-cell.selected {
+            background: #2563eb !important;
+            color: #ffffff !important;
+        }
+
+        .shift-cell.selected {
+            background: #4338ca !important;
+            color: #ffffff !important;
+        }
+
+        .shift-cell.anchor-mark {
+            border-left: 3px solid #ef4444;
+        }
+
+        #alt-rect-overlay {
+            position: absolute;
+            border: 2px solid #1d4ed8;
+            background: rgba(37, 99, 235, 0.22);
+            pointer-events: none;
+            border-radius: 3px;
+        }
+
+        /* ==========================================================================
+           頁籤 3：F9 更新目錄視覺化實測（真實紙張加頁推擠）
+           ========================================================================== */
+        .tab3-control-bar {
+            background: #ffffff;
+            border: 2px solid #fcd34d;
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+            display: grid;
+            grid-template-columns: 7fr 4.5fr;
+            gap: 18px;
+            align-items: center;
+        }
+
+        @media (max-width: 960px) {
+            .tab3-control-bar { grid-template-columns: 1fr; }
+        }
+
+        .step-action-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 10px;
+        }
+
+        .step1-btn {
+            padding: 10px 14px;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 900;
+            border: 2px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .step1-btn.photo-btn { background: var(--indigo-light); color: #312e81; border-color: #818cf8; }
+        .step1-btn.photo-btn.active { background: #4f46e5; color: #ffffff; }
+
+        .step1-btn.rename-btn { background: var(--purple-light); color: #4c1d95; border-color: #c084fc; }
+        .step1-btn.rename-btn.active { background: #7c3aed; color: #ffffff; }
+
+        .step1-btn.addch-btn { background: #ecfeff; color: #155e75; border-color: #22d3ee; }
+        .step1-btn.addch-btn.active { background: #0891b2; color: #ffffff; }
+
+        .btn-f9-big {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #ffffff;
+            font-size: 19px;
+            font-weight: 900;
+            box-shadow: 0 6px 16px rgba(234, 88, 12, 0.32);
+            transition: transform 0.12s;
+        }
+
+        .btn-f9-big:hover { transform: translateY(-2px); }
+
+        .tab3-split {
+            display: grid;
+            grid-template-columns: 1.05fr 1.15fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .tab3-split { grid-template-columns: 1fr; }
+        }
+
+        .t3-toc-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            margin-bottom: 9px;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .t3-toc-row.updated-flash {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+        .t3-pg-badge {
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 15px;
+            white-space: nowrap;
+        }
+
+        .t3-pg-badge.outdated {
+            background: #ffe4e6;
+            color: #be123c;
+            border: 2px solid #f43f5e;
+        }
+
+        .t3-pages-scroll {
+            height: calc(100vh - 280px);
+            min-height: 400px;
+            overflow-y: auto;
+            background: #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .t3-page-sheet {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 16px 18px;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
+        }
+
+        .t3-page-sheet.photo-sheet {
+            background: #fffbeb;
+            border-color: #f59e0b;
+        }
+
+        .t3-page-sheet.pushed-sheet {
+            border-color: #f43f5e;
+            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18);
+        }
+
+        /* Word 原版 F9 更新目錄彈窗 */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 16px;
+        }
+
+        .word-dialog {
+            width: 100%;
+            max-width: 440px;
+            background: #f8fafc;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+            border: 2px solid var(--word-blue);
+        }
+
+        .word-dialog-header {
+            background: var(--word-blue);
+            color: #ffffff;
+            padding: 12px 16px;
+            font-weight: 900;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* ==========================================================================
+           模組 A：分節符號與自由自訂頁碼實驗室
+           ========================================================================== */
+        .sec-controls-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 980px) {
+            .sec-controls-grid { grid-template-columns: 1fr; }
+        }
+
+        .sec-ctrl-card {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .sec-ctrl-card.locked-card {
+            background: #fffbeb;
+            border-color: #f59e0b;
+        }
+
+        .sec-ctrl-card.independent-card {
+            background: #f0fdf4;
+            border-color: #10b981;
+        }
+
+        .sec-ctrl-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 13.5px;
+            font-weight: 800;
+        }
+
+        .sec-ctrl-input {
+            padding: 5px 8px;
+            border-radius: 8px;
+            border: 1.5px solid #94a3b8;
+            font-weight: 800;
+            font-size: 13.5px;
+            background: #ffffff;
+        }
+
+        .sec-preview-stage {
+            margin-top: 14px;
+            background: #e2e8f0;
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+
+        .sec-pages-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: stretch;
+            margin-top: 12px;
+        }
+
+        .sec-mini-page {
+            width: 152px;
+            min-height: 172px;
+            background: #ffffff;
+            border: 2px solid #94a3b8;
+            border-radius: 10px;
+            padding: 10px 11px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+        }
+
+        .sec-break-divider {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            color: #059669;
+            font-size: 12px;
+            font-weight: 900;
+            border-left: 3px dashed #10b981;
+            padding-left: 8px;
+        }
+
+        /* ==========================================================================
+           模組 B：定位點與前導字元
+           ========================================================================== */
+        .modb-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 960px) {
+            .modb-grid { grid-template-columns: 1fr; }
+        }
+
+        .menu-paper {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-top: 12px;
+            font-size: 17px;
+            font-weight: 800;
+            line-height: 2.1;
+            font-family: Consolas, "Microsoft JhengHei", monospace;
+        }
+
+        .menu-good-row {
+            display: flex;
+            align-items: baseline;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .menu-leader-line {
+            flex: 1;
+            min-width: 14px;
+            margin: 0 8px;
+            height: 0;
+            position: relative;
+            top: -3px;
+        }
+
+        .menu-leader-line.leader-none  { border-bottom: none; }
+        .menu-leader-line.leader-dot   { border-bottom: 3px dotted #64748b; }
+        .menu-leader-line.leader-dash  { border-bottom: 2.5px dashed #64748b; top: -5px; }
+        .menu-leader-line.leader-solid { border-bottom: 2px solid #64748b; top: -1px; }
+
+        .modb-leader-btn {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 6px 11px;
+            border: 2px solid transparent;
+        }
+
+        .modb-leader-btn.active {
+            background: var(--word-blue);
+            color: #ffffff;
+            border-color: #1e3a8a;
+            box-shadow: 0 3px 8px rgba(24, 90, 189, 0.25);
+        }
+
+        .modb-ruler-bar {
+            position: relative;
+            height: 24px;
+            margin-bottom: 6px;
+            border-bottom: 1.5px solid #cbd5e1;
+            font-size: 12px;
+            font-weight: 900;
+            color: #059669;
+        }
+
+        .modb-ruler-pin {
+            position: absolute;
+            bottom: 0;
+            transform: translateX(-100%);
+            white-space: nowrap;
+            background: #d1fae5;
+            border: 1.5px solid #10b981;
+            border-radius: 6px 6px 0 0;
+            padding: 1px 7px;
+        }
+
+        /* ==========================================================================
+           模組 C：合併列印 4 步驟準備與實戰演練（無條件規則，專攻零基礎教學）
+           ========================================================================== */
+        .mm-stepper {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 960px) {
+            .mm-stepper { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .mm-step-pill {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 13.5px;
+            font-weight: 900;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .mm-step-pill.done {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+
+        .mm-step-pill.current {
+            background: #eff6ff;
+            border-color: #2563eb;
+            color: #1e40af;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+        }
+
+        .modc-grid {
+            display: grid;
+            grid-template-columns: 1.08fr 1.12fr;
+            gap: 18px;
+            margin-top: 14px;
+            align-items: start;
+        }
+
+        @media (max-width: 980px) {
+            .modc-grid { grid-template-columns: 1fr; }
+        }
+
+        .mm-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .mm-table th, .mm-table td {
+            border: 1.5px solid #cbd5e1;
+            padding: 8px 9px;
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .mm-table th {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .mm-table tr {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .mm-table tr:hover td {
+            background: #f1f5f9;
+        }
+
+        .mm-table tr.active-row td {
+            background: #dbeafe !important;
+            color: #1e3a8a;
+        }
+
+        .mm-bad-title-row td {
+            background: #ffe4e6 !important;
+            color: #be123c !important;
+            font-size: 14.5px;
+            border: 2px dashed #f43f5e !important;
+        }
+
+        .mm-field-btn {
+            padding: 7px 12px;
+            border-radius: 9px;
+            background: #e0e7ff;
+            color: #3730a3;
+            border: 2px solid #818cf8;
+            font-size: 13.5px;
+            font-weight: 900;
+            transition: all 0.15s;
+        }
+
+        .mm-field-btn:hover:not(:disabled) {
+            background: #c7d2fe;
+            transform: translateY(-1px);
+        }
+
+        .mm-field-btn.inserted {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #10b981;
+        }
+
+        .mm-field-btn:disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+            border-color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .merge-slot-empty {
+            display: inline-block;
+            background: #f8fafc;
+            color: #94a3b8;
+            border: 2px dashed #94a3b8;
+            border-radius: 6px;
+            padding: 1px 8px;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .merge-field-chip {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #3730a3;
+            border: 1.5px solid #818cf8;
+            border-radius: 6px;
+            padding: 1px 7px;
+            font-weight: 900;
+        }
+
+        .merge-field-chip.bad-col {
+            background: #ffe4e6;
+            color: #be123c;
+            border-color: #fb7185;
+        }
+
+        .merge-val-chip {
+            display: inline-block;
+            background: #d1fae5;
+            color: #065f46;
+            border-bottom: 2px solid #059669;
+            padding: 1px 6px;
+            font-weight: 900;
+        }
+
+        .mm-output-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 720px) {
+            .mm-output-grid { grid-template-columns: 1fr; }
+        }
+
+        .mm-mini-letter {
+            background: #ffffff;
+            border: 2px solid #34d399;
+            border-radius: 12px;
+            padding: 13px 15px;
+            font-size: 14px;
+            line-height: 1.75;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.1);
+        }
+
+        /* ==========================================================================
+           模組 D：Word 原版擬真五角形尺規（首行縮排、凸排、左縮、右縮＋直接拖曳）
+           ========================================================================== */
+        .word-ruler-shell {
+            background: #e2e8f0;
+            border: 1.5px solid #94a3b8;
+            border-radius: 10px 10px 0 0;
+            padding: 10px 0;
+            position: relative;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        .word-ruler-track {
+            position: relative;
+            height: 36px;
+            margin: 0 24px;
+            background: #ffffff;
+            border-top: 1px solid #cbd5e1;
+            border-bottom: 1px solid #cbd5e1;
+        }
+
+        .word-ruler-ticks {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #475569;
+            pointer-events: none;
+        }
+
+        .ruler-tick-cell {
+            width: 18px;
+            min-width: 18px;
+            text-align: center;
+            border-left: 1px solid #cbd5e1;
+            height: 14px;
+            line-height: 14px;
+        }
+
+        .ruler-handle {
+            position: absolute;
+            width: 18px;
+            margin-left: -9px;
+            cursor: ew-resize;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            transition: transform 0.08s;
+        }
+
+        .ruler-handle:hover {
+            transform: scale(1.16);
+        }
+
+        .modd-paper-box {
+            background: #ffffff;
+            border: 1.5px solid #94a3b8;
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            padding: 20px 24px;
+            position: relative;
+            font-size: 18px;
+            line-height: 1.9;
+            color: #1e293b;
+        }
+
+        .modd-right-wall {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 24px;
+            border-left: 2.5px dashed #f97316;
+            background: rgba(251, 146, 60, 0.09);
+            pointer-events: none;
+            transition: width 0.1s;
+        }
+
+        .modd-sliders-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .modd-sliders-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ==========================================================================
+           模組 E：五種定位點大全（靠左、置中、靠右、小數點、分隔線）
+           ========================================================================== */
+        .tabstop-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 980px) {
+            .tabstop-cards-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .tabstop-type-btn {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px 10px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s;
+        }
+
+        .tabstop-type-btn.active {
+            background: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
+        }
+
+        .tabstop-symbol {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--word-blue);
+            line-height: 1.1;
+            font-family: Consolas, monospace;
+        }
+
+        .mode-stage {
+            position: relative;
+            background: #ffffff;
+            border: 2px solid #94a3b8;
+            border-radius: 14px;
+            padding: 22px 20px;
+            margin-top: 14px;
+            overflow: hidden;
+        }
+
+        .mode-red-axis {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            border-left: 2.5px dashed #ef4444;
+            pointer-events: none;
+        }
+
+        .mode-bar-line {
+            position: absolute;
+            top: 14px;
+            bottom: 14px;
+            left: 50%;
+            width: 3px;
+            background: #0f172a;
+            transform: translateX(-1.5px);
+            pointer-events: none;
+        }
+
+        .mode-demo-row {
+            position: relative;
+            height: 44px;
+            line-height: 44px;
+            border-bottom: 1px dashed #e2e8f0;
+            font-size: 20px;
+            font-weight: 900;
+            font-family: Consolas, "Microsoft JhengHei", monospace;
+        }
+
+        /* ==========================================================================
+           隨堂測驗（8 題統測實戰題庫）
+           ========================================================================== */
+        .quiz-card {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+        }
+
+        .quiz-opt-btn {
+            width: 100%;
+            text-align: left;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #1e293b;
+            margin-top: 8px;
+            transition: all 0.15s;
+        }
+
+        .quiz-opt-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+        .quiz-opt-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+        .quiz-opt-btn.wrong { background: #ffe4e6; border-color: #f43f5e; color: #9f1239; }
+    </style>
+</head>
+<body>
+
+    <!-- 浮動 Word 黃色超連結提示框 -->
+    <div id="word-hover-tooltip" class="hidden"></div>
+
+    <!-- ========================================================================= -->
+    <!-- 左側直立式可縮合頁籤導覽欄 -->
+    <!-- ========================================================================= -->
+    <header id="app-sidebar">
+        <button id="sidebar-toggle-btn" class="sidebar-toggle-btn" onclick="toggleSidebar()" title="收合 / 展開左側選單">
+            <span id="sidebar-toggle-icon">◀</span>
+            <span class="sidebar-text">收合左側選單</span>
+        </button>
+
+        <div class="sidebar-brand sidebar-text">
+            <div style="font-size: 15.5px; font-weight: 900; color: #ffffff;">📘 Word 商業文書模擬器</div>
+            <div style="font-size: 11.5px; color: #bfdbfe; margin-top: 2px;">100% 純原生離線・課堂投影專用</div>
+        </div>
+
+        <nav class="nav-tabs-list">
+            <div class="sidebar-group-label sidebar-text">📌 目錄與快捷鍵魔王題</div>
+            <button id="tab-btn-1" class="nav-tab-btn active" onclick="switchTab('1')" title="1. 超連結跳頁模擬（Ctrl+左鍵）">
+                <span class="tab-num-badge">1</span>
+                <span class="sidebar-text">超連結跳頁模擬</span>
+            </button>
+            <button id="tab-btn-2" class="nav-tab-btn" onclick="switchTab('2')" title="2. Alt 矩形 vs Shift 連續選取">
+                <span class="tab-num-badge">2</span>
+                <span class="sidebar-text">Alt 矩形 vs Shift 反白</span>
+            </button>
+            <button id="tab-btn-3" class="nav-tab-btn" onclick="switchTab('3')" title="3. F9 更新目錄視覺化實測">
+                <span class="tab-num-badge">3</span>
+                <span class="sidebar-text">F9 更新目錄實測</span>
+            </button>
+
+            <div class="sidebar-group-label sidebar-text">🔥 五大排版必考模組</div>
+            <button id="tab-btn-A" class="nav-tab-btn" onclick="switchTab('A')" title="A. 分節符號與自由頁碼">
+                <span class="tab-num-badge">A</span>
+                <span class="sidebar-text">分節符號與不同頁碼</span>
+            </button>
+            <button id="tab-btn-B" class="nav-tab-btn" onclick="switchTab('B')" title="B. 定位點與前導字元">
+                <span class="tab-num-badge">B</span>
+                <span class="sidebar-text">定位點與前導字元</span>
+            </button>
+            <button id="tab-btn-C" class="nav-tab-btn" onclick="switchTab('C')" title="C. 合併列印 4 步驟實戰演練">
+                <span class="tab-num-badge">C</span>
+                <span class="sidebar-text">合併列印完整流程</span>
+            </button>
+            <button id="tab-btn-D" class="nav-tab-btn" onclick="switchTab('D')" title="D. Word 段落尺規（縮排/凸排/右縮）">
+                <span class="tab-num-badge">D</span>
+                <span class="sidebar-text">段落尺規（縮排/右縮）</span>
+            </button>
+            <button id="tab-btn-E" class="nav-tab-btn" onclick="switchTab('E')" title="E. 五種定位點大全">
+                <span class="tab-num-badge">E</span>
+                <span class="sidebar-text">五種定位點大全</span>
+            </button>
+
+            <div class="sidebar-group-label sidebar-text">🏆 課堂驗收</div>
+            <button id="tab-btn-quiz" class="nav-tab-btn" onclick="switchTab('quiz')" title="統測 8 題實戰隨堂考">
+                <span class="tab-num-badge">考</span>
+                <span class="sidebar-text">統測 8 題實戰測驗</span>
+            </button>
+        </nav>
+
+        <button class="sidebar-reset-btn" onclick="resetAllModules()" title="還原所有頁籤初始狀態">
+            <span>↺</span>
+            <span class="sidebar-text">全部還原初始</span>
+        </button>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- 頁籤 1：【1. 超連結跳頁模擬（破解 18% 答對率統測第 18 題）】 -->
+    <!-- ========================================================================= -->
+    <main id="tab-panel-1" class="tab-panel">
+        <div class="tab1-split">
+            <!-- 左側：擬真 Word 3 頁企劃書（第 1 頁為自動目錄） -->
+            <section id="t1-doc-scroll" class="word-doc-scroll">
+                <!-- 第 1 頁：自動目錄 -->
+                <article id="t1-page-1" class="word-page">
+                    <span class="word-page-badge">第 1 頁（目錄頁）</span>
+                    <div style="text-align: center; margin-bottom: 14px;">
+                        <div style="font-size: 13px; font-weight: 900; color: #64748b;">高職商管群專題企劃書範例</div>
+                        <h2 style="font-size: 24px; font-weight: 900; color: var(--word-blue-dark); margin: 4px 0;">目 錄</h2>
+                    </div>
+
+                    <div id="t1-toc-zone" class="toc-zone">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="font-size: 12.5px; font-weight: 900; color: #475569;">📑 Word 自動目錄區（預設具超連結）</span>
+                            <span id="t1-cursor-pill" class="pill" style="background: #e2e8f0; color: #334155;">游標：I（編輯文字模式）</span>
+                        </div>
+
+                        <div class="toc-item" onmousemove="t1ShowTooltip(event, '第一章、品牌創業動機')" onmouseleave="t1HideTooltip()" onclick="t1HandleTocClick('ch1', this)">
+                            <span>第一章、品牌創業動機</span><span class="toc-dots"></span><span>2</span>
+                        </div>
+                        <div class="toc-item" onmousemove="t1ShowTooltip(event, '第二章、門市販售策略')" onmouseleave="t1HideTooltip()" onclick="t1HandleTocClick('ch2', this)">
+                            <span>第二章、門市販售策略</span><span class="toc-dots"></span><span>2</span>
+                        </div>
+                        <div class="toc-item" onmousemove="t1ShowTooltip(event, '第三章、行銷預算規劃')" onmouseleave="t1HideTooltip()" onclick="t1HandleTocClick('ch3', this)">
+                            <span>第三章、行銷預算規劃</span><span class="toc-dots"></span><span>3</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 16px; font-size: 13.5px; color: #64748b; font-weight: 700;">
+                        💡 <b>試試看：</b>先「什麼鍵都不按」直接點上面的目錄；接著按住鍵盤 <b>Ctrl</b>（或點右邊藍色的 <b>(B) Ctrl 鍵</b> 鎖定）再點一次！
+                    </div>
+                </article>
+
+                <!-- 第 2 頁：第一、二章 -->
+                <article id="t1-page-2" class="word-page">
+                    <span class="word-page-badge">第 2 頁</span>
+                    <div id="t1-ch1" style="margin-bottom: 24px;">
+                        <h3 class="chapter-heading">第一章、品牌創業動機</h3>
+                        <p style="line-height: 1.85; font-size: 15.5px; color: #334155; margin: 0;">
+                            台灣手搖飲市場競爭激烈，本團隊觀察校園周邊學生喜愛黑糖波霸與鮮奶系列飲品，因此創立「毛毛手作茶坊」，主打減糖健康與高顏值打卡杯裝，目標成為校內外學生課後首選品牌。
+                        </p>
+                    </div>
+                    <div id="t1-ch2">
+                        <h3 class="chapter-heading">第二章、門市販售策略</h3>
+                        <p style="line-height: 1.85; font-size: 15.5px; color: #334155; margin: 0;">
+                            開幕首週推出「學生證第二杯半價」與 IG 限動打卡免費加珍珠活動，並搭配線上點餐自取系統，大幅縮短下課尖峰時段排隊等候時間，提高每日翻桌與回購率。
+                        </p>
+                    </div>
+                    <div style="margin-top: 18px; text-align: right;">
+                        <button class="btn-action" style="background: #e2e8f0; color: #1e293b; font-size: 13px;" onclick="t1BackToTop()">⬆️ 回到第 1 頁目錄</button>
+                    </div>
+                </article>
+
+                <!-- 第 3 頁：第三章 -->
+                <article id="t1-page-3" class="word-page">
+                    <span class="word-page-badge">第 3 頁</span>
+                    <div id="t1-ch3">
+                        <h3 class="chapter-heading">第三章、行銷預算規劃</h3>
+                        <p style="line-height: 1.85; font-size: 15.5px; color: #334155; margin: 0;">
+                            初期創業資本額預估新台幣 60 萬元，其中裝潢與製冰封膜設備佔 55%、首批原物料採購佔 20%、開幕社群短影音推廣佔 15%，並保留 10% 作為營運週轉金。
+                        </p>
+                    </div>
+                    <div style="margin-top: 22px; text-align: right;">
+                        <button class="btn-action" style="background: #e2e8f0; color: #1e293b; font-size: 13px;" onclick="t1BackToTop()">⬆️ 回到第 1 頁目錄</button>
+                    </div>
+                </article>
+            </section>
+
+            <!-- 右側：講台單手觸控虛擬鍵盤 ＋ 即時原理解析 -->
+            <aside style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="card">
+                    <span class="pill" style="background: #dbeafe; color: #1e40af;">講台大電視單手專用・虛擬鎖定鍵盤</span>
+                    <h3 style="font-size: 18px; font-weight: 900; margin: 6px 0 4px 0;">
+                        點選下方按鍵「鎖定」，再去點左邊目錄！
+                    </h3>
+                    <div style="font-size: 13px; font-weight: 700; color: #64748b;">
+                        （也支援直接按住電腦實體鍵盤的 Ctrl / Alt / Shift 喔！）
+                    </div>
+
+                    <div class="vkey-grid">
+                        <button id="vkey-alt" class="vkey-btn" onclick="t1ToggleVKey('alt')">
+                            <strong style="font-size: 17px;">(A) Alt 鍵</strong>
+                            <span style="font-size: 12.5px; opacity: 0.85;">垂直矩形選取 / 快捷鍵提示</span>
+                        </button>
+                        <button id="vkey-ctrl" class="vkey-btn" onclick="t1ToggleVKey('ctrl')">
+                            <strong style="font-size: 17px;">(B) Ctrl 鍵 ⭐</strong>
+                            <span style="font-size: 12.5px; opacity: 0.85;">搭配滑鼠左鍵追蹤超連結！</span>
+                        </button>
+                        <button id="vkey-f9" class="vkey-btn" onclick="t1ToggleVKey('f9')">
+                            <strong style="font-size: 17px;">(C) F9 鍵</strong>
+                            <span style="font-size: 12.5px; opacity: 0.85;">更新目錄（頁碼／標題）</span>
+                        </button>
+                        <button id="vkey-shift" class="vkey-btn" onclick="t1ToggleVKey('shift')">
+                            <strong style="font-size: 17px;">(D) Shift 鍵</strong>
+                            <span style="font-size: 12.5px; opacity: 0.85;">頭尾連續範圍反白選取</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="feedback-card">
+                    <div style="font-size: 13px; font-weight: 900; color: var(--word-blue); margin-bottom: 6px;">📢 即時操作回饋與統測解析</div>
+                    <div id="t1-fb-text" style="font-size: 15px; font-weight: 800; line-height: 1.65; color: #1e293b;">
+                        👆 先試著<b>不按任何鍵</b>，直接用滑鼠左鍵點一下左邊第 1 頁的目錄，看看會不會跳頁！
+                    </div>
+                </div>
+
+                <div class="card" style="background: #fffbeb; border-color: #fcd34d;">
+                    <div style="font-size: 14px; font-weight: 900; color: #92400e;">💡 為什麼高職生這題答對率只有 18%？</div>
+                    <ul style="margin: 8px 0 0 0; padding-left: 18px; font-size: 13.5px; font-weight: 700; color: #78350f; line-height: 1.65;">
+                        <li>逛網頁習慣直接點左鍵，忘了 Word 為了讓你修改目錄文字，<b>預設要按 Ctrl + 左鍵</b>才會跳頁！</li>
+                        <li>背太熟 <b>F9（更新目錄）</b>，看到題目出現「目錄」兩字就直接秒選 (C) 掉進陷阱！</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 頁籤 2：【2. Alt 垂直矩形選取 vs Shift 連續反白實測】 -->
+    <!-- ========================================================================= -->
+    <main id="tab-panel-2" class="tab-panel hidden">
+        <div class="card">
+            <span class="pill" style="background: var(--purple-light); color: #6b21a8;">破解選項 (A) Alt 鍵 與 (D) Shift 鍵！</span>
+            <h2 style="font-size: 21px; font-weight: 900; margin: 4px 0 0 0;">
+                親手拉拉看！Alt「像切豆腐垂直框選」 vs Shift「頭尾連續跨行反白」
+            </h2>
+        </div>
+
+        <div class="tab2-grid">
+            <!-- 左舞台：Alt 垂直矩形選取 -->
+            <section class="card" style="border-color: #93c5fd;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <strong style="font-size: 17px; color: #1d4ed8;">🟦 左舞台：(A) Alt 鍵 — 垂直矩形選取</strong>
+                    <span class="pill" style="background: #dbeafe; color: #1e40af;">手搖飲菜單一口氣去編號！</span>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+                    <button class="btn-action" style="background: #f59e0b; color: #ffffff;" onclick="altPlayDemo()">
+                        ▶ 播放 Alt 垂直選取示範
+                    </button>
+                    <button class="btn-action" style="background: #ef4444; color: #ffffff;" onclick="altDeleteSelected()">
+                        🗑️ 刪除框選字元
+                    </button>
+                    <button class="btn-action" style="background: #e2e8f0; color: #1e293b;" onclick="initAltStage()">
+                        ↺ 還原菜單
+                    </button>
+                </div>
+
+                <div id="alt-stage" class="alt-stage-box" onmousedown="altStartDrag(event)">
+                    <div id="alt-lines-wrap"></div>
+                    <div id="alt-rect-overlay" class="hidden"></div>
+                </div>
+
+                <div id="alt-fb" style="margin-top: 10px; font-size: 14px; font-weight: 800; color: #1e40af; line-height: 1.6;">
+                    💡 按下黃色示範鈕，或直接用滑鼠從 <b>01.</b> 垂直往下拉到 <b>05.</b>，只切最左邊直排編號，後面飲料名完全不受影響！
+                </div>
+            </section>
+
+            <!-- 右舞台：Shift 連續範圍反白 -->
+            <section class="card" style="border-color: #a5b4fc;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <strong style="font-size: 17px; color: #4338ca;">🟪 右舞台：(D) Shift 鍵 — 連續範圍反白</strong>
+                    <span class="pill" style="background: #e0e7ff; color: #3730a3;">點起點 ➔ 按住 Shift 點終點！</span>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+                    <button class="btn-action" style="background: #f59e0b; color: #ffffff;" onclick="shiftPlayDemo()">
+                        ▶ 播放 Shift 頭尾連續選取示範
+                    </button>
+                    <button id="shift-lock-btn" class="btn-action" style="background: #e0e7ff; color: #3730a3;" onclick="shiftToggleLock()">
+                        🔓 虛擬 Shift：關（點我鎖定）
+                    </button>
+                    <button class="btn-action" style="background: #e2e8f0; color: #1e293b;" onclick="initShiftStage()">
+                        ↺ 清除反白
+                    </button>
+                </div>
+
+                <div id="shift-stage" class="shift-stage-box"></div>
+
+                <div id="shift-fb" style="margin-top: 10px; font-size: 14px; font-weight: 800; color: #3730a3; line-height: 1.6;">
+                    💡 先點任意一個字放下紅線起點，再按住 <b>Shift</b>（或點上方鎖定）點後面的字：中間跨行每一整排全都會被連續反白！
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 頁籤 3：【3. F9 更新目錄視覺化實測（真實紙張加頁推擠）】 -->
+    <!-- ========================================================================= -->
+    <main id="tab-panel-3" class="tab-panel hidden">
+        <div class="tab3-control-bar">
+            <div>
+                <span class="pill" style="background: #ffedd5; color: #c2410c;">破解 90% 學生選錯的選項 (C) F9！</span>
+                <div style="font-size: 18px; font-weight: 900; margin-top: 4px;">
+                    第 ① 步：先改動右邊的企劃書內容（親眼看紙張被往下擠！）
+                </div>
+                <div class="step-action-btns">
+                    <button id="t3-btn-photo" class="step1-btn photo-btn" onclick="t3TogglePhotos()">
+                        ➕ 插入 2 頁滿滿產品美照（把第三章擠到第 5 頁！）
+                    </button>
+                    <button id="t3-btn-rename" class="step1-btn rename-btn" onclick="t3ToggleRename()">
+                        ✏️ 修改第二章標題文字
+                    </button>
+                    <button id="t3-btn-addch" class="step1-btn addch-btn" onclick="t3ToggleCh4()">
+                        🏷️ 把第四章設為「標題 1」
+                    </button>
+                </div>
+            </div>
+            <div>
+                <div style="font-size: 14px; font-weight: 900; color: #9a3412; margin-bottom: 6px;">
+                    第 ② 步：按 F9 跳出 Word「更新目錄」視窗！
+                </div>
+                <button class="btn-f9-big" onclick="openF9Modal()">
+                    🔄 按下【F9 更新目錄】
+                </button>
+            </div>
+        </div>
+
+        <div class="tab3-split">
+            <!-- 左側：自動目錄區（不會自己即時更新，必須靠 F9） -->
+            <section class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                    <strong style="font-size: 18px; color: var(--word-blue);">📑 第 1 頁：自動目錄區</strong>
+                    <span id="t3-sync-pill" class="pill" style="background: #d1fae5; color: #065f46;">✅ 目前與內文完全同步</span>
+                </div>
+                <div id="t3-toc-list"></div>
+                <div id="t3-fb-box" class="feedback-card" style="margin-top: 14px; font-size: 14.5px; font-weight: 800; line-height: 1.6;">
+                    💡 先按上方<b>「➕ 插入 2 頁滿滿產品美照」</b>，看右邊真實紙張怎麼把第三章擠到第 5 頁，但左邊目錄還停在舊的 3！
+                </div>
+            </section>
+
+            <!-- 右側：真實 A4 紙張捲動預覽 -->
+            <section class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                    <strong style="font-size: 17px;">📄 右側：企劃書真實紙張（共 <span id="t3-total-pg">3</span> 頁）</strong>
+                    <button class="btn-action" style="background: #e2e8f0; color: #1e293b; padding: 5px 10px; font-size: 12.5px;" onclick="resetTab3()">
+                        ↺ 還原初始 3 頁
+                    </button>
+                </div>
+                <div id="t3-pages-scroll" class="t3-pages-scroll"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Word 原版 F9 更新目錄彈窗 -->
+    <div id="f9-modal" class="modal-backdrop hidden">
+        <div class="word-dialog">
+            <div class="word-dialog-header">
+                <span>更新目錄（F9 快捷鍵觸發）</span>
+                <button style="background: transparent; color: #ffffff; font-size: 18px; font-weight: 900;" onclick="closeF9Modal()">✕</button>
+            </div>
+            <div style="padding: 18px 20px;">
+                <div style="font-size: 14.5px; font-weight: 800; color: #334155; margin-bottom: 12px;">
+                    Word 正在更新目錄。請選取下列其中一個選項：
+                </div>
+                <label style="display: flex; align-items: flex-start; gap: 10px; padding: 10px; border-radius: 10px; background: #ffffff; border: 1.5px solid #cbd5e1; margin-bottom: 10px; cursor: pointer;">
+                    <input type="radio" name="f9-mode" value="pages" checked style="margin-top: 4px; transform: scale(1.2);">
+                    <div>
+                        <strong style="font-size: 15px;">只更新頁碼 (P)</strong>
+                        <div style="font-size: 12.5px; color: #64748b; font-weight: 700;">只抓最新頁碼數字，改過的標題字與新章節<b>不會更新</b>！</div>
+                    </div>
+                </label>
+                <label style="display: flex; align-items: flex-start; gap: 10px; padding: 10px; border-radius: 10px; background: #ffffff; border: 1.5px solid #cbd5e1; cursor: pointer;">
+                    <input type="radio" name="f9-mode" value="entire" style="margin-top: 4px; transform: scale(1.2);">
+                    <div>
+                        <strong style="font-size: 15px;">更新整個目錄 (E)</strong>
+                        <div style="font-size: 12.5px; color: #64748b; font-weight: 700;">重新掃描所有「標題 1」，頁碼、改名、新章節<b>一次同步</b>！</div>
+                    </div>
+                </label>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+                    <button class="btn-action" style="background: #e2e8f0; color: #1e293b;" onclick="closeF9Modal()">取消</button>
+                    <button class="btn-action" style="background: var(--word-blue); color: #ffffff;" onclick="confirmF9Update()">確定更新</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 模組 A：【A. 分節符號 vs 分頁符號（自由自訂頁數、格式與起始頁碼）】 -->
+    <!-- ========================================================================= -->
+    <main id="tab-panel-A" class="tab-panel hidden">
+        <div class="card">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+                <div>
+                    <span class="pill" style="background: var(--indigo-light); color: #3730a3;">模組 A ｜ 專題報告排版必考・全自由頁碼實驗室</span>
+                    <h2 style="font-size: 21px; font-weight: 900; margin: 4px 0 0 0;">
+                        分節符號 ＋ 取消「連結到前一節」：自訂各節頁數、頁碼格式與起始頁碼
+                    </h2>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <button id="btn-sec-break" class="btn-action" style="background: #e2e8f0; color: #1e293b;" onclick="toggleSecBreak()">
+                        📄 目前：一般分頁符號（全部同屬節 1）
+                    </button>
+                    <button class="btn-action" style="background: #059669; color: #ffffff;" onclick="secApplyPerfectPreset()">
+                        ▶ 一鍵套用標準專題（無頁碼 ➔ i, ii ➔ 1, 2, 3）
+                    </button>
+                    <button class="btn-action" style="background: #e2e8f0; color: #1e293b;" onclick="resetModA()">
+                        ↺ 還原初始
+                    </button>
+                </div>
+            </div>
+
+            <!-- 三大區段獨立設定面板 -->
+            <div id="modA-controls-grid" class="sec-controls-grid"></div>
+        </div>
+
+        <!-- 下方即時多頁紙張預覽舞台 -->
+        <section class="sec-preview-stage">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+                <span style="font-weight: 900; font-size: 15px; color: #0f172a;">
+                    📑 整份文件即時頁尾預覽（共 <span id="modA-total-pages">6</span> 頁，調整上方頁數與格式立即同步！）
+                </span>
+                <span id="modA-sec-summary" class="pill" style="background: #ffffff; color: #334155;"></span>
+            </div>
+            <div id="modA-pages-strip" class="sec-pages-strip"></div>
+        </section>
+
+        <div class="feedback-card" style="margin-top: 14px;">
+            <div id="modA-fb-text" style="font-size: 15px; font-weight: 800; color: #1e293b; line-height: 1.65;"></div>
+        </div>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 模組 B：【B. 定位點與前導字元（手打點點 vs 專業定位點）】 -->
+    <!-- ========================================================================= -->
+    <main id="tab-panel-B" class="tab-panel hidden">
+        <div class="card">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+                <div>
+                    <span class="pill" style="background: #fef3c7; color: #92400e;">模組 B ｜ 菜單與目錄必學神技</span>
+                    <h2 style="font-size: 21px; font-weight: 900; margin: 4px 0 0 0;">
+                        為什麼不能自己猛按空白鍵與句號？一秒看懂「定位點 ＋ 前導字元」！
+                    </h2>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <button id="modB-long-btn" class="btn-action" style="background: #f59e0b; color: #ffffff;" onclick="toggleModBLongName()">
+                        ✏️ 測試：把品名改長看看！
+                    </button>
+                    <button class="btn-action" style="background: #e2e8f0; color: #1e293b;" onclick="resetModB()">
+                        ↺ 還原
+                    </button>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed #cbd5e1;">
+                <div style="display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px;">
+                    <span>📏 靠右定位點位置（<span id="modB-pos-label">92%</span>）：</span>
+                    <input id="modB-pos-slider" type="range" min="62" max="100" value="92" oninput="updateModBPos(this.value)">
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 800; font-size: 14px;">
+                    <span>✨ 前導字元樣式：</span>
+                    <button id="modB-ld-無" class="btn-action modb-leader-btn" onclick="setModBLeader('無')">1. 無</button>
+                    <button id="modB-ld-點" class="btn-action modb-leader-btn active" onclick="setModBLeader('點')">2. ........</button>
+                    <button id="modB-ld-虛線" class="btn-action modb-leader-btn" onclick="setModBLeader('虛線')">3. --------</button>
+                    <button id="modB-ld-底線" class="btn-action modb-leader-btn" onclick="setModBLeader('底線')">4. ________</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modb-grid">
+            <section class="card" style="border-color: #fda4af;">
+                <span class="pill" style="background: #ffe4e6; color: #be123c;">❌ 錯誤土法煉鋼（自己手打 10 個句號）</span>
+                <div id="modB-bad-menu" class="menu-paper"></div>
+                <div style="margin-top: 10px; font-size: 13.5px; font-weight: 800; color: #be123c;">
+                    😱 品名一變長，後面的價格就整個被推歪，每次改字都要重新數點點！
+                </div>
+            </section>
+
+            <section class="card" style="border-color: #6ee7b7;">
+                <span class="pill" style="background: #d1fae5; color: #065f46;">✅ 專業定位點 ＋ 前導字元（Tab 一鍵對齊）</span>
+                <div id="modB-good-menu" class="menu-paper"></div>
+                <div style="margin-top: 10px; font-size: 13.5px; font-weight: 800; color: #065f46;">
+                    ✨ 不管品名多長或多短，前導字元自動伸縮，右邊金額永遠像刀切一樣整齊！
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 模組 C：【C. 合併列印 4 步驟準備與實戰演練（從零開始親手做，無條件規則）】 -->
+    <!-- ========================================================================= -->
+    <main id="tab-panel-C" class="tab-panel hidden">
+        <div class="card">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+                <div>
+                    <span class="pill" style="background: #d1fae5; color: #065f46;">模組 C ｜ 沒考過電丙也能秒懂・合併列印準備與實作</span>
+                    <h2 style="font-size: 21px; font-weight: 900; margin: 4px 0 0 0;">
+                        合併列印 4 步驟實戰：準備 Excel 名單 ➔ 連結清單 ➔ 插入欄位 ➔ 批量產出！
+                    </h2>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <button class="btn-action" style="background: #059669; color: #ffffff;" onclick="modCQuickDemo()">
+                        ▶ 一鍵示範完整合併（產出 4 份）
+                    </button>
+                    <button class="btn-action" style="background: #e2e8f0; color: #1e293b;" onclick="resetModC()">
+                        ↺ 從步驟 1 重新演練
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 步驟進度條 -->
+            <div class="mm-stepper">
+                <div id="mm-step-1" class="mm-step-pill done">✅ ① 準備 Word 主文件</div>
+                <div id="mm-step-2" class="mm-step-pill current">👉 ② 連結 Excel 資料來源</div>
+                <div id="mm-step-3" class="mm-step-pill">③ 插入合併欄位</div>
+                <div id="mm-step-4" class="mm-step-pill">④ 預覽並完成合併</div>
+            </div>
+        </div>
+
+        <div class="modc-grid">
+            <!-- 左側：Word 郵件工具操作 ＋ Excel 資料來源預覽 -->
+            <section style="display: flex; flex-direction: column; gap: 14px;">
+                <!-- 步驟 2：選取收件者（連結 Excel）與經典第一列地雷 -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <strong style="font-size: 16.5px; color: #0f172a;">📂 步驟 ②：選取收件者（連結 Excel 資料來源）</strong>
+                        <span id="modC-link-pill" class="pill" style="background: #ffe4e6; color: #be123c;">尚未連結名單</span>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+                        <button id="modC-link-btn" class="btn-action" style="background: var(--word-blue); color: #ffffff;" onclick="toggleModCLink()">
+                            🔗 使用現有清單：連結「期中成績.xlsx」
+                        </button>
+                        <button id="modC-badexcel-btn" class="btn-action" style="background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b;" onclick="toggleModCBadExcel()">
+                            ⚠️ 測試地雷：Excel 第一列誤放大標題
+                        </button>
+                    </div>
+
+                    <div style="margin-top: 10px; font-size: 13px; font-weight: 800; color: #475569;">
+                        📊 <b>資料來源檔案（<code>期中成績.xlsx</code>）預覽</b>（連結後可點列切換預覽不同學生）：
+                    </div>
+                    <table class="mm-table">
+                        <thead id="modC-thead"></thead>
+                        <tbody id="modC-tbody"></tbody>
+                    </table>
+                </div>
+
+                <!-- 步驟 3：插入合併欄位 -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <strong style="font-size: 16.5px; color: #0f172a;">🧩 步驟 ③：插入合併欄位（把欄位塞進右邊信紙）</strong>
+                        <span id="modC-step3-hint" class="pill" style="background: #f1f5f9; color: #64748b;">🔒 請先完成步驟 ②</span>
+                    </div>
+                    <div id="modC-field-btns" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;"></div>
+                </div>
+
+                <!-- 步驟 4：預覽結果與完成合併 -->
+                <div class="card" style="border-color: #fcd34d; background: #fffdf5;">
+                    <strong style="font-size: 16.5px; color: #9a3412;">🚀 步驟 ④：預覽結果 ＆ 完成與合併</strong>
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px;">
+                        <button id="modC-preview-btn" class="btn-action" style="background: #e2e8f0; color: #1e293b;" onclick="toggleModCPreview()">
+                            👁️ 預覽結果：關
+                        </button>
+                        <button id="modC-prev-btn" class="btn-action" style="background: #e2e8f0; color: #1e293b; padding: 8px 11px;" onclick="stepModCRecord(-1)">◀ 上一筆</button>
+                        <span id="modC-rec-pill" class="pill" style="background: #dbeafe; color: #1e40af;">第 1 / 4 筆</span>
+                        <button id="modC-next-btn" class="btn-action" style="background: #e2e8f0; color: #1e293b; padding: 8px 11px;" onclick="stepModCRecord(1)">下一筆 ▶</button>
+                    </div>
+                    <button id="modC-finish-btn" class="btn-action" style="width: 100%; justify-content: center; margin-top: 12px; padding: 13px; font-size: 16px; background: linear-gradient(135deg, #059669, #0d9488); color: #ffffff;" onclick="runModCFinishMerge()">
+                        🖨️ 完成與合併 ➔ 編輯個別文件（一口氣生出 4 份獨立通知單！）
+                    </button>
+                </div>
+            </section>
+
+            <!-- 右側：Word 主文件（單份範本）與最終合併產出（4 份獨立通知單） -->
+            <section style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="card" style="border-color: #93c5fd;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                        <strong style="font-size: 17px; color: var(--word-blue-dark);">✉️ Word 主文件（範本）：期中成績通知單.docx</strong>
+                        <span id="modC-doc-mode-pill" class="pill" style="background: #f1f5f9; color: #475569;">編輯主文件中</span>
+                    </div>
+                    <div id="modC-letter-body" style="background: #ffffff; border: 2px solid #cbd5e1; border-radius: 12px; padding: 20px 22px; font-size: 16.5px; line-height: 2.1; font-weight: 700;"></div>
+                </div>
+
+                <!-- 步驟 4 點擊「完成與合併」後才展開的 4 份新文件 -->
+                <div id="modC-merged-output" class="card hidden" style="background: #ecfdf5; border: 2px solid #10b981;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <strong style="font-size: 17px; color: #065f46;">🎉 合併完成！自動產生新文件「信件1.docx」（共 4 頁獨立通知單）</strong>
+                        <button class="btn-action" style="background: #ffffff; color: #065f46; padding: 5px 10px; font-size: 12.5px;" onclick="closeModCMergedOutput()">收起產出預覽</button>
+                    </div>
+                    <div id="modC-output-grid" class="mm-output-grid"></div>
+                </div>
+
+                <div class="feedback-card">
+                    <div id="modC-fb-text" style="font-size: 14.5px; font-weight: 800; line-height: 1.65; color: #1e293b;"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 模組 D：【D. Word 原版擬真段落尺規（首行縮排、凸排、左縮、右縮）】 -->
+    <!-- ========================================================================= -->
+    <main id="tab-panel-D" class="tab-panel hidden">
+        <div class="card">
+            <span class="pill" style="background: var(--purple-light); color: #6b21a8;">模組 D ｜ Word 原版五角形尺規四天王（支援直接滑鼠拖曳！）</span>
+            <h2 style="font-size: 21px; font-weight: 900; margin: 4px 0 12px 0;">
+                段落尺規互動實驗室：首行縮排 ▼ ／ 首行凸排 ▲ ／ 左縮 ▭ ／ 右縮 ▲
+            </h2>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+                <button class="btn-action" style="background: #ffe4e6; color: #9f1239;" onclick="setIndentPreset(2, 0, 0)">
+                    📝 一般作文（首行縮排 2 字）
+                </button>
+                <button class="btn-action" style="background: #dbeafe; color: #1e40af;" onclick="setIndentPreset(0, 3, 0)">
+                    📋 公文條列（首行凸排 3 字）
+                </button>
+                <button class="btn-action" style="background: #d1fae5; color: #065f46;" onclick="setIndentPreset(4, 4, 0)">
+                    ➡️ 整段內縮（左邊縮排 4 字）
+                </button>
+                <button class="btn-action" style="background: #ffedd5; color: #9a3412;" onclick="setIndentPreset(4, 4, 4)">
+                    💬 名言引言（左右各縮 4 字）
+                </button>
+                <button class="btn-action" style="background: #e2e8f0; color: #1e293b;" onclick="setIndentPreset(0, 0, 0)">
+                    ↺ 歸零
+                </button>
+            </div>
+
+            <!-- 三支獨立微調滑桿 -->
+            <div class="modd-sliders-grid">
+                <div>
+                    <div style="font-size: 13.5px; font-weight: 900; color: #e11d48;">
+                        ▼ 上五角形【第一行位置】：<span id="modD-val-first">0</span> 字元
+                    </div>
+                    <input id="modD-slider-first" type="range" min="0" max="10" value="0" style="width: 100%;" oninput="onModDSliderInput()">
+                </div>
+                <div>
+                    <div style="font-size: 13.5px; font-weight: 900; color: #2563eb;">
+                        ▲ 下五角形【第二行起位置】：<span id="modD-val-hang">0</span> 字元
+                    </div>
+                    <input id="modD-slider-hang" type="range" min="0" max="10" value="0" style="width: 100%;" oninput="onModDSliderInput()">
+                </div>
+                <div>
+                    <div style="font-size: 13.5px; font-weight: 900; color: #ea580c;">
+                        ▲ 右五角形【右邊縮排往左】：<span id="modD-val-right">0</span> 字元
+                    </div>
+                    <input id="modD-slider-right" type="range" min="0" max="10" value="0" style="width: 100%;" oninput="onModDSliderInput()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Word 原版擬真尺規 ＋ 內文紙張 -->
+        <section style="margin-top: 14px;">
+            <div id="modD-ruler-shell" class="word-ruler-shell">
+                <div id="modD-ruler-track" class="word-ruler-track">
+                    <div id="modD-ruler-ticks" class="word-ruler-ticks"></div>
+
+                    <!-- 1. 上五角形（首行縮排） -->
+                    <div id="handle-first" class="ruler-handle" style="top: -7px;" title="拖曳調整：首行縮排（第一行）" onmousedown="startModDDrag(event, 'first')" ontouchstart="startModDDrag(event, 'first')">
+                        <svg width="16" height="15" viewBox="0 0 16 15">
+                            <polygon points="1,1 15,1 15,8 8,14 1,8" fill="#ffffff" stroke="#e11d48" stroke-width="2"/>
+                        </svg>
+                    </div>
+
+                    <!-- 2. 下五角形（首行凸排） -->
+                    <div id="handle-hang" class="ruler-handle" style="top: 14px;" title="拖曳調整：首行凸排（第二行起）" onmousedown="startModDDrag(event, 'hang')" ontouchstart="startModDDrag(event, 'hang')">
+                        <svg width="16" height="14" viewBox="0 0 16 14">
+                            <polygon points="8,1 15,7 15,13 1,13 1,7" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                        </svg>
+                    </div>
+
+                    <!-- 3. 左下小方塊（左邊縮排：上下一起搬家） -->
+                    <div id="handle-both" class="ruler-handle" style="top: 28px;" title="拖曳調整：左邊縮排（上下兩個五角形一起移動）" onmousedown="startModDDrag(event, 'both')" ontouchstart="startModDDrag(event, 'both')">
+                        <svg width="16" height="9" viewBox="0 0 16 9">
+                            <rect x="1" y="1" width="14" height="7" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+                        </svg>
+                    </div>
+
+                    <!-- 4. 右側五角形（右邊縮排：往左推文章右邊界） -->
+                    <div id="handle-right" class="ruler-handle" style="top: 17px;" title="拖曳調整：右邊縮排（文章右邊往左縮）" onmousedown="startModDDrag(event, 'right')" ontouchstart="startModDDrag(event, 'right')">
+                        <svg width="16" height="15" viewBox="0 0 16 15">
+                            <polygon points="8,1 15,8 15,14 1,14 1,8" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modd-paper-box">
+                <div id="modD-right-wall" class="modd-right-wall" style="width: 0px;"></div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
+                    <span id="modD-status-pill" class="pill" style="background: #f1f5f9; color: #334155;">目前狀態：無縮排（左右齊平）</span>
+                    <span style="font-size: 12.5px; color: #64748b; font-weight: 800;">👆 可直接按住上方尺規的五角形或小方塊左右拖拉！</span>
+                </div>
+                <p id="modD-para-1" style="margin: 0 0 14px 0; text-align: justify;">
+                    一、本校商管群專題製作課程旨在培養同學運用商業文書軟體、試算表分析與簡報設計之實務能力，透過小組合作完成完整創業企劃書，並於期末進行公開發表。
+                </p>
+                <p id="modD-para-2" style="margin: 0; text-align: justify;">
+                    二、繳交專題報告時請務必檢查段落縮排、目錄超連結與分節頁碼設定，確保整份文件版面整齊美觀，展現專業商務水準。
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 模組 E：【E. 五種定位點大全（靠左、置中、靠右、小數點、分隔線）】 -->
+    <!-- ========================================================================= -->
+    <main id="tab-panel-E" class="tab-panel hidden">
+        <div class="card">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+                <div>
+                    <span class="pill" style="background: #dbeafe; color: #1e40af;">模組 E ｜ 尺規左上角 5 種神秘符號一次破關</span>
+                    <h2 style="font-size: 21px; font-weight: 900; margin: 4px 0 0 0;">
+                        五種定位點大全：靠左 ∟、置中 ┴、靠右 ┘、小數點 ┴.、分隔線 │
+                    </h2>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 13.5px; font-weight: 900;">🧪 自訂第 4 列測試數值：</span>
+                    <input id="modE-custom-input" type="text" value="1250.5" class="sec-ctrl-input" style="width: 115px;" oninput="renderModE()">
+                </div>
+            </div>
+
+            <div class="tabstop-cards-grid">
+                <button id="ts-btn-left" class="tabstop-type-btn active" onclick="setModEType('left')">
+                    <span class="tabstop-symbol">∟</span>
+                    <strong>靠左定位點</strong>
+                    <span style="font-size: 12px; color: #64748b;">文字從基準線往右長</span>
+                </button>
+                <button id="ts-btn-center" class="tabstop-type-btn" onclick="setModEType('center')">
+                    <span class="tabstop-symbol">┴</span>
+                    <strong>置中定位點</strong>
+                    <span style="font-size: 12px; color: #64748b;">文字正中央對齊紅線</span>
+                </button>
+                <button id="ts-btn-right" class="tabstop-type-btn" onclick="setModEType('right')">
+                    <span class="tabstop-symbol">┘</span>
+                    <strong>靠右定位點</strong>
+                    <span style="font-size: 12px; color: #64748b;">文字從基準線往左推</span>
+                </button>
+                <button id="ts-btn-decimal" class="tabstop-type-btn" onclick="setModEType('decimal')">
+                    <span class="tabstop-symbol">┴.</span>
+                    <strong>小數點定位點</strong>
+                    <span style="font-size: 12px; color: #64748b;">所有「.」死鎖在紅線</span>
+                </button>
+                <button id="ts-btn-bar" class="tabstop-type-btn" onclick="setModEType('bar')">
+                    <span class="tabstop-symbol">│</span>
+                    <strong>分隔線定位點</strong>
+                    <span style="font-size: 12px; color: #64748b;">不對齊，直接畫垂直線</span>
+                </button>
+            </div>
+        </div>
+
+        <section class="mode-stage">
+            <div style="text-align: center; margin-bottom: 10px;">
+                <span class="pill" style="background: #ffe4e6; color: #be123c;">🔴 尺規基準線（50% 位置）</span>
+            </div>
+            <div class="mode-red-axis"></div>
+            <div id="modE-bar-line" class="mode-bar-line hidden"></div>
+            <div id="modE-rows-container"></div>
+        </section>
+
+        <div class="feedback-card" style="margin-top: 14px;">
+            <div id="modE-fb-text" style="font-size: 15px; font-weight: 800; line-height: 1.65; color: #1e293b;"></div>
+        </div>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 隨堂測驗：【統測 8 題實戰測驗】 -->
+    <!-- ========================================================================= -->
+    <main id="tab-panel-quiz" class="tab-panel hidden">
+        <div class="card" style="margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+                <span class="pill" style="background: #dbeafe; color: #1e40af;">🏆 課堂即時驗收・涵蓋全部 8 大單元</span>
+                <h2 style="font-size: 21px; font-weight: 900; margin: 4px 0 0 0;">
+                    高職商業文書統測實戰 8 題（目前已答對：<span id="quiz-score">0</span> / 8）
+                </h2>
+            </div>
+            <button class="btn-action" style="background: #e2e8f0; color: #1e293b;" onclick="initQuiz()">
+                ↺ 重新作答
+            </button>
+        </div>
+        <div id="quiz-list"></div>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 100% 純原生 Vanilla JavaScript 互動引擎 -->
+    <!-- ========================================================================= -->
+    <script>
+        /* ==========================================================================
+           全域導覽：左側欄縮合、9 頁籤切換與一鍵全部還原
+           ========================================================================== */
+        const ALL_TABS = ['1', '2', '3', 'A', 'B', 'C', 'D', 'E', 'quiz'];
+
+        function toggleSidebar() {
+            const sb = document.getElementById('app-sidebar');
+            const icon = document.getElementById('sidebar-toggle-icon');
+            if (!sb) return;
+            const collapsed = sb.classList.toggle('collapsed');
+            if (icon) icon.textContent = collapsed ? '▶' : '◀';
+            setTimeout(function() { renderModD(); }, 260);
+        }
+
+        function switchTab(tabId) {
+            ALL_TABS.forEach(function(id) {
+                const panel = document.getElementById('tab-panel-' + id);
+                const btn = document.getElementById('tab-btn-' + id);
+                if (panel) panel.classList.toggle('hidden', id !== tabId);
+                if (btn) btn.classList.toggle('active', id === tabId);
+            });
+            t1HideTooltip();
+            if (tabId === 'D') {
+                setTimeout(function() { renderModD(); }, 20);
+            }
+        }
+
+        function resetAllModules() {
+            resetTab1();
+            initAltStage();
+            initShiftStage();
+            resetTab3();
+            resetModA();
+            resetModB();
+            resetModC();
+            setIndentPreset(0, 0, 0);
+            setModEType('left');
+            const eIn = document.getElementById('modE-custom-input');
+            if (eIn) eIn.value = '1250.5';
+            renderModE();
+            initQuiz();
+        }
+
+        /* ==========================================================================
+           頁籤 1：超連結跳頁模擬（實體鍵盤 ＋ 觸控鎖定虛擬鍵盤）
+           ========================================================================== */
+        const t1Keys = {
+            physCtrl: false, physAlt: false, physShift: false,
+            lockCtrl: false, lockAlt: false, lockShift: false, lockF9: false
+        };
+
+        function isT1CtrlActive() { return t1Keys.physCtrl || t1Keys.lockCtrl; }
+        function isT1AltActive()  { return t1Keys.physAlt  || t1Keys.lockAlt;  }
+        function isT1ShiftActive(){ return t1Keys.physShift|| t1Keys.lockShift;}
+
+        function refreshTab1KeyUI() {
+            const tocZone = document.getElementById('t1-toc-zone');
+            const cursorPill = document.getElementById('t1-cursor-pill');
+            if (!tocZone || !cursorPill) return;
+
+            const ctrlOn = isT1CtrlActive();
+            tocZone.classList.toggle('ctrl-ready', ctrlOn);
+
+            if (ctrlOn) {
+                cursorPill.style.background = '#dbeafe';
+                cursorPill.style.color = '#1d4ed8';
+                cursorPill.textContent = '👆 游標：小手掌已出現（點擊立即跳頁！）';
+            } else {
+                cursorPill.style.background = '#e2e8f0';
+                cursorPill.style.color = '#334155';
+                cursorPill.textContent = '游標：I（編輯文字模式，點擊不會跳）';
+            }
+
+            const map = [
+                ['vkey-ctrl',  ctrlOn,          'locked-ctrl'],
+                ['vkey-alt',   isT1AltActive(), 'locked-alt'],
+                ['vkey-shift', isT1ShiftActive(),'locked-shift'],
+                ['vkey-f9',    t1Keys.lockF9,   'locked-f9']
+            ];
+            map.forEach(function(item) {
+                const el = document.getElementById(item[0]);
+                if (el) el.classList.toggle(item[2], item[1]);
+            });
+        }
+
+        function t1ToggleVKey(key) {
+            const fb = document.getElementById('t1-fb-text');
+            if (key === 'ctrl') {
+                t1Keys.lockCtrl = !t1Keys.lockCtrl;
+                if (t1Keys.lockCtrl) { t1Keys.lockAlt = false; t1Keys.lockShift = false; t1Keys.lockF9 = false; }
+                fb.innerHTML = t1Keys.lockCtrl
+                    ? '✅ <b>已鎖定 (B) Ctrl 鍵！</b>快看左邊目錄區，滑鼠移過去已經變成<b>「👆 小手掌」</b>，現在點一下左鍵試試看！'
+                    : '🔓 已解除 Ctrl 鍵鎖定，目錄恢復成一般文字編輯狀態。';
+            } else if (key === 'alt') {
+                t1Keys.lockAlt = !t1Keys.lockAlt;
+                if (t1Keys.lockAlt) { t1Keys.lockCtrl = false; t1Keys.lockShift = false; t1Keys.lockF9 = false; }
+                fb.innerHTML = t1Keys.lockAlt
+                    ? '🟪 已鎖定 <b>(A) Alt 鍵</b>：現在點左邊目錄看看會發生什麼事？（Alt 在 Word 是垂直矩形選取或顯示功能區快捷鍵，不會跳頁喔！）'
+                    : '🔓 已解除 Alt 鍵鎖定。';
+            } else if (key === 'shift') {
+                t1Keys.lockShift = !t1Keys.lockShift;
+                if (t1Keys.lockShift) { t1Keys.lockCtrl = false; t1Keys.lockAlt = false; t1Keys.lockF9 = false; }
+                fb.innerHTML = t1Keys.lockShift
+                    ? '🟦 已鎖定 <b>(D) Shift 鍵</b>：現在點左邊目錄看看！（Shift 是做頭尾連續範圍反白選取的，並不會觸發超連結跳頁喔！）'
+                    : '🔓 已解除 Shift 鍵鎖定。';
+            } else if (key === 'f9') {
+                t1Keys.lockF9 = true;
+                t1Keys.lockCtrl = false; t1Keys.lockAlt = false; t1Keys.lockShift = false;
+                fb.innerHTML = '🟧 <b>抓到魔王陷阱 (C) F9 了！</b>按下 F9 是用來跳出<b>「更新目錄（同步頁碼與標題）」</b>視窗，而不是跳頁！你可以切到左邊<b>【頁籤 3】</b>親眼體驗 F9 的真正威力！';
+                setTimeout(function() { t1Keys.lockF9 = false; refreshTab1KeyUI(); }, 1800);
+            }
+            refreshTab1KeyUI();
+        }
+
+        function t1ShowTooltip(ev, title) {
+            const tip = document.getElementById('word-hover-tooltip');
+            if (!tip) return;
+            tip.classList.remove('hidden');
+            tip.innerHTML = '<b>目前的文件：' + title + '</b><br><span style="color:#b45309;">按住 Ctrl 並按一下滑鼠左鍵以追蹤連結</span>';
+            tip.style.left = Math.min(window.innerWidth - 290, ev.clientX + 14) + 'px';
+            tip.style.top = (ev.clientY + 18) + 'px';
+        }
+
+        function t1HideTooltip() {
+            const tip = document.getElementById('word-hover-tooltip');
+            if (tip) tip.classList.add('hidden');
+        }
+
+        function t1HandleTocClick(chId, rowEl) {
+            const fb = document.getElementById('t1-fb-text');
+            document.querySelectorAll('.fake-caret').forEach(function(c) { c.remove(); });
+
+            if (isT1CtrlActive()) {
+                const target = document.getElementById('t1-' + chId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    const heading = target.querySelector('.chapter-heading');
+                    if (heading) {
+                        heading.classList.remove('flash-highlight');
+                        void heading.offsetWidth;
+                        heading.classList.add('flash-highlight');
+                    }
+                }
+                fb.innerHTML = '🎉 <b>跳轉成功！這就是統測第 18 題正解：(B) Ctrl 鍵！</b>按住 Ctrl 並按左鍵，游標變小手掌，立刻精準捲動並高亮對應章節！';
+            } else if (isT1AltActive()) {
+                fb.innerHTML = '❌ <b>沒有跳頁！</b>按住 <b>(A) Alt 鍵</b> 點目錄不會追蹤超連結！想知道 Alt 在 Word 到底能幹嘛，快點左邊<b>【頁籤 2】</b>切豆腐給你看！';
+            } else if (isT1ShiftActive()) {
+                fb.innerHTML = '❌ <b>沒有跳頁！</b>按住 <b>(D) Shift 鍵</b> 是用來做「連續範圍反白選取」，無法追蹤目錄超連結！';
+            } else {
+                const caret = document.createElement('span');
+                caret.className = 'fake-caret';
+                const firstSpan = rowEl.querySelector('span');
+                if (firstSpan) firstSpan.appendChild(caret);
+                fb.innerHTML = '⚠️ <b>點下去根本沒跳頁對吧！</b>你看到文字中間只插進一根閃爍的紅色打字游標 <b>|</b>！因為 Word 預設直接點左鍵是讓你「編輯修改文字」，一定要搭配按住 <b>(B) Ctrl 鍵</b> 才會跳轉喔！';
+            }
+        }
+
+        function t1BackToTop() {
+            const box = document.getElementById('t1-doc-scroll');
+            if (box) box.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetTab1() {
+            t1Keys.lockCtrl = false; t1Keys.lockAlt = false; t1Keys.lockShift = false; t1Keys.lockF9 = false;
+            document.querySelectorAll('.fake-caret').forEach(function(c) { c.remove(); });
+            t1BackToTop();
+            refreshTab1KeyUI();
+            const fb = document.getElementById('t1-fb-text');
+            if (fb) fb.innerHTML = '👆 先試著<b>不按任何鍵</b>，直接用滑鼠左鍵點一下左邊第 1 頁的目錄，看看會不會跳頁！';
+        }
+
+        window.addEventListener('keydown', function(e) {
+            if (e.key === 'Control') { t1Keys.physCtrl = true; refreshTab1KeyUI(); }
+            if (e.key === 'Alt')     { t1Keys.physAlt = true; refreshTab1KeyUI(); }
+            if (e.key === 'Shift')   { t1Keys.physShift = true; refreshTab1KeyUI(); }
+        });
+        window.addEventListener('keyup', function(e) {
+            if (e.key === 'Control') { t1Keys.physCtrl = false; refreshTab1KeyUI(); }
+            if (e.key === 'Alt')     { t1Keys.physAlt = false; refreshTab1KeyUI(); }
+            if (e.key === 'Shift')   { t1Keys.physShift = false; refreshTab1KeyUI(); }
+        });
+        window.addEventListener('blur', function() {
+            t1Keys.physCtrl = false; t1Keys.physAlt = false; t1Keys.physShift = false;
+            refreshTab1KeyUI();
+        });
+
+        /* ==========================================================================
+           頁籤 2：Alt 垂直矩形選取 vs Shift 連續反白實測
+           ========================================================================== */
+        const ALT_DEFAULT_LINES = [
+            '01. 黑糖珍珠鮮奶 $60',
+            '02. 熟成紅茶拿鐵 $55',
+            '03. 四季春青茶　 $35',
+            '04. 翡翠檸檬愛玉 $50',
+            '05. 芋泥波波鮮奶 $65'
+        ];
+        let altLines = [];
+        let altDragging = false;
+        let altStartPt = { x: 0, y: 0 };
+
+        function initAltStage() {
+            altLines = ALT_DEFAULT_LINES.slice();
+            renderAltLines();
+            const fb = document.getElementById('alt-fb');
+            if (fb) fb.innerHTML = '💡 按下黃色示範鈕，或直接用滑鼠從 <b>01.</b> 垂直往下拉到 <b>05.</b>，只切最左邊直排編號，後面飲料名完全不受影響！';
+        }
+
+        function renderAltLines() {
+            const wrap = document.getElementById('alt-lines-wrap');
+            if (!wrap) return;
+            wrap.innerHTML = '';
+            altLines.forEach(function(line, rIdx) {
+                const row = document.createElement('div');
+                row.className = 'alt-line-row';
+                Array.from(line).forEach(function(ch, cIdx) {
+                    const sp = document.createElement('span');
+                    sp.className = 'alt-cell';
+                    sp.dataset.r = rIdx;
+                    sp.dataset.c = cIdx;
+                    sp.textContent = ch;
+                    row.appendChild(sp);
+                });
+                wrap.appendChild(row);
+            });
+        }
+
+        function altStartDrag(e) {
+            const stage = document.getElementById('alt-stage');
+            const rect = stage.getBoundingClientRect();
+            altDragging = true;
+            altStartPt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            const ov = document.getElementById('alt-rect-overlay');
+            ov.classList.remove('hidden');
+            ov.style.left = altStartPt.x + 'px';
+            ov.style.top = altStartPt.y + 'px';
+            ov.style.width = '0px';
+            ov.style.height = '0px';
+            document.querySelectorAll('.alt-cell.selected').forEach(function(el) { el.classList.remove('selected'); });
+        }
+
+        window.addEventListener('mousemove', function(e) {
+            if (!altDragging) return;
+            const stage = document.getElementById('alt-stage');
+            const rect = stage.getBoundingClientRect();
+            const curX = e.clientX - rect.left;
+            const curY = e.clientY - rect.top;
+
+            const left = Math.min(altStartPt.x, curX);
+            const top = Math.min(altStartPt.y, curY);
+            const width = Math.abs(curX - altStartPt.x);
+            const height = Math.abs(curY - altStartPt.y);
+
+            const ov = document.getElementById('alt-rect-overlay');
+            ov.style.left = left + 'px';
+            ov.style.top = top + 'px';
+            ov.style.width = width + 'px';
+            ov.style.height = height + 'px';
+
+            const boxRect = ov.getBoundingClientRect();
+            document.querySelectorAll('.alt-cell').forEach(function(cell) {
+                const cr = cell.getBoundingClientRect();
+                const hit = !(cr.right < boxRect.left || cr.left > boxRect.right || cr.bottom < boxRect.top || cr.top > boxRect.bottom);
+                cell.classList.toggle('selected', hit);
+            });
+        });
+
+        window.addEventListener('mouseup', function() {
+            if (!altDragging) return;
+            altDragging = false;
+            const ov = document.getElementById('alt-rect-overlay');
+            if (ov) ov.classList.add('hidden');
+            const cnt = document.querySelectorAll('.alt-cell.selected').length;
+            if (cnt > 0) {
+                document.getElementById('alt-fb').innerHTML = '✨ <b>垂直矩形框選成功（共選中 ' + cnt + ' 字元）！</b>現在按一下紅色的<b>「🗑️ 刪除框選字元」</b>體驗一秒去編號的快感！';
+            }
+        });
+
+        function altPlayDemo() {
+            initAltStage();
+            document.querySelectorAll('.alt-cell').forEach(function(cell) {
+                const c = parseInt(cell.dataset.c, 10);
+                if (c <= 3) cell.classList.add('selected');
+            });
+            document.getElementById('alt-fb').innerHTML = '🟦 <b>看到了嗎！</b>按住 <b>Alt 鍵</b>往下拉，只有最左邊直排的 <b>01. ～ 05.</b> 像切豆腐一樣被選起來！快點紅色<b>「🗑️ 刪除框選字元」</b>！';
+        }
+
+        function altDeleteSelected() {
+            const selected = document.querySelectorAll('.alt-cell.selected');
+            if (selected.length === 0) {
+                document.getElementById('alt-fb').innerHTML = '⚠️ 還沒框選任何字喔！先按黃色「▶ 播放示範」或直接拿滑鼠垂直拉框吧！';
+                return;
+            }
+            const toRemove = {};
+            selected.forEach(function(cell) {
+                const r = cell.dataset.r;
+                const c = parseInt(cell.dataset.c, 10);
+                if (!toRemove[r]) toRemove[r] = new Set();
+                toRemove[r].add(c);
+            });
+            altLines = altLines.map(function(line, rIdx) {
+                if (!toRemove[rIdx]) return line;
+                return Array.from(line).filter(function(_, cIdx) { return !toRemove[rIdx].has(cIdx); }).join('');
+            });
+            renderAltLines();
+            document.getElementById('alt-fb').innerHTML = '🎉 <b>一口氣刪掉整排直列編號，後面的飲料名稱跟價錢完好無傷！</b>這就是 Word 中 <b>Alt 鍵</b>最神的功能！';
+        }
+
+        // 右舞台：Shift 連續範圍反白
+        const SHIFT_TEXT_LINES = [
+            '01. 黑糖珍珠鮮奶 $60',
+            '02. 熟成紅茶拿鐵 $55',
+            '03. 四季春青茶　 $35',
+            '04. 翡翠檸檬愛玉 $50',
+            '05. 芋泥波波鮮奶 $65'
+        ];
+        let shiftAnchor = -1;
+        let shiftEnd = -1;
+        let shiftLocked = false;
+
+        function initShiftStage() {
+            shiftAnchor = -1;
+            shiftEnd = -1;
+            shiftLocked = false;
+            updateShiftLockBtn();
+            renderShiftStage();
+            const fb = document.getElementById('shift-fb');
+            if (fb) fb.innerHTML = '💡 先點任意一個字放下紅線起點，再按住 <b>Shift</b>（或點上方鎖定）點後面的字：中間跨行每一整排全都會被連續反白！';
+        }
+
+        function updateShiftLockBtn() {
+            const btn = document.getElementById('shift-lock-btn');
+            if (!btn) return;
+            btn.style.background = shiftLocked ? '#4338ca' : '#e0e7ff';
+            btn.style.color = shiftLocked ? '#ffffff' : '#3730a3';
+            btn.textContent = shiftLocked ? '🔒 虛擬 Shift：已鎖定（點終點反白）' : '🔓 虛擬 Shift：關（點我鎖定）';
+        }
+
+        function shiftToggleLock() {
+            shiftLocked = !shiftLocked;
+            updateShiftLockBtn();
+        }
+
+        function renderShiftStage() {
+            const stage = document.getElementById('shift-stage');
+            if (!stage) return;
+            stage.innerHTML = '';
+            let globalIdx = 0;
+            const lo = Math.min(shiftAnchor, shiftEnd);
+            const hi = Math.max(shiftAnchor, shiftEnd);
+
+            SHIFT_TEXT_LINES.forEach(function(line) {
+                const row = document.createElement('div');
+                row.className = 'shift-line-row';
+                Array.from(line).forEach(function(ch) {
+                    const myIdx = globalIdx++;
+                    const sp = document.createElement('span');
+                    sp.className = 'shift-cell';
+                    if (myIdx === shiftAnchor) sp.classList.add('anchor-mark');
+                    if (shiftAnchor !== -1 && shiftEnd !== -1 && myIdx >= lo && myIdx <= hi) {
+                        sp.classList.add('selected');
+                    }
+                    sp.textContent = ch;
+                    sp.onclick = function(ev) {
+                        if ((ev.shiftKey || shiftLocked) && shiftAnchor !== -1) {
+                            shiftEnd = myIdx;
+                            document.getElementById('shift-fb').innerHTML = '🟪 <b>看到了嗎！</b>跟左邊 Alt 完全不同，<b>Shift</b> 會把起點到終點中間<b>跨行的每一整排字全部包進去連續反白</b>！';
+                        } else {
+                            shiftAnchor = myIdx;
+                            shiftEnd = -1;
+                            document.getElementById('shift-fb').innerHTML = '📍 已放好紅色起點線！現在點一下上方<b>「鎖定虛擬 Shift」</b>（或按住鍵盤 Shift）再去點後面的任何字！';
+                        }
+                        renderShiftStage();
+                    };
+                    row.appendChild(sp);
+                });
+                stage.appendChild(row);
+            });
+        }
+
+        function shiftPlayDemo() {
+            shiftAnchor = 4;
+            shiftEnd = 46;
+            renderShiftStage();
+            document.getElementById('shift-fb').innerHTML = '🟪 <b>強烈對比出來了！</b>左邊 <b>Alt</b> 只切直排方塊，右邊 <b>Shift</b> 則是從頭到尾<b>整排連續反白</b>，兩者用途完全不一樣喔！';
+        }
+
+        /* ==========================================================================
+           頁籤 3：F9 更新目錄視覺化實測（真實紙張加頁推擠，變數名稱完全統一）
+           ========================================================================== */
+        const t3State = {
+            photosInserted: false,
+            ch2Renamed: false,
+            ch4Added: false,
+            tocSnapshot: [
+                { id: 'ch1', title: '第一章、品牌創業動機', pageNo: 1 },
+                { id: 'ch2', title: '第二章、門市販售策略', pageNo: 2 },
+                { id: 'ch3', title: '第三章、行銷預算規劃', pageNo: 3 }
+            ]
+        };
+
+        function buildT3RealPages() {
+            const pages = [];
+            pages.push({ id: 'ch1', isChapter: true, title: '第一章、品牌創業動機', pageNo: 1, desc: '創業背景、團隊分工與品牌定位介紹。' });
+            pages.push({
+                id: 'ch2', isChapter: true,
+                title: t3State.ch2Renamed ? '第二章、IG 客群與短影音分析' : '第二章、門市販售策略',
+                pageNo: 2,
+                desc: t3State.ch2Renamed ? '✨ 標題已被改名為「IG 客群與短影音分析」！' : '實體門市開幕優惠與排隊動線設計。'
+            });
+
+            let curPg = 3;
+            if (t3State.photosInserted) {
+                pages.push({ id: 'pic1', isChapter: false, isPhoto: true, title: '📸 插入的產品美照頁（1/2）', pageNo: curPg++, desc: '滿滿黑糖波霸形象大圖，佔掉一整頁！' });
+                pages.push({ id: 'pic2', isChapter: false, isPhoto: true, title: '📸 插入的店面裝潢照（2/2）', pageNo: curPg++, desc: '打卡牆與菜單實拍圖，再佔掉一整頁！' });
+            }
+
+            pages.push({
+                id: 'ch3', isChapter: true,
+                title: '第三章、行銷預算規劃',
+                pageNo: curPg++,
+                pushed: t3State.photosInserted,
+                desc: t3State.photosInserted ? '🔥 原本在第 3 頁，被上面兩張照片紙硬生生擠到第 5 頁了！' : '初期創業資本額與行銷預算分配表。'
+            });
+
+            if (t3State.ch4Added) {
+                pages.push({
+                    id: 'ch4', isChapter: true,
+                    title: '第四章、未來展店計畫',
+                    pageNo: curPg++,
+                    desc: '🏷️ 已套用「標題 1」樣式！記得按 F9 選「更新整個目錄」才會出現喔！'
+                });
+            }
+            return pages;
+        }
+
+        function renderTab3All(flashUpdated) {
+            const realPages = buildT3RealPages();
+            const realChapters = realPages.filter(function(p) { return p.isChapter; });
+            const realMap = {};
+            realChapters.forEach(function(c) { realMap[c.id] = c; });
+
+            // 更新按鈕外觀
+            document.getElementById('t3-btn-photo').classList.toggle('active', t3State.photosInserted);
+            document.getElementById('t3-btn-rename').classList.toggle('active', t3State.ch2Renamed);
+            document.getElementById('t3-btn-addch').classList.toggle('active', t3State.ch4Added);
+
+            // 檢查是否有不同步（頁碼不同、標題不同、章節數不同）
+            let hasMismatch = (t3State.tocSnapshot.length !== realChapters.length);
+            const tocList = document.getElementById('t3-toc-list');
+            tocList.innerHTML = '';
+
+            t3State.tocSnapshot.forEach(function(item) {
+                const realCh = realMap[item.id];
+                const pgMismatch = realCh && (item.pageNo !== realCh.pageNo);
+                const titleMismatch = realCh && (item.title !== realCh.title);
+                if (pgMismatch || titleMismatch) hasMismatch = true;
+
+                const row = document.createElement('div');
+                row.className = 't3-toc-row' + (flashUpdated ? ' updated-flash' : '');
+
+                const titleHtml = titleMismatch
+                    ? '<span>' + item.title + ' <span class="pill" style="background:#f3e8ff;color:#6b21a8;font-size:11.5px;">舊標題！</span></span>'
+                    : '<span>' + item.title + '</span>';
+
+                const pgHtml = pgMismatch
+                    ? '<span class="t3-pg-badge outdated">' + item.pageNo + ' (舊頁碼！實際已擠到 P.' + realCh.pageNo + ')</span>'
+                    : '<span class="t3-pg-badge">' + item.pageNo + '</span>';
+
+                row.innerHTML = titleHtml + '<span class="toc-dots"></span>' + pgHtml;
+                tocList.appendChild(row);
+            });
+
+            if (t3State.ch4Added && !t3State.tocSnapshot.some(function(i) { return i.id === 'ch4'; })) {
+                const missHint = document.createElement('div');
+                missHint.style.cssText = 'padding:9px 12px;border-radius:10px;border:2px dashed #0891b2;background:#ecfeff;color:#155e75;font-size:13.5px;font-weight:900;';
+                missHint.textContent = '⚠️ 右邊已新增「第四章（標題 1）」，但目錄還沒抓進來！按 F9 選「更新整個目錄」！';
+                tocList.appendChild(missHint);
+            }
+
+            const syncPill = document.getElementById('t3-sync-pill');
+            if (hasMismatch) {
+                syncPill.style.background = '#ffe4e6';
+                syncPill.style.color = '#be123c';
+                syncPill.textContent = '⚠️ 目錄過期了！快按 F9 更新';
+            } else {
+                syncPill.style.background = '#d1fae5';
+                syncPill.style.color = '#065f46';
+                syncPill.textContent = '✅ 目前與內文完全同步';
+            }
+
+            // 渲染右側真實 A4 紙張
+            document.getElementById('t3-total-pg').textContent = realPages.length;
+            const scrollWrap = document.getElementById('t3-pages-scroll');
+            scrollWrap.innerHTML = '';
+
+            realPages.forEach(function(pg) {
+                const sheet = document.createElement('div');
+                sheet.className = 't3-page-sheet' + (pg.isPhoto ? ' photo-sheet' : '') + (pg.pushed ? ' pushed-sheet' : '');
+                const badgeBg = pg.pushed ? '#ffe4e6' : (pg.isPhoto ? '#fef3c7' : '#e2e8f0');
+                const badgeColor = pg.pushed ? '#be123c' : (pg.isPhoto ? '#92400e' : '#334155');
+                const badgeText = pg.pushed ? ('🔥 第 ' + pg.pageNo + ' 頁（原本第 3 頁被擠下來！）') : ('第 ' + pg.pageNo + ' 頁');
+
+                sheet.innerHTML =
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
+                        '<strong style="font-size:16px;color:#0f172a;">' + pg.title + '</strong>' +
+                        '<span class="pill" style="background:' + badgeBg + ';color:' + badgeColor + ';">' + badgeText + '</span>' +
+                    '</div>' +
+                    '<div style="font-size:13.5px;font-weight:700;color:#475569;">' + pg.desc + '</div>';
+                scrollWrap.appendChild(sheet);
+            });
+        }
+
+        function t3TogglePhotos() {
+            t3State.photosInserted = !t3State.photosInserted;
+            renderTab3All(false);
+            const fb = document.getElementById('t3-fb-box');
+            if (t3State.photosInserted) {
+                fb.innerHTML = '😱 <b>看到了嗎！</b>右邊塞進 2 張黃框美照後，<b>第三章硬生生被擠到第 5 頁</b>，但左邊目錄還停在舊的 <b>3</b>！現在按下橘色大按鈕 <b>【F9 更新目錄】</b>！';
+                const box = document.getElementById('t3-pages-scroll');
+                if (box) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+            } else {
+                fb.innerHTML = '已移除照片頁，第三章回到第 3 頁。';
+            }
+        }
+
+        function t3ToggleRename() {
+            t3State.ch2Renamed = !t3State.ch2Renamed;
+            renderTab3All(false);
+            document.getElementById('t3-fb-box').innerHTML = t3State.ch2Renamed
+                ? '✏️ 第二章標題已改名為「IG 客群與短影音分析」！等一下按 <b>F9</b> 試試看選「只更新頁碼」跟「更新整個目錄」有什麼差別！'
+                : '已還原第二章原本標題。';
+        }
+
+        function t3ToggleCh4() {
+            t3State.ch4Added = !t3State.ch4Added;
+            renderTab3All(false);
+            document.getElementById('t3-fb-box').innerHTML = t3State.ch4Added
+                ? '🏷️ 第四章已設為「標題 1」並出現在最後一頁！要讓目錄抓到它，按 <b>F9</b> 時一定要選<b>「更新整個目錄」</b>喔！'
+                : '已移除第四章標題樣式。';
+        }
+
+        function openF9Modal() { document.getElementById('f9-modal').classList.remove('hidden'); }
+        function closeF9Modal() { document.getElementById('f9-modal').classList.add('hidden'); }
+
+        function confirmF9Update() {
+            const chosen = document.querySelector('input[name="f9-mode"]:checked').value;
+            const realChapters = buildT3RealPages().filter(function(p) { return p.isChapter; });
+            const realMap = {};
+            realChapters.forEach(function(c) { realMap[c.id] = c; });
+
+            if (chosen === 'pages') {
+                // 只更新頁碼：保留舊標題與舊章節名單，只同步 pageNo
+                t3State.tocSnapshot = t3State.tocSnapshot.map(function(item) {
+                    const rc = realMap[item.id];
+                    return { id: item.id, title: item.title, pageNo: rc ? rc.pageNo : item.pageNo };
+                });
+                document.getElementById('t3-fb-box').innerHTML = '✅ <b>已執行「只更新頁碼」！</b>第三章頁碼已同步為最新頁數，但改過的第二章新標題與新增的第四章<b>不會更新</b>喔！';
+            } else {
+                // 更新整個目錄：重新掃描所有標題 1
+                t3State.tocSnapshot = realChapters.map(function(c) {
+                    return { id: c.id, title: c.title, pageNo: c.pageNo };
+                });
+                document.getElementById('t3-fb-box').innerHTML = '🎉 <b>已執行「更新整個目錄」！</b>最新頁碼、改過的新標題、以及新增的第四章全部一次同步完成！';
+            }
+            closeF9Modal();
+            renderTab3All(true);
+            setTimeout(function() { renderTab3All(false); }, 1100);
+        }
+
+        function resetTab3() {
+            t3State.photosInserted = false;
+            t3State.ch2Renamed = false;
+            t3State.ch4Added = false;
+            t3State.tocSnapshot = [
+                { id: 'ch1', title: '第一章、品牌創業動機', pageNo: 1 },
+                { id: 'ch2', title: '第二章、門市販售策略', pageNo: 2 },
+                { id: 'ch3', title: '第三章、行銷預算規劃', pageNo: 3 }
+            ];
+            renderTab3All(false);
+            document.getElementById('t3-fb-box').innerHTML = '💡 先按上方<b>「➕ 插入 2 頁滿滿產品美照」</b>，看右邊真實紙張怎麼把第三章擠到第 5 頁，但左邊目錄還停在舊的 3！';
+        }
+
+        /* ==========================================================================
+           模組 A：分節符號與自由自訂頁碼實驗室（嚴格遵守連結到前一節鎖定規則）
+           ========================================================================== */
+        const modAState = {
+            hasSectionBreak: false,
+            sections: [
+                { name: '📘 封面區', docHint: '專題封面', pageCount: 1, linkPrev: false, showPageNum: true, format: '1', startMode: 'start', startAt: 1 },
+                { name: '📑 目錄區', docHint: '自動目錄', pageCount: 2, linkPrev: true,  showPageNum: true, format: '1', startMode: 'continue', startAt: 1 },
+                { name: '📄 正文區', docHint: '第一章起', pageCount: 3, linkPrev: true,  showPageNum: true, format: '1', startMode: 'continue', startAt: 1 }
+            ]
+        };
+
+        function toRoman(num, lower) {
+            const pairs = [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+            let n = Math.max(1, num), res = '';
+            pairs.forEach(function(p) { while (n >= p[0]) { res += p[1]; n -= p[0]; } });
+            return lower ? res.toLowerCase() : res;
+        }
+
+        function toChineseNum(num) {
+            const digits = ['零','一','二','三','四','五','六','七','八','九','十'];
+            if (num <= 10) return digits[num];
+            if (num < 20) return '十' + digits[num - 10];
+            return String(num);
+        }
+
+        function formatWordPageNum(num, fmt) {
+            if (fmt === 'i') return toRoman(num, true);
+            if (fmt === 'I') return toRoman(num, false);
+            if (fmt === 'A') return String.fromCharCode(64 + Math.min(26, Math.max(1, num)));
+            if (fmt === 'zh') return toChineseNum(num);
+            return String(num);
+        }
+
+        function resolveEffectiveSection(idx) {
+            if (!modAState.hasSectionBreak) return modAState.sections[0];
+            let cur = idx;
+            while (cur > 0 && modAState.sections[cur].linkPrev) { cur--; }
+            return modAState.sections[cur];
+        }
+
+        function renderModA() {
+            const hasBreak = modAState.hasSectionBreak;
+            const breakBtn = document.getElementById('btn-sec-break');
+            breakBtn.style.background = hasBreak ? '#059669' : '#e2e8f0';
+            breakBtn.style.color = hasBreak ? '#ffffff' : '#1e293b';
+            breakBtn.textContent = hasBreak ? '✂️ 已插入「下一頁分節符號」（切成 3 節）' : '📄 目前：一般分頁符號（全部同屬節 1）';
+
+            // 1. 渲染上方 3 張區段控制卡
+            const grid = document.getElementById('modA-controls-grid');
+            grid.innerHTML = '';
+
+            modAState.sections.forEach(function(sec, idx) {
+                const locked = (!hasBreak && idx > 0) || (hasBreak && idx > 0 && sec.linkPrev);
+                const eff = resolveEffectiveSection(idx);
+
+                const card = document.createElement('div');
+                card.className = 'sec-ctrl-card ' + (idx === 0 ? '' : (locked ? 'locked-card' : 'independent-card'));
+
+                let linkBtnHtml = '';
+                if (idx === 0) {
+                    linkBtnHtml = '<span class="pill" style="background:#dbeafe;color:#1e40af;">第 1 節（基準）</span>';
+                } else if (!hasBreak) {
+                    linkBtnHtml = '<span class="pill" style="background:#ffe4e6;color:#be123c;">🔒 同屬節 1（未分節）</span>';
+                } else {
+                    linkBtnHtml = '<button class="btn-action" style="padding:4px 9px;font-size:12px;background:' + (sec.linkPrev ? '#f59e0b' : '#10b981') + ';color:#ffffff;" onclick="toggleSecLink(' + idx + ')">' +
+                        (sec.linkPrev ? '🔗 連結到前一節（點我剪斷！）' : '✂️ 已剪斷連結（完全獨立）') + '</button>';
+                }
+
+                const dis = locked ? 'disabled' : '';
+                const curFmt = locked ? eff.format : sec.format;
+                const curShow = locked ? eff.showPageNum : sec.showPageNum;
+
+                card.innerHTML =
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                        '<strong style="font-size:15.5px;">' + sec.name + '</strong>' + linkBtnHtml +
+                    '</div>' +
+                    '<div class="sec-ctrl-row">' +
+                        '<span>📄 本區頁數：</span>' +
+                        '<div style="display:flex;align-items:center;gap:6px;">' +
+                            '<button class="btn-action" style="padding:3px 9px;background:#e2e8f0;" onclick="changeSecPages(' + idx + ', -1)">－</button>' +
+                            '<strong style="min-width:34px;text-align:center;">' + sec.pageCount + ' 頁</strong>' +
+                            '<button class="btn-action" style="padding:3px 9px;background:#e2e8f0;" onclick="changeSecPages(' + idx + ', 1)">＋</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="sec-ctrl-row">' +
+                        '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;">' +
+                            '<input type="checkbox" ' + (curShow ? 'checked' : '') + ' ' + dis + ' onchange="updateSecProp(' + idx + ', \'showPageNum\', this.checked)"> 顯示頁尾頁碼' +
+                        '</label>' +
+                        '<select class="sec-ctrl-input" ' + dis + ' onchange="updateSecProp(' + idx + ', \'format\', this.value)">' +
+                            '<option value="1" ' + (curFmt === '1' ? 'selected' : '') + '>1, 2, 3</option>' +
+                            '<option value="i" ' + (curFmt === 'i' ? 'selected' : '') + '>i, ii, iii</option>' +
+                            '<option value="I" ' + (curFmt === 'I' ? 'selected' : '') + '>I, II, III</option>' +
+                            '<option value="A" ' + (curFmt === 'A' ? 'selected' : '') + '>A, B, C</option>' +
+                            '<option value="zh" ' + (curFmt === 'zh' ? 'selected' : '') + '>一, 二, 三</option>' +
+                        '</select>' +
+                    '</div>' +
+                    (idx > 0 ? (
+                        '<div class="sec-ctrl-row">' +
+                            '<select class="sec-ctrl-input" style="flex:1;" ' + dis + ' onchange="updateSecProp(' + idx + ', \'startMode\', this.value)">' +
+                                '<option value="continue" ' + (sec.startMode === 'continue' ? 'selected' : '') + '>接續前一節頁碼</option>' +
+                                '<option value="start" ' + (sec.startMode === 'start' ? 'selected' : '') + '>自訂起始頁碼 ➔</option>' +
+                            '</select>' +
+                            '<input type="number" min="1" max="20" value="' + sec.startAt + '" class="sec-ctrl-input" style="width:58px;" ' + (locked || sec.startMode !== 'start' ? 'disabled' : '') + ' oninput="updateSecProp(' + idx + ', \'startAt\', parseInt(this.value,10)||1)">' +
+                        '</div>'
+                    ) : '<div style="font-size:12px;color:#64748b;font-weight:700;">💡 未分節時，改動封面區會連動整份文件！</div>');
+
+                grid.appendChild(card);
+            });
+
+            // 2. 渲染下方實體多頁紙張預覽
+            const strip = document.getElementById('modA-pages-strip');
+            strip.innerHTML = '';
+            let totalPages = 0;
+            let runningPageNo = 0;
+
+            modAState.sections.forEach(function(sec, idx) {
+                if (idx > 0 && hasBreak) {
+                    const div = document.createElement('div');
+                    div.className = 'sec-break-divider';
+                    div.innerHTML = '<span>✂️</span><span>分節</span><span>符號</span>';
+                    strip.appendChild(div);
+                }
+
+                const eff = resolveEffectiveSection(idx);
+                const locked = (!hasBreak && idx > 0) || (hasBreak && idx > 0 && sec.linkPrev);
+                let curNum = (!locked && sec.startMode === 'start') ? sec.startAt : (runningPageNo + 1);
+
+                for (let p = 1; p <= sec.pageCount; p++) {
+                    totalPages++;
+                    const pageCard = document.createElement('div');
+                    pageCard.className = 'sec-mini-page';
+                    const displayNum = eff.showPageNum
+                        ? '<span style="font-size:21px;font-weight:900;color:var(--word-blue-dark);">' + formatWordPageNum(curNum, eff.format) + '</span>'
+                        : '<span style="font-size:13px;font-weight:900;color:#be123c;background:#ffe4e6;padding:2px 8px;border-radius:6px;">（無頁碼）</span>';
+
+                    pageCard.innerHTML =
+                        '<div>' +
+                            '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:900;color:#64748b;">' +
+                                '<span>' + (hasBreak ? ('節 ' + (idx + 1)) : '節 1') + '</span>' +
+                                '<span>實體第 ' + totalPages + ' 頁</span>' +
+                            '</div>' +
+                            '<div style="font-size:14px;font-weight:900;color:#0f172a;margin-top:6px;">' + sec.docHint + ' (' + p + '/' + sec.pageCount + ')</div>' +
+                        '</div>' +
+                        '<div style="border-top:1.5px dashed #cbd5e1;padding-top:8px;text-align:center;">' +
+                            '<div style="font-size:11px;color:#64748b;font-weight:800;margin-bottom:2px;">頁尾顯示</div>' +
+                            displayNum +
+                        '</div>';
+                    strip.appendChild(pageCard);
+                    runningPageNo = curNum;
+                    curNum++;
+                }
+            });
+
+            document.getElementById('modA-total-pages').textContent = totalPages;
+            document.getElementById('modA-sec-summary').textContent = hasBreak
+                ? '目前結構：已分為 3 個獨立節（支援各節自訂頁碼）'
+                : '目前結構：未分節（全文件共 1 節，所有頁尾強制連動）';
+
+            const fb = document.getElementById('modA-fb-text');
+            const s0 = modAState.sections[0], s1 = modAState.sections[1], s2 = modAState.sections[2];
+            if (!hasBreak) {
+                fb.innerHTML = !s0.showPageNum
+                    ? '😱 <b>看到了嗎！</b>因為沒插「分節符號」，整份 ' + totalPages + ' 頁全屬【節 1】！取消封面頁碼後，連目錄跟正文都被連動隱藏了！快點上方按鈕插入分節符號！'
+                    : '💡 <b>實測步驟：</b>先試著把「封面區」的頁碼勾選拿掉或改羅馬數字，看看沒分節時整份 ' + totalPages + ' 頁怎麼全部一起變！';
+            } else if (s1.linkPrev || s2.linkPrev) {
+                fb.innerHTML = '🔒 <b>最關鍵考點就在這！</b>雖然插了分節符號切成 3 節，但 Word 預設開啟<b>「🔗 連結到前一節」</b>，黃框鎖定的區段依然無法獨立改頁碼！快點黃框裡的橘色按鈕剪斷連結！';
+            } else {
+                fb.innerHTML = '🎉 <b>已全數剪斷連結！</b>現在封面、目錄、正文三節完全獨立，老師可以現場自由加減各區頁數、切換 5 種格式與自訂起始頁碼考學生囉！';
+            }
+        }
+
+        function toggleSecBreak() { modAState.hasSectionBreak = !modAState.hasSectionBreak; renderModA(); }
+        function toggleSecLink(idx) { modAState.sections[idx].linkPrev = !modAState.sections[idx].linkPrev; renderModA(); }
+        function changeSecPages(idx, delta) {
+            modAState.sections[idx].pageCount = Math.max(1, Math.min(4, modAState.sections[idx].pageCount + delta));
+            renderModA();
+        }
+        function updateSecProp(idx, prop, val) { modAState.sections[idx][prop] = val; renderModA(); }
+
+        function secApplyPerfectPreset() {
+            modAState.hasSectionBreak = true;
+            modAState.sections[0] = { name: '📘 封面區', docHint: '專題封面', pageCount: 1, linkPrev: false, showPageNum: false, format: '1', startMode: 'start', startAt: 1 };
+            modAState.sections[1] = { name: '📑 目錄區', docHint: '自動目錄', pageCount: 2, linkPrev: false, showPageNum: true,  format: 'i', startMode: 'start', startAt: 1 };
+            modAState.sections[2] = { name: '📄 正文區', docHint: '第一章起', pageCount: 3, linkPrev: false, showPageNum: true,  format: '1', startMode: 'start', startAt: 1 };
+            renderModA();
+        }
+
+        function resetModA() {
+            modAState.hasSectionBreak = false;
+            modAState.sections = [
+                { name: '📘 封面區', docHint: '專題封面', pageCount: 1, linkPrev: false, showPageNum: true, format: '1', startMode: 'start', startAt: 1 },
+                { name: '📑 目錄區', docHint: '自動目錄', pageCount: 2, linkPrev: true,  showPageNum: true, format: '1', startMode: 'continue', startAt: 1 },
+                { name: '📄 正文區', docHint: '第一章起', pageCount: 3, linkPrev: true,  showPageNum: true, format: '1', startMode: 'continue', startAt: 1 }
+            ];
+            renderModA();
+        }
+
+        /* ==========================================================================
+           模組 B：定位點與前導字元（手打句號 vs Tab 自動伸縮）
+           ========================================================================== */
+        const modBState = { longName: false, posPct: 92, leader: '點' };
+
+        function renderModB() {
+            const items = [
+                { name: modBState.longName ? '極致濃郁手工黑糖波霸鮮奶茶（特大杯）' : '黑糖波霸鮮奶', price: '$65' },
+                { name: '四季春青茶', price: '$35' },
+                { name: modBState.longName ? '每日現榨屏東九如翡翠檸檬愛玉' : '翡翠檸檬', price: '$50' },
+                { name: '熟成紅茶拿鐵', price: '$55' }
+            ];
+
+            document.getElementById('modB-pos-label').textContent = modBState.posPct + '%';
+            document.getElementById('modB-pos-slider').value = modBState.posPct;
+
+            const badBox = document.getElementById('modB-bad-menu');
+            badBox.innerHTML = items.map(function(it) {
+                return '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + it.name + '..........' + it.price + '</div>';
+            }).join('');
+
+            // 更新 4 顆前導字元按鈕的選中亮燈狀態
+            ['無', '點', '虛線', '底線'].forEach(function(type) {
+                const btn = document.getElementById('modB-ld-' + type);
+                if (btn) btn.classList.toggle('active', modBState.leader === type);
+            });
+
+            // 改用純原生 CSS border-bottom 畫出 100% 不會被裁切的彈性前導字元，並附帶尺規標記
+            const leaderClassMap = { '無': 'leader-none', '點': 'leader-dot', '虛線': 'leader-dash', '底線': 'leader-solid' };
+            const ldClass = leaderClassMap[modBState.leader] || 'leader-dot';
+            const goodBox = document.getElementById('modB-good-menu');
+            goodBox.innerHTML =
+                '<div class="modb-ruler-bar">' +
+                    '<div class="modb-ruler-pin" style="left:' + modBState.posPct + '%;">┘ 靠右定位點 (' + modBState.posPct + '%)</div>' +
+                '</div>' +
+                items.map(function(it) {
+                    return '<div class="menu-good-row" style="width:' + modBState.posPct + '%;">' +
+                        '<span style="white-space:nowrap;">' + it.name + '</span>' +
+                        '<span class="menu-leader-line ' + ldClass + '"></span>' +
+                        '<span style="white-space:nowrap;color:#059669;">' + it.price + '</span>' +
+                    '</div>';
+                }).join('');
+        }
+
+        function toggleModBLongName() { modBState.longName = !modBState.longName; renderModB(); }
+        function updateModBPos(val) { modBState.posPct = parseInt(val, 10); renderModB(); }
+        function setModBLeader(type) { modBState.leader = type; renderModB(); }
+        function resetModB() { modBState.longName = false; modBState.posPct = 92; modBState.leader = '點'; renderModB(); }
+
+        /* ==========================================================================
+           模組 C：合併列印 4 步驟準備與實戰演練（純原生邏輯，無條件規則）
+           ========================================================================== */
+        const modCData = [
+            { id: '01', cls: '資處一甲', name: '王小明', score: '88' },
+            { id: '02', cls: '資處一甲', name: '林美玲', score: '94' },
+            { id: '03', cls: '資處一乙', name: '陳大寶', score: '52' },
+            { id: '04', cls: '資處一乙', name: '張雅婷', score: '76' }
+        ];
+
+        const modCState = {
+            linked: false,
+            badExcelHeader: false,
+            inserted: { cls: false, name: false, id: false, score: false },
+            previewOn: false,
+            idx: 0,
+            finished: false
+        };
+
+        function getModCFieldMeta() {
+            if (modCState.badExcelHeader) {
+                return [
+                    { key: 'id', label: 'F1' },
+                    { key: 'cls', label: 'F2' },
+                    { key: 'name', label: 'F3' },
+                    { key: 'score', label: 'F4' }
+                ];
+            }
+            return [
+                { key: 'id', label: '座號' },
+                { key: 'cls', label: '班級' },
+                { key: 'name', label: '姓名' },
+                { key: 'score', label: '期中分數' }
+            ];
+        }
+
+        function countModCInserted() {
+            return Object.keys(modCState.inserted).filter(function(k) { return modCState.inserted[k]; }).length;
+        }
+
+        function renderModC() {
+            const fields = getModCFieldMeta();
+            const insertedCnt = countModCInserted();
+            const allInserted = insertedCnt === 4;
+
+            const s2 = document.getElementById('mm-step-2');
+            const s3 = document.getElementById('mm-step-3');
+            const s4 = document.getElementById('mm-step-4');
+
+            s2.className = 'mm-step-pill ' + (modCState.linked ? 'done' : 'current');
+            s2.textContent = modCState.linked ? '✅ ② 已連結 Excel 名單' : '👉 ② 連結 Excel 資料來源';
+
+            s3.className = 'mm-step-pill ' + (allInserted ? 'done' : (modCState.linked ? 'current' : ''));
+            s3.textContent = allInserted ? '✅ ③ 已插入全部欄位' : (modCState.linked ? '👉 ③ 插入合併欄位（' + insertedCnt + '/4）' : '③ 插入合併欄位');
+
+            s4.className = 'mm-step-pill ' + (modCState.finished ? 'done' : (allInserted ? 'current' : ''));
+            s4.textContent = modCState.finished ? '✅ ④ 已產出 4 份通知單！' : (allInserted ? '👉 ④ 預覽並完成合併' : '④ 預覽並完成合併');
+
+            const linkPill = document.getElementById('modC-link-pill');
+            const linkBtn = document.getElementById('modC-link-btn');
+            linkPill.style.background = modCState.linked ? '#d1fae5' : '#ffe4e6';
+            linkPill.style.color = modCState.linked ? '#065f46' : '#be123c';
+            linkPill.textContent = modCState.linked ? '✅ 已連結：期中成績.xlsx（共 4 筆）' : '尚未連結名單';
+
+            linkBtn.style.background = modCState.linked ? '#059669' : 'var(--word-blue)';
+            linkBtn.textContent = modCState.linked ? '✅ 已連結「期中成績.xlsx」（點我斷開）' : '🔗 使用現有清單：連結「期中成績.xlsx」';
+
+            const badBtn = document.getElementById('modC-badexcel-btn');
+            badBtn.style.background = modCState.badExcelHeader ? '#e11d48' : '#fef3c7';
+            badBtn.style.color = modCState.badExcelHeader ? '#ffffff' : '#92400e';
+            badBtn.textContent = modCState.badExcelHeader ? '✅ 修正回標準 Excel（第一列為欄位名稱）' : '⚠️ 測試地雷：Excel 第一列誤放大標題';
+
+            const thead = document.getElementById('modC-thead');
+            const tbody = document.getElementById('modC-tbody');
+            tbody.innerHTML = '';
+
+            if (modCState.badExcelHeader) {
+                thead.innerHTML = '<tr class="mm-bad-title-row"><td colspan="4">⚠️ 115 學年度商管群期中成績總表（錯誤：第一列放了合併大標題！）</td></tr>' +
+                    '<tr><th>F1</th><th>F2</th><th>F3</th><th>F4</th></tr>';
+                const fakeHeaderTr = document.createElement('tr');
+                fakeHeaderTr.innerHTML = '<td style="color:#be123c;">座號</td><td style="color:#be123c;">班級</td><td style="color:#be123c;">姓名</td><td style="color:#be123c;">期中分數</td>';
+                tbody.appendChild(fakeHeaderTr);
+            } else {
+                thead.innerHTML = '<tr><th>座號</th><th>班級</th><th>姓名</th><th>期中分數</th></tr>';
+            }
+
+            modCData.forEach(function(row, i) {
+                const tr = document.createElement('tr');
+                if (modCState.linked && i === modCState.idx) tr.className = 'active-row';
+                tr.onclick = function() {
+                    if (!modCState.linked) return;
+                    modCState.idx = i;
+                    renderModC();
+                };
+                tr.innerHTML = '<td>' + row.id + '</td><td>' + row.cls + '</td><td>' + row.name + '</td><td>' + row.score + '</td>';
+                tbody.appendChild(tr);
+            });
+
+            const step3Hint = document.getElementById('modC-step3-hint');
+            step3Hint.style.background = modCState.linked ? '#dbeafe' : '#f1f5f9';
+            step3Hint.style.color = modCState.linked ? '#1e40af' : '#64748b';
+            step3Hint.textContent = modCState.linked ? '🔓 已解鎖！點按鈕把欄位放進右邊信紙' : '🔒 反灰鎖定中（請先連結 Excel）';
+
+            const fieldBtnsBox = document.getElementById('modC-field-btns');
+            fieldBtnsBox.innerHTML = '';
+            fields.forEach(function(f) {
+                const isIn = modCState.inserted[f.key];
+                const btn = document.createElement('button');
+                btn.className = 'mm-field-btn' + (isIn ? ' inserted' : '');
+                btn.disabled = !modCState.linked;
+                btn.textContent = (isIn ? '✅ 已插入 «' : '➕ 插入 «') + f.label + '»';
+                btn.onclick = function() { toggleModCField(f.key); };
+                fieldBtnsBox.appendChild(btn);
+            });
+
+            const canPreview = modCState.linked && insertedCnt > 0;
+            const pBtn = document.getElementById('modC-preview-btn');
+            pBtn.disabled = !canPreview;
+            pBtn.style.opacity = canPreview ? '1' : '0.5';
+            pBtn.style.background = (canPreview && modCState.previewOn) ? 'var(--word-blue)' : '#e2e8f0';
+            pBtn.style.color = (canPreview && modCState.previewOn) ? '#ffffff' : '#1e293b';
+            pBtn.textContent = (canPreview && modCState.previewOn) ? '👁️ 預覽結果：開（顯示真實資料）' : '👁️ 預覽結果：關（顯示 «欄位»）';
+
+            document.getElementById('modC-prev-btn').disabled = !canPreview;
+            document.getElementById('modC-next-btn').disabled = !canPreview;
+            document.getElementById('modC-rec-pill').textContent = '第 ' + (modCState.idx + 1) + ' / ' + modCData.length + ' 筆';
+
+            const finishBtn = document.getElementById('modC-finish-btn');
+            finishBtn.disabled = !canPreview;
+            finishBtn.style.opacity = canPreview ? '1' : '0.45';
+
+            const cur = modCData[modCState.idx];
+            const labelMap = {};
+            fields.forEach(function(f) { labelMap[f.key] = f.label; });
+
+            function renderSlot(key, placeholderText) {
+                if (!modCState.inserted[key]) {
+                    return '<span class="merge-slot-empty">[' + placeholderText + ']</span>';
+                }
+                if (modCState.previewOn && modCState.linked) {
+                    return '<span class="merge-val-chip">' + cur[key] + '</span>';
+                }
+                return '<span class="merge-field-chip' + (modCState.badExcelHeader ? ' bad-col' : '') + '">«' + labelMap[key] + '»</span>';
+            }
+
+            const modePill = document.getElementById('modC-doc-mode-pill');
+            if (modCState.previewOn && canPreview) {
+                modePill.style.background = '#d1fae5';
+                modePill.style.color = '#065f46';
+                modePill.textContent = '👁️ 預覽第 ' + (modCState.idx + 1) + ' 筆真實資料';
+            } else {
+                modePill.style.background = '#e0e7ff';
+                modePill.style.color = '#3730a3';
+                modePill.textContent = '📝 編輯主文件範本（顯示合併欄位）';
+            }
+
+            document.getElementById('modC-letter-body').innerHTML =
+                '<div style="font-size:14.5px;color:#475569;margin-bottom:8px;">班級座號：' + renderSlot('cls', '待插入：班級') + ' 第 ' + renderSlot('id', '待插入：座號') + ' 號</div>' +
+                '親愛的 ' + renderSlot('name', '待插入：姓名') + ' 同學 您好：<br><br>' +
+                '本次「商業文書應用」期中實作評量，您的成績為 ' + renderSlot('score', '待插入：期中分數') + ' 分。<br>' +
+                '請持續保持學習熱忱，並將本通知單帶回給家長簽名確認！<br><br>' +
+                '<div style="text-align:right;color:#64748b;font-size:14px;">商管群科辦公室 敬上</div>';
+
+            const outWrap = document.getElementById('modC-merged-output');
+            const outGrid = document.getElementById('modC-output-grid');
+            if (modCState.finished && canPreview) {
+                outWrap.classList.remove('hidden');
+                outGrid.innerHTML = '';
+                modCData.forEach(function(stu, idx) {
+                    const mini = document.createElement('div');
+                    mini.className = 'mm-mini-letter';
+                    mini.innerHTML =
+                        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d1fae5;padding-bottom:4px;margin-bottom:6px;">' +
+                            '<span class="pill" style="background:#d1fae5;color:#065f46;font-size:11.5px;">第 ' + (idx + 1) + ' 頁（獨立信件）</span>' +
+                            '<span style="font-size:12px;color:#64748b;">' + (modCState.inserted.cls ? stu.cls : '[未插班級]') + ' ' + (modCState.inserted.id ? stu.id + '號' : '') + '</span>' +
+                        '</div>' +
+                        '親愛的 <b style="color:#185abd;">' + (modCState.inserted.name ? stu.name : '[未插姓名]') + '</b> 同學 您好：<br>' +
+                        '您的期中實作成績為 <b style="color:#059669;">' + (modCState.inserted.score ? stu.score : '[未插分數]') + '</b> 分，請交給家長簽名確認！';
+                    outGrid.appendChild(mini);
+                });
+            } else {
+                outWrap.classList.add('hidden');
+            }
+
+            const fb = document.getElementById('modC-fb-text');
+            if (modCState.badExcelHeader) {
+                fb.innerHTML = '😱 <b>電丙＆實務最常踩的大地雷！</b>看看左邊 Excel：如果第一列放了「合併儲存格的大標題」，Word 就抓不到「姓名、分數」，欄位名稱會全部慘變成看不懂的 <b>F1、F2、F3、F4</b>！切記：<b>Excel 資料來源第一列一定要是欄位名稱，不能有大標題！</b>';
+            } else if (!modCState.linked) {
+                fb.innerHTML = '💡 <b>準備工作第一步：</b>合併列印一定要有<b>「Word 主文件」</b>跟<b>「Excel 資料來源」</b>兩份檔案！請注意看左邊步驟 ③ 的插入欄位按鈕現在全是<b>反灰鎖定</b>的——快點步驟 ② 的藍色按鈕<b>連結「期中成績.xlsx」</b>解鎖它！';
+            } else if (insertedCnt === 0) {
+                fb.innerHTML = '🔓 <b>成功連結 Excel 名單了！</b>現在步驟 ③ 的 4 顆欄位按鈕全部亮起來了！請逐一點選 <b>➕ 插入 «班級»、«座號»、«姓名»、«期中分數»</b>，把欄位放進右邊通知單的虛線空格裡！';
+            } else if (!modCState.finished) {
+                fb.innerHTML = '✨ <b>太棒了！</b>你已經在主文件裡放入合併欄位（目前 ' + insertedCnt + '/4 個）。現在可以按步驟 ④ 的<b>「👁️ 預覽結果」</b>配左右箭頭檢查每個人的資料，最後按下綠色大按鈕<b>「🖨️ 完成與合併」</b>看看 1 份變 4 份的魔法！';
+            } else {
+                fb.innerHTML = '🎉 <b>這就是合併列印的威力！</b>你只打了一份「Word 主文件」，連上 4 筆「Excel 名單」，按下「完成與合併」就自動生出 <b>4 份完全客製化的獨立通知單</b>（如果名單有 500 人，一秒就生出 500 頁）！';
+            }
+        }
+
+        function toggleModCLink() {
+            modCState.linked = !modCState.linked;
+            if (!modCState.linked) { modCState.previewOn = false; modCState.finished = false; }
+            renderModC();
+        }
+
+        function toggleModCBadExcel() { modCState.badExcelHeader = !modCState.badExcelHeader; renderModC(); }
+
+        function toggleModCField(key) {
+            if (!modCState.linked) return;
+            modCState.inserted[key] = !modCState.inserted[key];
+            if (countModCInserted() === 0) { modCState.previewOn = false; modCState.finished = false; }
+            renderModC();
+        }
+
+        function toggleModCPreview() {
+            if (!modCState.linked || countModCInserted() === 0) return;
+            modCState.previewOn = !modCState.previewOn;
+            renderModC();
+        }
+
+        function stepModCRecord(delta) {
+            if (!modCState.linked || countModCInserted() === 0) return;
+            modCState.idx = (modCState.idx + delta + modCData.length) % modCData.length;
+            modCState.previewOn = true;
+            renderModC();
+        }
+
+        function runModCFinishMerge() {
+            if (!modCState.linked || countModCInserted() === 0) return;
+            modCState.previewOn = true;
+            modCState.finished = true;
+            renderModC();
+            const outEl = document.getElementById('modC-merged-output');
+            if (outEl) outEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeModCMergedOutput() { modCState.finished = false; renderModC(); }
+
+        function modCQuickDemo() {
+            modCState.linked = true;
+            modCState.badExcelHeader = false;
+            modCState.inserted = { cls: true, name: true, id: true, score: true };
+            modCState.previewOn = true;
+            modCState.finished = true;
+            renderModC();
+        }
+
+        function resetModC() {
+            modCState.linked = false;
+            modCState.badExcelHeader = false;
+            modCState.inserted = { cls: false, name: false, id: false, score: false };
+            modCState.previewOn = false;
+            modCState.idx = 0;
+            modCState.finished = false;
+            renderModC();
+        }
+
+        /* ==========================================================================
+           模組 D：Word 原版五角形尺規（首行縮排、首行凸排、左縮、右縮＋直接拖曳）
+           ========================================================================== */
+        const indentState = { first: 0, hang: 0, right: 0 };
+        const CHAR_PX = 18;
+        let modDDragMode = null;
+        let modDDragStartX = 0;
+        let modDDragStartVals = { first: 0, hang: 0, right: 0 };
+
+        function initModDRulerTicks() {
+            const ticks = document.getElementById('modD-ruler-ticks');
+            if (!ticks) return;
+            ticks.innerHTML = '';
+            for (let i = 1; i <= 42; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'ruler-tick-cell';
+                cell.textContent = (i % 2 === 0) ? i : '';
+                ticks.appendChild(cell);
+            }
+        }
+
+        function renderModD() {
+            const f = indentState.first;
+            const h = indentState.hang;
+            const r = indentState.right;
+
+            document.getElementById('modD-val-first').textContent = f;
+            document.getElementById('modD-val-hang').textContent = h;
+            document.getElementById('modD-val-right').textContent = r;
+            document.getElementById('modD-slider-first').value = f;
+            document.getElementById('modD-slider-hang').value = h;
+            document.getElementById('modD-slider-right').value = r;
+
+            document.getElementById('handle-first').style.left = (f * CHAR_PX) + 'px';
+            document.getElementById('handle-hang').style.left = (h * CHAR_PX) + 'px';
+            document.getElementById('handle-both').style.left = (h * CHAR_PX) + 'px';
+
+            const track = document.getElementById('modD-ruler-track');
+            const trackW = (track && track.clientWidth > 0) ? track.clientWidth : 600;
+            const rightPx = Math.max(0, trackW - (r * CHAR_PX));
+            document.getElementById('handle-right').style.left = rightPx + 'px';
+
+            document.getElementById('modD-right-wall').style.width = (r * CHAR_PX) + 'px';
+
+            ['modD-para-1', 'modD-para-2'].forEach(function(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.style.paddingLeft = (h * CHAR_PX) + 'px';
+                el.style.textIndent = ((f - h) * CHAR_PX) + 'px';
+                el.style.paddingRight = (r * CHAR_PX) + 'px';
+            });
+
+            const pill = document.getElementById('modD-status-pill');
+            if (f === 0 && h === 0 && r === 0) {
+                pill.style.background = '#f1f5f9'; pill.style.color = '#334155';
+                pill.textContent = '目前狀態：無縮排（左右齊平）';
+            } else if (f > h && r === 0) {
+                pill.style.background = '#ffe4e6'; pill.style.color = '#9f1239';
+                pill.textContent = '📝 首行縮排（第一行比後面多退 ' + (f - h) + ' 字）';
+            } else if (h > f && r === 0) {
+                pill.style.background = '#dbeafe'; pill.style.color = '#1e40af';
+                pill.textContent = '📋 首行凸排（第一行往前凸出 ' + (h - f) + ' 字）';
+            } else if (r > 0 && f === h && f > 0) {
+                pill.style.background = '#ffedd5'; pill.style.color = '#9a3412';
+                pill.textContent = '💬 左右雙邊內縮引言（左縮 ' + f + ' 字、右縮 ' + r + ' 字）';
+            } else if (r > 0) {
+                pill.style.background = '#ffedd5'; pill.style.color = '#9a3412';
+                pill.textContent = '◀ 已套用右邊縮排（文章右邊界往左推 ' + r + ' 字）';
+            } else {
+                pill.style.background = '#d1fae5'; pill.style.color = '#065f46';
+                pill.textContent = '➡️ 整段左邊縮排（整段往右移 ' + f + ' 字）';
+            }
+        }
+
+        function setIndentPreset(f, h, r) {
+            indentState.first = f; indentState.hang = h; indentState.right = r;
+            renderModD();
+        }
+
+        function onModDSliderInput() {
+            indentState.first = parseInt(document.getElementById('modD-slider-first').value, 10);
+            indentState.hang = parseInt(document.getElementById('modD-slider-hang').value, 10);
+            indentState.right = parseInt(document.getElementById('modD-slider-right').value, 10);
+            renderModD();
+        }
+
+        function startModDDrag(e, mode) {
+            e.preventDefault();
+            modDDragMode = mode;
+            modDDragStartX = e.touches ? e.touches[0].clientX : e.clientX;
+            modDDragStartVals = { first: indentState.first, hang: indentState.hang, right: indentState.right };
+        }
+
+        function handleModDMove(e) {
+            if (!modDDragMode) return;
+            const curX = e.touches ? e.touches[0].clientX : e.clientX;
+            const deltaChars = Math.round((curX - modDDragStartX) / CHAR_PX);
+
+            if (modDDragMode === 'first') {
+                indentState.first = Math.max(0, Math.min(10, modDDragStartVals.first + deltaChars));
+            } else if (modDDragMode === 'hang') {
+                indentState.hang = Math.max(0, Math.min(10, modDDragStartVals.hang + deltaChars));
+            } else if (modDDragMode === 'both') {
+                const maxShift = 10 - Math.max(modDDragStartVals.first, modDDragStartVals.hang);
+                const minShift = -Math.min(modDDragStartVals.first, modDDragStartVals.hang);
+                const clamped = Math.max(minShift, Math.min(maxShift, deltaChars));
+                indentState.first = modDDragStartVals.first + clamped;
+                indentState.hang = modDDragStartVals.hang + clamped;
+            } else if (modDDragMode === 'right') {
+                indentState.right = Math.max(0, Math.min(10, modDDragStartVals.right - deltaChars));
+            }
+            renderModD();
+        }
+
+        function stopModDDrag() { modDDragMode = null; }
+
+        window.addEventListener('mousemove', handleModDMove);
+        window.addEventListener('mouseup', stopModDDrag);
+        window.addEventListener('touchmove', handleModDMove, { passive: false });
+        window.addEventListener('touchend', stopModDDrag);
+        window.addEventListener('resize', function() { renderModD(); });
+
+        /* ==========================================================================
+           模組 E：五種定位點大全（靠左、置中、靠右、小數點、分隔線）
+           ========================================================================== */
+        let modEType = 'left';
+
+        function setModEType(type) {
+            modEType = type;
+            ['left', 'center', 'right', 'decimal', 'bar'].forEach(function(t) {
+                const btn = document.getElementById('ts-btn-' + t);
+                if (btn) btn.classList.toggle('active', t === type);
+            });
+            renderModE();
+        }
+
+        function renderModE() {
+            const customVal = (document.getElementById('modE-custom-input').value || '1250.5').trim();
+            const samples = ['85.25', '12.5', '4900', customVal];
+            const container = document.getElementById('modE-rows-container');
+            const barLine = document.getElementById('modE-bar-line');
+            const fb = document.getElementById('modE-fb-text');
+
+            barLine.classList.toggle('hidden', modEType !== 'bar');
+            container.innerHTML = '';
+
+            samples.forEach(function(val) {
+                const row = document.createElement('div');
+                row.className = 'mode-demo-row';
+
+                if (modEType === 'left') {
+                    row.innerHTML = '<span style="position:absolute;left:50%;padding-left:4px;color:#1d4ed8;">' + val + '</span>';
+                } else if (modEType === 'center') {
+                    row.innerHTML = '<span style="position:absolute;left:50%;transform:translateX(-50%);color:#7c3aed;">' + val + '</span>';
+                } else if (modEType === 'right') {
+                    row.innerHTML = '<span style="position:absolute;right:50%;padding-right:4px;color:#059669;">' + val + '</span>';
+                } else if (modEType === 'decimal') {
+                    const dotIdx = val.indexOf('.');
+                    const intPart = dotIdx === -1 ? val : val.slice(0, dotIdx);
+                    const decPart = dotIdx === -1 ? '' : val.slice(dotIdx);
+                    row.innerHTML =
+                        '<span style="position:absolute;right:50%;color:#0f172a;">' + intPart + '</span>' +
+                        '<span style="position:absolute;left:50%;color:#e11d48;">' + decPart + '</span>';
+                } else if (modEType === 'bar') {
+                    row.innerHTML =
+                        '<span style="position:absolute;right:54%;color:#475569;">品項欄位</span>' +
+                        '<span style="position:absolute;left:54%;color:#0f172a;">' + val + '</span>';
+                }
+                container.appendChild(row);
+            });
+
+            const explainMap = {
+                left: '∟ <b>靠左定位點（預設最常用）：</b>所有文字的「最左邊」貼齊紅線，內容一路往右邊長出去。',
+                center: '┴ <b>置中定位點：</b>不管字串長短，正中央永遠對準紅線，常用在簽名欄或標題對齊。',
+                right: '┘ <b>靠右定位點：</b>所有文字的「最右邊」貼齊紅線並往左推，超適合對齊整數價格與目錄頁碼！',
+                decimal: '┴. <b>小數點定位點（會計財報必考！）：</b>把所有數字的「小數點 .」死死鎖在紅線上（沒小數點的整數 4900 會自動把個位數貼在紅線左側）！',
+                bar: '│ <b>分隔線定位點（最容易考的冷門題！）：</b>它<b>不會</b>對齊文字，而是直接在尺規位置畫出一條貫穿段落的黑色垂直線！'
+            };
+            fb.innerHTML = explainMap[modEType];
+        }
+
+        /* ==========================================================================
+           隨堂測驗：8 題統測商業文書實戰題庫
+           ========================================================================== */
+        const QUIZ_BANK = [
+            {
+                q: '1.【統測原題・18% 答對率】在 Word 中使用自訂目錄建立的目錄預設具有超連結，應按住鍵盤哪一鍵並按滑鼠左鍵，文件才可跳至對應標題？',
+                opts: ['(A) Alt 鍵', '(B) Ctrl 鍵', '(C) F9 鍵', '(D) Shift 鍵'],
+                ans: 1,
+                exp: '正解 (B)！Word 預設需按住 Ctrl + 滑鼠左鍵才會出現小手掌並跳轉；F9 則是更新目錄！'
+            },
+            {
+                q: '2. 當企劃書中間插入多張圖片，導致第三章被擠到第 5 頁，但目錄還顯示第 3 頁，此時點選目錄後應按哪顆鍵來更新？',
+                opts: ['(A) F1 鍵', '(B) F5 鍵', '(C) F9 鍵', '(D) F12 鍵'],
+                ans: 2,
+                exp: '正解 (C)！F9 是更新功能變數快捷鍵，點選目錄按 F9 即可選擇「只更新頁碼」或「更新整個目錄」。'
+            },
+            {
+                q: '3. 若想一口氣刪除多行清單最左邊的直排編號（01. ～ 05.）而不影響後方文字，拖曳滑鼠時應搭配按住哪顆鍵？',
+                opts: ['(A) Alt 鍵', '(B) Ctrl 鍵', '(C) Shift 鍵', '(D) Tab 鍵'],
+                ans: 0,
+                exp: '正解 (A)！按住 Alt 鍵拖曳滑鼠可進行「垂直矩形選取」，像切豆腐一樣精準選取直排字元。'
+            },
+            {
+                q: '4. 在 Word 中想要讓「自動目錄」抓得到新增的第四章標題，必須先對該標題文字套用什麼設定？',
+                opts: ['(A) 把字體改成粗體 20pt', '(B) 套用「標題 1 / 標題 2」樣式或大綱階層', '(C) 加上底線與黃色網底', '(D) 插入分頁符號'],
+                ans: 1,
+                exp: '正解 (B)！自動目錄只認得「標題樣式（大綱階層）」，光改大字體或粗體是抓不到的喔！'
+            },
+            {
+                q: '5. 專題報告想做到「封面無頁碼、目錄羅馬字 i, ii、第一章起阿拉伯數字 1, 2, 3」，插入「下一頁分節符號」後，還必須在頁尾做哪個關鍵動作？',
+                opts: ['(A) 取消勾選「連結到前一節」', '(B) 按下 F9 更新頁碼', '(C) 按下 Ctrl + Enter 分頁', '(D) 套用首行凸排'],
+                ans: 0,
+                exp: '正解 (A)！沒剪斷「連結到前一節」，後一節就會被迫跟前一節連動，無法獨立設定頁碼！'
+            },
+            {
+                q: '6. 製作財務報表時，希望「85.25」、「12.5」、「4900」等金額的小數點全部垂直對齊，應該使用哪一種定位點？',
+                opts: ['(A) 靠左定位點 ∟', '(B) 置中定位點 ┴', '(C) 小數點定位點 ┴.', '(D) 分隔線定位點 │'],
+                ans: 2,
+                exp: '正解 (C)！小數點定位點 ┴. 會將所有數字的小數點對齊在同一直線上，整數則貼齊基準線左側。'
+            },
+            {
+                q: '7. 製作公文條列時，希望第一行「一、」往前凸出，第二行以後全部往右退縮對齊，應拖曳尺規上哪個符號？',
+                opts: ['(A) 上方倒五角形（首行縮排）', '(B) 下方正五角形（首行凸排）', '(C) 最右方五角形（右邊縮排）', '(D) 最底下小方塊（左邊縮排）'],
+                ans: 1,
+                exp: '正解 (B)！拖曳下方正五角形（首行凸排）可讓第二行以後往右縮，讓第一行項目編號凸出來。'
+            },
+            {
+                q: '8. 使用 Word 進行「合併列印」前的準備工作中，關於「Excel 資料來源」的格式設計，下列哪一項最正確？',
+                opts: ['(A) 第一列必須放合併儲存格的大標題才美觀', '(B) 第一列必須是乾淨的欄位名稱（如：姓名、班級、分數），且不可有空白標題列', '(C) 不需要準備 Excel，Word 會自己憑空猜出學生名字', '(D) 必須把所有資料都打在 Word 裡面再手動複製貼上 100 次'],
+                ans: 1,
+                exp: '正解 (B)！Excel 資料來源的第一列必須是「欄位名稱」，若誤放合併大標題，Word 會無法辨識而出現 F1、F2、F3！'
+            }
+        ];
+
+        let quizAnswered = {};
+
+        function initQuiz() {
+            quizAnswered = {};
+            document.getElementById('quiz-score').textContent = '0';
+            const list = document.getElementById('quiz-list');
+            list.innerHTML = '';
+
+            QUIZ_BANK.forEach(function(item, qIdx) {
+                const card = document.createElement('div');
+                card.className = 'quiz-card';
+                card.innerHTML =
+                    '<div style="font-size:16px;font-weight:900;color:#0f172a;line-height:1.5;">' + item.q + '</div>' +
+                    '<div id="q-opts-' + qIdx + '"></div>' +
+                    '<div id="q-exp-' + qIdx + '" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#f0fdf4;border:1.5px solid #86efac;font-size:14px;font-weight:800;color:#166534;">' +
+                        item.exp +
+                    '</div>';
+                list.appendChild(card);
+
+                const optWrap = document.getElementById('q-opts-' + qIdx);
+                item.opts.forEach(function(optText, oIdx) {
+                    const btn = document.createElement('button');
+                    btn.className = 'quiz-opt-btn';
+                    btn.textContent = optText;
+                    btn.onclick = function() { answerQuiz(qIdx, oIdx); };
+                    optWrap.appendChild(btn);
+                });
+            });
+        }
+
+        function answerQuiz(qIdx, chosenIdx) {
+            if (quizAnswered[qIdx] !== undefined) return;
+            const item = QUIZ_BANK[qIdx];
+            quizAnswered[qIdx] = (chosenIdx === item.ans);
+
+            const btns = document.querySelectorAll('#q-opts-' + qIdx + ' .quiz-opt-btn');
+            btns.forEach(function(b, i) {
+                if (i === item.ans) b.classList.add('correct');
+                else if (i === chosenIdx) b.classList.add('wrong');
+            });
+
+            document.getElementById('q-exp-' + qIdx).classList.remove('hidden');
+
+            let score = 0;
+            Object.keys(quizAnswered).forEach(function(k) { if (quizAnswered[k]) score++; });
+            document.getElementById('quiz-score').textContent = score;
+        }
+
+        /* ==========================================================================
+           網頁載入完成初始化全部模組
+           ========================================================================== */
+        window.onload = function() {
+            refreshTab1KeyUI();
+            initAltStage();
+            initShiftStage();
+            renderTab3All(false);
+            renderModA();
+            renderModB();
+            renderModC();
+            initModDRulerTicks();
+            renderModD();
+            renderModE();
+            initQuiz();
+        };
+    </script>
+</body>
+</html>

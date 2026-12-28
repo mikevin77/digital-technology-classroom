@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>真實電腦 5 層拆解！秒懂雲端三架構 IaaS / PaaS / SaaS</title>
+    <style>
+        /* =========================================================
+           1. 全域深色科技風變數與台灣系統字體（100% 離線可用）
+           ========================================================= */
+        :root {
+            --bg-body: #090d16;
+            --bg-card: #111827;
+            --bg-panel: #0b1120;
+            --border-color: #1f2937;
+            --text-main: #f8fafc;
+            --text-sub: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --blue: #3b82f6;
+            --blue-dark: #1e3a8a;
+            --purple: #a855f7;
+            --purple-dark: #4c1d95;
+            --green: #10b981;
+            --green-dark: #064e3b;
+            --amber: #f59e0b;
+            --amber-dark: #78350f;
+            --rose: #f43f5e;
+            --rose-dark: #881337;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Heiti TC", sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 72px;
+        }
+
+        .code-font {
+            font-family: "Consolas", "Monaco", "Courier New", monospace;
+        }
+
+        /* =========================================================
+           2. 頂部固定導覽列與進度條
+           ========================================================= */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: rgba(9, 13, 22, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 18px;
+        }
+
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--blue), var(--purple), var(--green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .brand h1 {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .brand p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .progress-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-card);
+            border: 1px solid #334155;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 900;
+        }
+
+        .progress-track {
+            width: 110px;
+            height: 10px;
+            background: #1e293b;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 25%;
+            background: linear-gradient(90deg, var(--blue), var(--purple), var(--green));
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+
+        .nav-bar {
+            border-top: 1px solid var(--border-color);
+            background: #0f172a;
+            overflow-x: auto;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 8px 0;
+            white-space: nowrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-sub);
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            border-color: var(--purple);
+            color: #e9d5ff;
+        }
+
+        /* =========================================================
+           3. 共用區塊與動畫效果
+           ========================================================= */
+        main {
+            padding-top: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 36px;
+        }
+
+        section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.82rem;
+            font-weight: 900;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .sec-title {
+            font-size: 1.65rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .sec-desc {
+            font-size: 1rem;
+            color: var(--text-sub);
+            margin-bottom: 20px;
+        }
+
+        @keyframes paasGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.5), 0 0 22px rgba(168, 85, 247, 0.35);
+            }
+            50% {
+                box-shadow: 0 0 0 6px rgba(168, 85, 247, 0), 0 0 34px rgba(192, 132, 252, 0.7);
+            }
+        }
+
+        .paas-glow {
+            animation: paasGlow 2.2s infinite;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.28s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================================
+           4. 開場破題 Hero 區塊（方案 B：買電腦超白話版）
+           ========================================================= */
+        .hero {
+            background: linear-gradient(135deg, #0f172a, #1e1b4b, #3b0764);
+            border: 2px solid rgba(168, 85, 247, 0.5);
+        }
+
+        .hero h2 {
+            font-size: 1.9rem;
+            font-weight: 900;
+            line-height: 1.35;
+            margin-bottom: 16px;
+        }
+
+        .hero-formula {
+            background: rgba(9, 13, 22, 0.75);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 18px 20px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+
+        .formula-pill {
+            display: inline-block;
+            margin: 8px 0;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: #1e1b4b;
+            border: 1px solid #6366f1;
+            color: #fcd34d;
+            font-weight: 900;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .hero-card {
+            border-radius: 18px;
+            padding: 18px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            position: relative;
+        }
+
+        .hero-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .hero-card.iaas {
+            background: rgba(15, 23, 42, 0.9);
+            border: 2px solid rgba(59, 130, 246, 0.7);
+        }
+
+        .hero-card.paas {
+            background: rgba(59, 7, 100, 0.9);
+            border: 2px solid #c084fc;
+        }
+
+        .hero-card.saas {
+            background: rgba(15, 23, 42, 0.9);
+            border: 2px solid rgba(16, 185, 129, 0.7);
+        }
+
+        .hero-tag {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 0.95rem;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .core-ribbon {
+            position: absolute;
+            top: -12px;
+            right: 14px;
+            background: linear-gradient(90deg, #fbbf24, #f97316);
+            color: #090d16;
+            font-size: 0.78rem;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        /* =========================================================
+           5. 互動區一：5 層真實電腦積木拆解
+           ========================================================= */
+        .tab-btn {
+            padding: 16px;
+            border-radius: 16px;
+            border: 2px solid #1e293b;
+            background: var(--bg-panel);
+            color: #ffffff;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.2s;
+            position: relative;
+            font-family: inherit;
+        }
+
+        .tab-btn:hover {
+            background: #1e293b;
+        }
+
+        .tab-btn.active-iaas {
+            border-color: var(--blue);
+            background: rgba(30, 58, 138, 0.55);
+        }
+
+        .tab-btn.active-paas {
+            border-color: #c084fc;
+            background: rgba(76, 29, 149, 0.65);
+        }
+
+        .tab-btn.active-saas {
+            border-color: var(--green);
+            background: rgba(6, 78, 59, 0.55);
+        }
+
+        .tab-icon {
+            font-size: 1.8rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .legend-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px 18px;
+            margin: 20px 0;
+            font-weight: 900;
+            font-size: 0.95rem;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        .stack-layout {
+            display: grid;
+            grid-template-columns: 7fr 5fr;
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .stack-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .brick {
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 2px solid transparent;
+            transition: transform 0.25s;
+        }
+
+        .brick.vendor {
+            background: linear-gradient(90deg, #059669, #0d9488);
+            border-color: #34d399;
+            color: #ffffff;
+        }
+
+        .brick.user {
+            background: linear-gradient(90deg, #f59e0b, #ea580c);
+            border-color: #fcd34d;
+            color: #090d16;
+        }
+
+        .brick.highlight-paas {
+            box-shadow: 0 0 0 4px rgba(192, 132, 252, 0.85);
+            transform: scale(1.015);
+        }
+
+        .brick.highlight-saas {
+            box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.85);
+            transform: scale(1.015);
+        }
+
+        .brick-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-weight: 900;
+            font-size: 1.05rem;
+        }
+
+        .brick-owner {
+            font-size: 0.82rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 900;
+        }
+
+        .brick.vendor .brick-owner {
+            background: rgba(9, 13, 22, 0.45);
+            color: #d1fae5;
+        }
+
+        .brick.user .brick-owner {
+            background: rgba(9, 13, 22, 0.85);
+            color: #fcd34d;
+        }
+
+        .brick-sub {
+            font-size: 0.86rem;
+            font-weight: 700;
+            margin-top: 4px;
+            opacity: 0.92;
+        }
+
+        .cut-line {
+            margin: 6px 0;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 2px dashed #c084fc;
+            background: rgba(76, 29, 149, 0.55);
+            color: #f3e8ff;
+            text-align: center;
+            font-weight: 900;
+            font-size: 0.9rem;
+        }
+
+        .summary-card {
+            border-radius: 18px;
+            padding: 22px;
+            border: 2px solid #334155;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .kw-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .kw-pill {
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 900;
+            background: rgba(9, 13, 22, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        /* =========================================================
+           6. 互動區二：交專題實境模擬器
+           ========================================================= */
+        .sim-btn {
+            padding: 14px;
+            border-radius: 14px;
+            border: 2px solid #1e293b;
+            background: var(--bg-panel);
+            color: var(--text-muted);
+            font-weight: 900;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .sim-btn:hover {
+            color: #ffffff;
+            border-color: #475569;
+        }
+
+        .sim-btn.active-iaas {
+            background: var(--blue);
+            border-color: #93c5fd;
+            color: #ffffff;
+        }
+
+        .sim-btn.active-paas {
+            background: var(--purple);
+            border-color: #e9d5ff;
+            color: #ffffff;
+        }
+
+        .sim-btn.active-saas {
+            background: var(--green);
+            border-color: #6ee7b7;
+            color: #090d16;
+        }
+
+        .sim-stage {
+            margin-top: 18px;
+            background: var(--bg-panel);
+            border: 2px solid #334155;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .sim-topbar {
+            padding: 12px 18px;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 900;
+        }
+
+        .sim-body {
+            padding: 20px;
+        }
+
+        .terminal {
+            background: #000000;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+            height: 220px;
+            overflow-y: auto;
+            color: #34d399;
+            font-size: 0.88rem;
+            line-height: 1.65;
+            margin-bottom: 16px;
+        }
+
+        .btn-action {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.15s, opacity 0.2s;
+        }
+
+        .btn-action:active {
+            transform: scale(0.97);
+        }
+
+        .paas-grid {
+            display: grid;
+            grid-template-columns: 7fr 5fr;
+            gap: 18px;
+        }
+
+        pre.code-box {
+            background: #000000;
+            border: 1px solid rgba(168, 85, 247, 0.6);
+            border-radius: 12px;
+            padding: 14px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            color: #e9d5ff;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .code-comment {
+            color: #94a3b8;
+        }
+
+        /* =========================================================
+           7. 互動區三：6 張卡片分類小挑戰
+           ========================================================= */
+        .challenge-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .score-pill {
+            background: var(--bg-panel);
+            border: 1px solid #334155;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 0.95rem;
+        }
+
+        .service-card {
+            background: var(--bg-panel);
+            border: 2px solid #1f2937;
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .service-card.correct {
+            border-color: var(--green);
+            background: rgba(6, 78, 59, 0.25);
+        }
+
+        .service-card.wrong {
+            border-color: var(--rose);
+            background: rgba(136, 19, 55, 0.25);
+        }
+
+        .card-btn-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .mini-btn {
+            padding: 8px 6px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 0.88rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .mini-btn:hover {
+            border-color: #94a3b8;
+        }
+
+        .card-feedback {
+            font-size: 0.86rem;
+            font-weight: 700;
+            padding: 10px 12px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        /* =========================================================
+           8. 互動區四：統測 38% 答對率魔王題實戰區
+           ========================================================= */
+        .quiz-card {
+            background: var(--bg-panel);
+            border: 2px solid #1f2937;
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .quiz-q {
+            font-size: 1.12rem;
+            font-weight: 900;
+            margin: 10px 0 16px;
+            color: #ffffff;
+        }
+
+        .quiz-opts {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .quiz-opt {
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 2px solid #334155;
+            background: #1e293b;
+            color: #f8fafc;
+            text-align: left;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .quiz-opt:hover:not(:disabled) {
+            border-color: var(--purple);
+            background: #273449;
+        }
+
+        .quiz-opt.is-right {
+            border-color: var(--green);
+            background: rgba(16, 185, 129, 0.25);
+            color: #a7f3d0;
+        }
+
+        .quiz-opt.is-wrong {
+            border-color: var(--rose);
+            background: rgba(244, 63, 94, 0.25);
+            color: #fecdd3;
+        }
+
+        .quiz-explain {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: none;
+        }
+
+        .perfect-banner {
+            display: none;
+            margin-top: 20px;
+            padding: 24px;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #6d28d9, #4338ca, #047857);
+            border: 2px solid #6ee7b7;
+            text-align: center;
+        }
+
+        footer {
+            margin-top: 36px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+            font-weight: 800;
+            color: var(--text-sub);
+        }
+
+        /* =========================================================
+           9. 手機與平板自適應排版
+           ========================================================= */
+        @media (max-width: 860px) {
+            .grid-3, .stack-layout, .paas-grid, .quiz-opts {
+                grid-template-columns: 1fr;
+            }
+            section {
+                padding: 20px 16px;
+            }
+            .hero h2 {
+                font-size: 1.45rem;
+            }
+            .sec-title {
+                font-size: 1.35rem;
+            }
+            .nav-links {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部固定導覽列 -->
+    <header>
+        <div class="container">
+            <div class="header-top">
+                <div class="brand">
+                    <div class="brand-icon">🖥️</div>
+                    <div>
+                        <h1>雲端服務三架構 • 真實電腦 5 層互動實驗室</h1>
+                        <p>100% 離線可執行｜專為台灣高職生打造的 IaaS / PaaS / SaaS 互動教材</p>
+                    </div>
+                </div>
+                <div class="progress-box">
+                    <span>學習進度</span>
+                    <div class="progress-track">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                    <span id="progressText" style="color: #c084fc;">25%</span>
+                </div>
+            </div>
+        </div>
+        <nav class="nav-bar">
+            <div class="container nav-links">
+                <a href="#sec-stack">① 5 層積木拆解</a>
+                <a href="#sec-sim">② 交專題實境模擬器</a>
+                <a href="#sec-sort">③ 6 卡分類小挑戰</a>
+                <a href="#sec-quiz">④ 統測 38% 魔王題</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main>
+
+            <!-- ========================================================= -->
+            <!-- 開場破題：方案 B（買電腦超白話版） -->
+            <!-- ========================================================= -->
+            <section class="hero">
+                <span class="badge" style="background: rgba(168,85,247,0.25); color: #e9d5ff; border: 1px solid #c084fc;">
+                    ⚡ 一句話打通任督二脈 • 方案 B 買電腦超白話版
+                </span>
+                <h2>
+                    用真實電腦 5 層積木秒懂 <span style="color:#93c5fd;">IaaS</span> / <span style="color:#d8b4fe; text-decoration:underline;">PaaS</span> / <span style="color:#6ee7b7;">SaaS</span>
+                </h2>
+
+                <div class="hero-formula">
+                    要讓一個網站或雲端服務上線，從底層到上層共有五塊積木：<br>
+                    <span class="formula-pill">① 硬體設備 ➔ ② 作業系統 ➔ ③ 寫程式環境 ➔ ④ 應用軟體 ➔ ⑤ 你的資料</span><br>
+                    雲端三架構的差別，就只是<span style="color:#6ee7b7; text-decoration:underline;">「雲端廠商幫你準備到哪一步，剩下哪幾層你自己動手」</span>而已！
+                </div>
+
+                <!-- 三張重點卡片（點擊可直接跳轉並切換積木） -->
+                <div class="grid-3">
+                    <div class="hero-card iaas" onclick="jumpToStack('iaas')">
+                        <span class="hero-tag" style="background: var(--blue);">只租 ① 空電腦硬體 ＝ IaaS</span>
+                        <p style="font-weight:700; color:#e2e8f0;">
+                            給你一台沒灌系統的空電腦！<span style="color:#fcd34d;">② 作業系統 ～ ⑤ 資料</span>全靠自己動手。
+                        </p>
+                    </div>
+
+                    <div class="hero-card paas paas-glow" onclick="jumpToStack('paas')">
+                        <span class="core-ribbon">⭐ 教學核心</span>
+                        <span class="hero-tag" style="background: var(--purple);">幫你裝好 ①～③ 開發環境 ＝ PaaS</span>
+                        <p style="font-weight:800; color:#f3e8ff;">
+                            系統跟 Python / 資料庫都裝好了！你只要專心負責 <span style="color:#fcd34d; text-decoration:underline;">④ 寫程式碼</span> ＋ <span style="color:#fcd34d;">⑤ 資料</span>。
+                        </p>
+                    </div>
+
+                    <div class="hero-card saas" onclick="jumpToStack('saas')">
+                        <span class="hero-tag" style="background: var(--green); color:#090d16;">①～④ 軟體做好直接用 ＝ SaaS</span>
+                        <p style="font-weight:700; color:#e2e8f0;">
+                            連軟體功能都做好給你用了！你半行程式都不用寫，只管放 <span style="color:#fcd34d; text-decoration:underline;">⑤ 你的資料</span>。
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 互動區一：5 層真實電腦積木拆解（預設選中 PaaS） -->
+            <!-- ========================================================= -->
+            <section id="sec-stack">
+                <span class="badge" style="background: var(--purple-dark); color: #e9d5ff; border: 1px solid var(--purple);">
+                    互動區一 • 5 層真實電腦積木拆解
+                </span>
+                <h3 class="sec-title">🧱 點選三種架構，看「✂️ 責任分界線」切在第幾層！</h3>
+                <p class="sec-desc">下面三顆大按鈕點下去，立刻比對綠色（廠商幫你管好）跟橘黃色（你自己要動手做）的分工差別。</p>
+
+                <div class="grid-3">
+                    <button id="stackBtn-iaas" class="tab-btn" onclick="selectStack('iaas')">
+                        <div class="tab-icon">🖥️</div>
+                        <div>
+                            <div style="font-weight:900; font-size:1.1rem;">IaaS 基礎設施即服務</div>
+                            <div style="font-size:0.85rem; color:#93c5fd; font-weight:700;">只租 ① 空電腦硬體</div>
+                        </div>
+                    </button>
+
+                    <button id="stackBtn-paas" class="tab-btn paas-glow" onclick="selectStack('paas')">
+                        <span class="core-ribbon">⭐ 考題核心</span>
+                        <div class="tab-icon">🚀</div>
+                        <div>
+                            <div style="font-weight:900; font-size:1.1rem;">PaaS 平台即服務</div>
+                            <div style="font-size:0.85rem; color:#e9d5ff; font-weight:800;">幫你裝好 ①～③ 開發環境</div>
+                        </div>
+                    </button>
+
+                    <button id="stackBtn-saas" class="tab-btn" onclick="selectStack('saas')">
+                        <div class="tab-icon">🌐</div>
+                        <div>
+                            <div style="font-weight:900; font-size:1.1rem;">SaaS 軟體即服務</div>
+                            <div style="font-size:0.85rem; color:#6ee7b7; font-weight:700;">①～④ 軟體做好直接用</div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="legend-bar">
+                    <div style="color:#6ee7b7;">
+                        <span class="legend-dot" style="background:#10b981;"></span>綠色 ＝ 🏢 雲端廠商幫你管好
+                    </div>
+                    <div style="color:#fcd34d;">
+                        <span class="legend-dot" style="background:#f59e0b;"></span>橘黃色 ＝ 🧑 你自己要動手做
+                    </div>
+                </div>
+
+                <div class="stack-layout">
+                    <div class="stack-box" id="stackBricksContainer"></div>
+                    <div class="summary-card" id="stackSummaryBox"></div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 互動區二：交專題實境模擬器 -->
+            <!-- ========================================================= -->
+            <section id="sec-sim">
+                <span class="badge" style="background: var(--amber-dark); color: #fde68a; border: 1px solid var(--amber);">
+                    互動區二 • 交專題實境模擬器
+                </span>
+                <h3 class="sec-title">💻 資訊二甲交期末專題：三種架構親手操作體驗</h3>
+                <p class="sec-desc">點選底下三種模式，親自體驗「自己灌系統有多累 (IaaS)」、「寫好程式 1 秒上線 (PaaS)」跟「直接傳簡報檔 (SaaS)」的差別！</p>
+
+                <div class="grid-3">
+                    <button id="simBtn-iaas" class="sim-btn" onclick="selectSim('iaas')">🖥️ IaaS 模式（連敲 4 步驟）</button>
+                    <button id="simBtn-paas" class="sim-btn" onclick="selectSim('paas')">🚀 PaaS 模式（1 鍵部署 ⭐）</button>
+                    <button id="simBtn-saas" class="sim-btn" onclick="selectSim('saas')">📂 SaaS 模式（0 程式傳檔）</button>
+                </div>
+
+                <div id="simStage" class="sim-stage"></div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 互動區三：6 張卡片分類小挑戰 -->
+            <!-- ========================================================= -->
+            <section id="sec-sort">
+                <div class="challenge-header">
+                    <div>
+                        <span class="badge" style="background: var(--blue-dark); color: #bfdbfe; border: 1px solid var(--blue);">
+                            互動區三 • 隨堂即時回饋小挑戰
+                        </span>
+                        <h3 class="sec-title">🎮 6 張真實雲端服務分類挑戰</h3>
+                        <p class="sec-desc" style="margin-bottom:0;">點選每張卡片對應的 [IaaS] [PaaS] [SaaS] 按鈕，立刻查看白話解析！</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="score-pill" style="color:#6ee7b7;">
+                            答對進度：<span id="sortScore">0</span> / 6
+                        </div>
+                        <button class="btn-action" style="background:#334155; color:#fff; padding:8px 14px; font-size:0.88rem;" onclick="resetSortGame()">
+                            重新測驗
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sortCardsContainer" class="grid-3"></div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 互動區四：統測 38% 答對率魔王題實戰區 -->
+            <!-- ========================================================= -->
+            <section id="sec-quiz">
+                <div class="challenge-header">
+                    <div>
+                        <span class="badge" style="background: var(--rose-dark); color: #fecdd3; border: 1px solid var(--rose);">
+                            互動區四 • 統測 38% 答對率魔王題實戰區
+                        </span>
+                        <h3 class="sec-title">🏆 歷屆統測與必考情境實戰（共 3 題）</h3>
+                        <p class="sec-desc" style="margin-bottom:0;">特別收錄全國只有 38% 考生答對的經典陷阱題，現在來驗收成果吧！</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="score-pill" style="color:#fcd34d;">
+                            測驗得分：<span id="quizScore">0</span> / 3
+                        </div>
+                        <button class="btn-action" style="background:#334155; color:#fff; padding:8px 14px; font-size:0.88rem;" onclick="resetQuiz()">
+                            重考一次
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quizContainer"></div>
+
+                <div id="perfectBanner" class="perfect-banner fade-in">
+                    <div style="font-size:2.6rem;">🎉</div>
+                    <h4 style="font-size:1.5rem; font-weight:900; color:#ffffff; margin:6px 0;">
+                        恭喜滿分通關！38% 答對率的統測魔王題也被你秒殺了！
+                    </h4>
+                    <p style="color:#e9d5ff; font-weight:700;">
+                        考前記住方案 B 口訣：空電腦＝IaaS、寫程式平台＝PaaS、現成軟體＝SaaS！
+                    </p>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- 頁尾考前秒殺口訣 -->
+        <footer>
+            <p style="font-size:1.05rem; color:#ffffff; margin-bottom:6px;">
+                ⚡ 考前秒殺口訣：
+                <span style="color:#93c5fd;">空電腦 ＝ IaaS</span> ｜
+                <span style="color:#d8b4fe; text-decoration:underline;">寫程式平台 ＝ PaaS</span> ｜
+                <span style="color:#6ee7b7;">現成軟體 ＝ SaaS</span>
+            </p>
+            <p style="font-size:0.82rem; color:var(--text-muted);">
+                台灣高職計算機概論 • 雲端服務三架構離線互動教學網站
+            </p>
+        </footer>
+    </div>
+
+    <!-- =========================================================
+         純原生 Vanilla JavaScript（零外部依賴，離線雙擊 100% 執行）
+         ========================================================= -->
+    <script>
+        // 學習進度追蹤狀態
+        var seenStacks = { paas: true };
+        var seenSims = { paas: true };
+        var sortCorrectMap = {};
+        var quizAnsweredMap = {};
+        var quizCorrectMap = {};
+
+        function updateProgress() {
+            var s1 = (Object.keys(seenStacks).length / 3) * 20;
+            var s2 = (Object.keys(seenSims).length / 3) * 20;
+            var s3 = (Object.keys(sortCorrectMap).length / 6) * 30;
+            var s4 = (Object.keys(quizAnsweredMap).length / 3) * 30;
+            var total = Math.min(100, Math.round(s1 + s2 + s3 + s4));
+            document.getElementById('progressFill').style.width = total + '%';
+            document.getElementById('progressText').textContent = total + '%';
+        }
+
+        function jumpToStack(key) {
+            selectStack(key);
+            document.getElementById('sec-stack').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // =========================================================
+        // 互動區一：5 層積木資料與渲染
+        // =========================================================
+        var layersData = [
+            { id: 5, num: '⑤', title: '你的資料 (Data)', sub: '例如：班級訂便當名單、期末專題報告.pptx、照片檔案', icon: '📂' },
+            { id: 4, num: '④', title: '應用軟體 / 程式碼 (Application)', sub: '例如：你自己寫的訂便當網站 app.py，或現成的雲端硬碟介面', icon: '💻' },
+            { id: 3, num: '③', title: '寫程式環境 (Runtime & DB)', sub: '例如：Python 3.12、PHP、MySQL 資料庫執行環境', icon: '⚙️' },
+            { id: 2, num: '②', title: '作業系統 (OS)', sub: '例如：Ubuntu Linux、Windows Server 安裝與防火牆設定', icon: '💿' },
+            { id: 1, num: '①', title: '硬體設備 (Hardware)', sub: '例如：CPU、RAM 記憶體、SSD 硬碟、機房實體網路線', icon: '🔌' }
+        ];
+
+        var stackConfigs = {
+            iaas: {
+                vendorMax: 1,
+                cutText: '✂️ IaaS 責任分界線（廠商只給 ① 空電腦硬體，②～⑤ 你全部自己動手！）',
+                borderColor: '#3b82f6',
+                bgSummary: 'rgba(30, 58, 138, 0.35)',
+                badgeText: 'IaaS • 基礎設施即服務',
+                badgeBg: '#2563eb',
+                desc: '給你一台沒灌系統的空電腦！除了機房硬體與網路線由廠商維護，灌 Windows/Linux、裝資料庫、設防火牆全都要網管人員自己來。',
+                keywords: ['虛擬機器 (VM)', '自行安裝作業系統', '設定防火牆', '底層硬體租用'],
+                examples: ['AWS EC2', 'Azure VM', 'Google Compute Engine']
+            },
+            paas: {
+                vendorMax: 3,
+                cutText: '✂️ PaaS 責任分界線（廠商裝好 ①～③ 開發環境，你只要專心寫 ④ 程式 ＋ ⑤ 資料！）',
+                borderColor: '#c084fc',
+                bgSummary: 'rgba(76, 29, 149, 0.45)',
+                badgeText: '⭐ 教學核心！PaaS • 平台即服務',
+                badgeBg: '#9333ea',
+                desc: '系統跟 Python / 資料庫都裝好了！你完全不用管硬體或灌作業系統，只要把寫好的程式碼丟上去按部署就能立刻上線！',
+                keywords: ['應用程式開發環境', '部署程式碼', '免管作業系統', '寫程式平台'],
+                examples: ['Google App Engine', 'Azure App Service', 'Heroku', 'Vercel']
+            },
+            saas: {
+                vendorMax: 4,
+                cutText: '✂️ SaaS 責任分界線（廠商把 ①～④ 現成軟體都做好了，你只管放 ⑤ 你的資料！）',
+                borderColor: '#10b981',
+                bgSummary: 'rgba(6, 78, 59, 0.35)',
+                badgeText: 'SaaS • 軟體即服務',
+                badgeBg: '#059669',
+                desc: '連軟體功能都做好給你用了！你一行程式碼都不用寫，打開瀏覽器登入帳號，只負責上傳或編輯自己的檔案資料。',
+                keywords: ['現成軟體直接用', '不用寫程式', '雲端硬碟存檔', '線上文書/設計'],
+                examples: ['Google Drive', 'Gmail', 'Canva', 'YouTube']
+            }
+        };
+
+        function selectStack(key) {
+            seenStacks[key] = true;
+            updateProgress();
+
+            ['iaas', 'paas', 'saas'].forEach(function (k) {
+                var btn = document.getElementById('stackBtn-' + k);
+                btn.className = 'tab-btn' + (k === 'paas' ? ' paas-glow' : '') + (k === key ? ' active-' + k : '');
+            });
+
+            var cfg = stackConfigs[key];
+            var html = '';
+
+            for (var i = 0; i < layersData.length; i++) {
+                var item = layersData[i];
+                var isVendor = item.id <= cfg.vendorMax;
+                var cls = 'brick ' + (isVendor ? 'vendor' : 'user');
+                if (key === 'paas' && item.id === 4) cls += ' highlight-paas';
+                if (key === 'saas' && item.id === 5) cls += ' highlight-saas';
+
+                var ownerLabel = isVendor ? '🏢 雲端廠商幫你管好' : '🧑 你自己要動手做';
+                if (key === 'paas' && item.id === 4) ownerLabel = '🧑 你專心寫程式碼 ⭐';
+                if (key === 'saas' && item.id === 5) ownerLabel = '🧑 你只管放檔案資料 ⭐';
+
+                html += '<div class="' + cls + '">' +
+                    '<div class="brick-head">' +
+                        '<span>' + item.icon + ' ' + item.num + ' ' + item.title + '</span>' +
+                        '<span class="brick-owner">' + ownerLabel + '</span>' +
+                    '</div>' +
+                    '<div class="brick-sub">' + item.sub + '</div>' +
+                '</div>';
+
+                if (item.id === cfg.vendorMax + 1) {
+                    html += '<div class="cut-line fade-in" style="border-color:' + cfg.borderColor + ';">' + cfg.cutText + '</div>';
+                }
+            }
+
+            document.getElementById('stackBricksContainer').innerHTML = html;
+
+            var kwHtml = cfg.keywords.map(function (w) {
+                return '<span class="kw-pill">#' + w + '</span>';
+            }).join('');
+            var exHtml = cfg.examples.map(function (e) {
+                return '<span class="kw-pill" style="background:#1e293b;">' + e + '</span>';
+            }).join('');
+
+            var sumBox = document.getElementById('stackSummaryBox');
+            sumBox.style.borderColor = cfg.borderColor;
+            sumBox.style.background = cfg.bgSummary;
+            sumBox.innerHTML =
+                '<div class="fade-in">' +
+                    '<span class="badge" style="background:' + cfg.badgeBg + '; color:#fff;">' + cfg.badgeText + '</span>' +
+                    '<div style="background:rgba(9,13,22,0.7); padding:14px; border-radius:12px; margin:10px 0 16px; font-weight:700; font-size:1.02rem;">' +
+                        cfg.desc +
+                    '</div>' +
+                    '<div style="font-size:0.9rem; font-weight:900; color:#fcd34d;">🎯 統測考題秒殺關鍵字：</div>' +
+                    '<div class="kw-list">' + kwHtml + '</div>' +
+                '</div>' +
+                '<div style="border-top:1px solid rgba(255,255,255,0.12); padding-top:14px;">' +
+                    '<div style="font-size:0.9rem; font-weight:900; color:#93c5fd;">🏷️ 真實世界代表案例：</div>' +
+                    '<div class="kw-list">' + exHtml + '</div>' +
+                '</div>';
+        }
+
+        // =========================================================
+        // 互動區二：交專題實境模擬器
+        // =========================================================
+        var iaasStepIdx = 0;
+        var iaasSteps = [
+            {
+                btnText: '步驟 1/4：灌 Ubuntu 作業系統',
+                cmd: 'sudo apt update && sudo apt install ubuntu-server -y',
+                out: '[進度 25%] 正在安裝第 ② 層 Ubuntu Linux 作業系統... 完成！'
+            },
+            {
+                btnText: '步驟 2/4：裝 Python 與 MySQL',
+                cmd: 'sudo apt install python3 python3-flask mysql-server -y',
+                out: '[進度 50%] 正在安裝第 ③ 層 Python 3.12 與 MySQL 資料庫... 完成！'
+            },
+            {
+                btnText: '步驟 3/4：設定防火牆 Port 80',
+                cmd: 'sudo ufw allow 80/tcp && sudo ufw enable',
+                out: '[進度 75%] 已手動開啟第 ② 層系統防火牆連接埠 80... 完成！'
+            },
+            {
+                btnText: '步驟 4/4：上傳並啟動專題程式',
+                cmd: 'python3 app.py',
+                out: '[進度 100%] 🎉 折騰完系統設定，訂便當網站終於跑起來了！\n回傳測試數據：{"class":"資訊二甲","item":"炸雞腿便當","count":32,"total_ntd":3520}'
+            }
+        ];
+
+        var saasUploadCount = 0;
+
+        function selectSim(mode) {
+            seenSims[mode] = true;
+            updateProgress();
+
+            ['iaas', 'paas', 'saas'].forEach(function (m) {
+                var b = document.getElementById('simBtn-' + m);
+                b.className = 'sim-btn' + (m === mode ? ' active-' + m : '');
+            });
+
+            var stage = document.getElementById('simStage');
+
+            if (mode === 'iaas') {
+                iaasStepIdx = 0;
+                stage.innerHTML =
+                    '<div class="sim-topbar">' +
+                        '<span class="code-font" style="color:#93c5fd;">root@iaas-empty-vm:~# (AWS EC2 空虛擬機)</span>' +
+                        '<div style="display:flex; align-items:center; gap:10px;">' +
+                            '<span style="color:#fcd34d;">手動建置進度：</span>' +
+                            '<div class="progress-track"><div id="iaasBar" class="progress-fill" style="width:0%; background:#3b82f6;"></div></div>' +
+                            '<span id="iaasPct" style="color:#93c5fd;">0%</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="sim-body">' +
+                        '<div id="iaasLog" class="terminal code-font">' +
+                            '<div style="color:#94a3b8;"># 廠商只租給你第 ① 層空電腦硬體！</div>' +
+                            '<div style="color:#fcd34d;"># 請依序點擊下方按鈕 4 次，體驗網管人員一步步灌系統有多累...</div>' +
+                        '</div>' +
+                        '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">' +
+                            '<div id="iaasNextHint" style="font-weight:800; color:#e2e8f0;">下一步：' + iaasSteps[0].btnText + '</div>' +
+                            '<button id="iaasRunBtn" class="btn-action" style="background:var(--blue); color:#fff;" onclick="runIaasStep()">▶ ' + iaasSteps[0].btnText + '</button>' +
+                        '</div>' +
+                    '</div>';
+            } else if (mode === 'paas') {
+                stage.innerHTML =
+                    '<div class="sim-topbar" style="background:#3b0764;">' +
+                        '<span style="color:#f3e8ff;">🚀 PaaS 開發平台（Google App Engine / Heroku）</span>' +
+                        '<span style="color:#6ee7b7; font-size:0.84rem;">✅ ② Linux 系統與 ③ Python 環境廠商都裝好了！</span>' +
+                    '</div>' +
+                    '<div class="sim-body paas-grid">' +
+                        '<div>' +
+                            '<div style="font-weight:900; color:#fcd34d; margin-bottom:8px;">🟠 你只需寫第 ④ 層程式碼 (app.py) ＋ 放第 ⑤ 層資料：</div>' +
+                            '<pre class="code-box code-font">' +
+'<span class="code-comment"># 匯入廠商第 ③ 層環境已裝好的 Flask 套件</span>\n' +
+'from flask import Flask, jsonify\n' +
+'<span class="code-comment"># 建立我們第 ④ 層的班級訂便當應用程式</span>\n' +
+'app = Flask(__name__)\n\n' +
+'<span class="code-comment"># 準備第 ⑤ 層真實測試數據：資訊二甲訂便當</span>\n' +
+'order_data = {\n' +
+'    "class": "資訊二甲",      <span class="code-comment"># 班級名稱</span>\n' +
+'    "item": "炸雞腿便當",     <span class="code-comment"># 便當品項</span>\n' +
+'    "count": 32,             <span class="code-comment"># 訂購份數</span>\n' +
+'    "total_ntd": 3520,       <span class="code-comment"># 總計 NT$3,520</span>\n' +
+'    "status": "訂購成功"\n' +
+'}\n\n' +
+'<span class="code-comment"># 設定網址路由，回傳 JSON 測試結果</span>\n' +
+'@app.route("/order")\n' +
+'def get_order():\n' +
+'    return jsonify(order_data)</pre>' +
+                            '<button class="btn-action paas-glow" style="width:100%; background:linear-gradient(90deg,#9333ea,#c026d3); color:#fff;" onclick="deployPaas()">🚀 一鍵部署 Deploy（1 秒上線）</button>' +
+                        '</div>' +
+                        '<div id="paasResultBox" style="background:#111827; border:2px dashed rgba(168,85,247,0.5); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">' +
+                            '<div style="font-size:2.6rem; margin-bottom:8px;">⚡</div>' +
+                            '<div style="font-weight:900; font-size:1.1rem;">不用敲任何 Linux 安裝指令！</div>' +
+                            '<p style="color:var(--text-muted); font-size:0.9rem; margin-top:8px;">按下左邊的「🚀 一鍵部署 Deploy」，馬上看看 PaaS 如何在 1 秒內把網站跑起來並回傳 JSON！</p>' +
+                        '</div>' +
+                    '</div>';
+            } else if (mode === 'saas') {
+                saasUploadCount = 0;
+                stage.innerHTML =
+                    '<div class="sim-topbar" style="background:#064e3b;">' +
+                        '<span style="color:#d1fae5;">📂 Google Drive 雲端硬碟（①～④ 現成軟體已做好）</span>' +
+                        '<span style="color:#fcd34d; font-size:0.84rem;">0 行程式碼・只放第 ⑤ 層資料</span>' +
+                    '</div>' +
+                    '<div class="sim-body">' +
+                        '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:#111827; padding:14px 16px; border-radius:12px; border:1px solid #334155; margin-bottom:16px;">' +
+                            '<div style="font-weight:900;">📁 我的雲端硬碟 ▸ 資訊二甲_期末專題資料夾</div>' +
+                            '<button class="btn-action" style="background:var(--green); color:#090d16;" onclick="uploadSaasFile()">📤 上傳 期末專題報告.pptx (15 MB)</button>' +
+                        '</div>' +
+                        '<div id="saasFileList" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px;">' +
+                            '<div style="background:#111827; border:1px solid #334155; border-radius:12px; padding:14px;">' +
+                                '<div style="font-weight:900;">📊 班費收支表.xlsx</div>' +
+                                '<div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">第 ⑤ 層你的資料 • 1.8 MB</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>';
+            }
+        }
+
+        function runIaasStep() {
+            if (iaasStepIdx >= iaasSteps.length) {
+                selectSim('iaas');
+                return;
+            }
+            var cur = iaasSteps[iaasStepIdx];
+            var log = document.getElementById('iaasLog');
+            log.innerHTML += '<div class="fade-in" style="margin-top:8px; border-left:3px solid #3b82f6; padding-left:10px;">' +
+                '<div style="color:#ffffff; font-weight:700;">$ ' + cur.cmd + '</div>' +
+                '<div style="color:#34d399; white-space:pre-line;">' + cur.out + '</div>' +
+            '</div>';
+            log.scrollTop = log.scrollHeight;
+
+            iaasStepIdx++;
+            var pct = iaasStepIdx * 25;
+            document.getElementById('iaasBar').style.width = pct + '%';
+            document.getElementById('iaasPct').textContent = pct + '%';
+
+            var btn = document.getElementById('iaasRunBtn');
+            var hint = document.getElementById('iaasNextHint');
+            if (iaasStepIdx < iaasSteps.length) {
+                hint.textContent = '下一步：' + iaasSteps[iaasStepIdx].btnText;
+                btn.textContent = '▶ ' + iaasSteps[iaasStepIdx].btnText;
+            } else {
+                hint.textContent = '✅ 4 道苦工全部完成！切去旁邊的 PaaS 看看有多輕鬆！';
+                btn.textContent = '🔄 重新體驗 IaaS';
+            }
+        }
+
+        function deployPaas() {
+            var box = document.getElementById('paasResultBox');
+            box.style.border = '2px solid #10b981';
+            box.style.background = 'rgba(6, 78, 59, 0.35)';
+            box.style.alignItems = 'stretch';
+            box.style.textAlign = 'left';
+            box.innerHTML =
+                '<div class="fade-in">' +
+                    '<span class="badge" style="background:#10b981; color:#090d16;">✅ 1 秒部署上線成功！</span>' +
+                    '<div class="code-font" style="font-size:0.82rem; color:#fcd34d; margin-bottom:10px;">https://info2a-lunch.paas.app/order</div>' +
+                    '<pre class="code-box code-font" style="border-color:#10b981; color:#6ee7b7; margin-bottom:12px;">{\n' +
+'  "class": "資訊二甲",\n' +
+'  "item": "炸雞腿便當",\n' +
+'  "count": 32,\n' +
+'  "total_ntd": 3520,\n' +
+'  "status": "訂購成功"\n' +
+'}</pre>' +
+                    '<div style="background:#f59e0b; color:#090d16; padding:10px 12px; border-radius:10px; font-weight:900; font-size:0.88rem;">' +
+                        '⭐ 統測鐵律：看到「寫程式、開發平台、免管作業系統」就選 PaaS！' +
+                    '</div>' +
+                '</div>';
+        }
+
+        function uploadSaasFile() {
+            saasUploadCount++;
+            var list = document.getElementById('saasFileList');
+            var div = document.createElement('div');
+            div.className = 'fade-in';
+            div.style.cssText = 'background:rgba(6,78,59,0.5); border:2px solid #10b981; border-radius:12px; padding:14px;';
+            var suffix = saasUploadCount > 1 ? '_v' + saasUploadCount : '';
+            div.innerHTML =
+                '<div style="font-weight:900; color:#ffffff;">📽️ 期末專題報告' + suffix + '.pptx (15 MB)</div>' +
+                '<div style="font-size:0.82rem; color:#6ee7b7; font-weight:800; margin-top:4px;">✅ 已存入第 ⑤ 層資料區！完全不用寫半行程式！</div>';
+            list.insertBefore(div, list.firstChild);
+        }
+
+        // =========================================================
+        // 互動區三：6 張卡片分類小挑戰
+        // =========================================================
+        var sortCards = [
+            {
+                id: 's1', name: 'AWS EC2', ans: 'iaas',
+                desc: '租一台空白雲端主機，自己遠端灌 Linux 系統與防火牆。',
+                exp: '只租 ① 空電腦硬體，②～⑤ 全部自己裝，標準 IaaS！'
+            },
+            {
+                id: 's2', name: 'Google App Engine', ans: 'paas',
+                desc: '幫你裝好 Python/Java 開發環境，直接上傳程式碼架網站。',
+                exp: '廠商包辦 ①～③ 開發環境，你專心寫 ④ 程式碼，標準 PaaS！'
+            },
+            {
+                id: 's3', name: 'Google Drive', ans: 'saas',
+                desc: '打開網頁就能直接存期末專題報告，不能跑後端程式碼。',
+                exp: '①～④ 現成軟體都做好了，你只放 ⑤ 檔案資料，純 SaaS！'
+            },
+            {
+                id: 's4', name: 'Azure App Service', ans: 'paas',
+                desc: '免管作業系統，讓工程師把寫好的網頁程式一鍵部署上線。',
+                exp: '幫你準備好 ①～③ 寫程式環境，只管寫 ④ 程式，標準 PaaS！'
+            },
+            {
+                id: 's5', name: 'Canva', ans: 'saas',
+                desc: '打開瀏覽器登入帳號，直接拖拉範本設計海報與簡報。',
+                exp: '不用寫程式也不用管伺服器，現成設計軟體直接用，純 SaaS！'
+            },
+            {
+                id: 's6', name: 'Heroku', ans: 'paas',
+                desc: '專題網站程式寫完一鍵推上去就上線，不用自己管底層系統。',
+                exp: '提供 ①～③ 開發部署平台，讓你專心寫 ④ 程式，標準 PaaS！'
+            }
+        ];
+
+        function renderSortGame() {
+            var box = document.getElementById('sortCardsContainer');
+            var html = '';
+            for (var i = 0; i < sortCards.length; i++) {
+                var c = sortCards[i];
+                html +=
+                    '<div id="card-' + c.id + '" class="service-card">' +
+                        '<div>' +
+                            '<div style="font-size:1.12rem; font-weight:900; color:#ffffff; margin-bottom:6px;">' + c.name + '</div>' +
+                            '<p style="font-size:0.9rem; color:var(--text-sub);">' + c.desc + '</p>' +
+                        '</div>' +
+                        '<div>' +
+                            '<div class="card-btn-row">' +
+                                '<button class="mini-btn" onclick="checkSort(\'' + c.id + '\', \'iaas\')">IaaS</button>' +
+                                '<button class="mini-btn" onclick="checkSort(\'' + c.id + '\', \'paas\')">PaaS</button>' +
+                                '<button class="mini-btn" onclick="checkSort(\'' + c.id + '\', \'saas\')">SaaS</button>' +
+                            '</div>' +
+                            '<div id="fb-' + c.id + '" class="card-feedback"></div>' +
+                        '</div>' +
+                    '</div>';
+            }
+            box.innerHTML = html;
+        }
+
+        function checkSort(cardId, pick) {
+            var card = null;
+            for (var i = 0; i < sortCards.length; i++) {
+                if (sortCards[i].id === cardId) { card = sortCards[i]; break; }
+            }
+            var el = document.getElementById('card-' + cardId);
+            var fb = document.getElementById('fb-' + cardId);
+            fb.style.display = 'block';
+            fb.style.marginTop = '10px';
+
+            if (pick === card.ans) {
+                el.className = 'service-card correct fade-in';
+                fb.style.background = 'rgba(16, 185, 129, 0.25)';
+                fb.style.color = '#a7f3d0';
+                fb.innerHTML = '✅ 答對了！' + card.exp;
+                sortCorrectMap[cardId] = true;
+            } else {
+                el.className = 'service-card wrong fade-in';
+                fb.style.background = 'rgba(244, 63, 94, 0.25)';
+                fb.style.color = '#fecdd3';
+                fb.innerHTML = '❌ 再想一下喔！提示：' + card.exp;
+            }
+
+            document.getElementById('sortScore').textContent = Object.keys(sortCorrectMap).length;
+            updateProgress();
+        }
+
+        function resetSortGame() {
+            sortCorrectMap = {};
+            document.getElementById('sortScore').textContent = '0';
+            renderSortGame();
+            updateProgress();
+        }
+
+        // =========================================================
+        // 互動區四：統測 38% 答對率魔王題實戰區（3 題）
+        // =========================================================
+        var quizList = [
+            {
+                id: 'q1',
+                tag: '🔥 統測原題 • 全國僅 38% 答對率',
+                question: '1. 下列何者「沒有」提供雲端服務模式中的 PaaS (Platform as a Service) 資源？',
+                options: [
+                    '(A) Microsoft Azure',
+                    '(B) Oracle Cloud',
+                    '(C) Google Drive',
+                    '(D) Amazon Web Services'
+                ],
+                ansIdx: 2,
+                explain: '正解為 (C) Google Drive！💡 破解「雲端百貨公司 vs 單一現成軟體」陷阱：Azure、Oracle Cloud、AWS 都是整棟雲端百貨公司，IaaS 與 PaaS 通通有賣；但 Google Drive 只是 Google 做好 ①～④ 層的「單一現成存檔軟體（純 SaaS）」，你只能放第 ⑤ 層檔案，完全不能寫程式跑資料庫，所以沒有提供 PaaS！'
+            },
+            {
+                id: 'q2',
+                tag: '⭐ 高職專題必考情境',
+                question: '2. 小華想用 Python 寫一個班級訂便當網站，不想自己灌作業系統和裝資料庫，只想要一個寫好程式就能直接上傳跑起來的開發平台，應該租用哪種架構？',
+                options: [
+                    '(A) IaaS (基礎設施即服務)',
+                    '(B) PaaS (平台即服務)',
+                    '(C) SaaS (軟體即服務)',
+                    '(D) BIOS (基本輸入輸出系統)'
+                ],
+                ansIdx: 1,
+                explain: '正解為 (B) PaaS！只要題目出現「不想管作業系統與資料庫、提供寫程式與部署的開發平台（廠商裝好 ①～③ 層，自己寫 ④ 程式碼）」，百分之百秒選 PaaS！'
+            },
+            {
+                id: 'q3',
+                tag: '🖥️ 網管實務必考題',
+                question: '3. 某公司租用雲端機房的虛擬機器 (VM)，需要由公司網管人員自行安裝 Windows Server 作業系統與防毒軟體，這屬於哪種服務？',
+                options: [
+                    '(A) IaaS (基礎設施即服務)',
+                    '(B) PaaS (平台即服務)',
+                    '(C) SaaS (軟體即服務)',
+                    '(D) DaaS (資料即服務)'
+                ],
+                ansIdx: 0,
+                explain: '正解為 (A) IaaS！廠商只租給你第 ① 層「空電腦硬體（虛擬機器 VM）」，連第 ② 層 Windows Server 作業系統都要網管自己灌，這就是最標準的 IaaS！'
+            }
+        ];
+
+        function renderQuiz() {
+            var box = document.getElementById('quizContainer');
+            var html = '';
+            for (var i = 0; i < quizList.length; i++) {
+                var q = quizList[i];
+                var optHtml = '';
+                for (var j = 0; j < q.options.length; j++) {
+                    optHtml += '<button id="opt-' + q.id + '-' + j + '" class="quiz-opt" onclick="answerQuiz(\'' + q.id + '\', ' + j + ')">' + q.options[j] + '</button>';
+                }
+                html +=
+                    '<div class="quiz-card">' +
+                        '<span class="badge" style="background:#1e293b; color:#fcd34d; border:1px solid #475569;">' + q.tag + '</span>' +
+                        '<div class="quiz-q">' + q.question + '</div>' +
+                        '<div class="quiz-opts">' + optHtml + '</div>' +
+                        '<div id="exp-' + q.id + '" class="quiz-explain"></div>' +
+                    '</div>';
+            }
+            box.innerHTML = html;
+        }
+
+        function answerQuiz(qId, pickIdx) {
+            if (quizAnsweredMap[qId]) return;
+
+            var q = null;
+            for (var i = 0; i < quizList.length; i++) {
+                if (quizList[i].id === qId) { q = quizList[i]; break; }
+            }
+
+            quizAnsweredMap[qId] = true;
+
+            for (var j = 0; j < q.options.length; j++) {
+                var btn = document.getElementById('opt-' + qId + '-' + j);
+                btn.disabled = true;
+                if (j === q.ansIdx) {
+                    btn.className = 'quiz-opt is-right';
+                } else if (j === pickIdx && pickIdx !== q.ansIdx) {
+                    btn.className = 'quiz-opt is-wrong';
+                }
+            }
+
+            var exp = document.getElementById('exp-' + qId);
+            exp.style.display = 'block';
+            exp.className = 'quiz-explain fade-in';
+
+            if (pickIdx === q.ansIdx) {
+                quizCorrectMap[qId] = true;
+                exp.style.background = 'rgba(16, 185, 129, 0.2)';
+                exp.style.border = '1px solid #10b981';
+                exp.style.color = '#d1fae5';
+                exp.innerHTML = '🎉 <strong>答對了！</strong>' + q.explain;
+            } else {
+                exp.style.background = 'rgba(244, 63, 94, 0.2)';
+                exp.style.border = '1px solid #f43f5e';
+                exp.style.color = '#ffe4e6';
+                exp.innerHTML = '💡 <strong>沒關係，馬上搞懂：</strong>' + q.explain;
+            }
+
+            var score = Object.keys(quizCorrectMap).length;
+            document.getElementById('quizScore').textContent = score;
+            if (score === quizList.length) {
+                document.getElementById('perfectBanner').style.display = 'block';
+            }
+            updateProgress();
+        }
+
+        function resetQuiz() {
+            quizAnsweredMap = {};
+            quizCorrectMap = {};
+            document.getElementById('quizScore').textContent = '0';
+            document.getElementById('perfectBanner').style.display = 'none';
+            renderQuiz();
+            updateProgress();
+        }
+
+        // =========================================================
+        // 頁面載入完成後初始化所有互動區塊（預設選中 PaaS）
+        // =========================================================
+        window.onload = function () {
+            selectStack('paas');
+            selectSim('paas');
+            renderSortGame();
+            renderQuiz();
+            updateProgress();
+        };
+    </script>
+</body>
+</html>
