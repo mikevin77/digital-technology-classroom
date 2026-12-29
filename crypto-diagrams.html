@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>加密與數位簽章圖解｜毛毛桑的數位科技教室</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font:16px/1.65 system-ui,"Microsoft JhengHei",sans-serif;color:#172b45;background:#f0f4f9}
+main{max-width:1200px;margin:0 auto;padding:clamp(10px,2vw,24px);display:grid;gap:18px;background:#f0f4f9}
+header{padding:4px 4px 0}
+h1{font-size:clamp(23px,3.5vw,34px);margin:0;color:#16365c}
+header p{margin:3px 0 0;color:#526681}
+figure{margin:0;background:#fff;border:1px solid #dce5ef;border-radius:14px;overflow:hidden;box-shadow:0 3px 12px #16365c0b;padding:clamp(7px,1.4vw,16px)}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+figcaption h2{font-size:clamp(17px,2vw,22px);margin:0;color:#16365c}
+a{color:#1758b5;text-decoration:none}
+.open{font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.image-link{display:block;border-radius:8px;overflow:hidden}
+.image-link:focus-visible,.open:focus-visible{outline:3px solid #1758b5;outline-offset:3px}
+img{display:block;width:100%;height:auto;object-fit:contain;background:white}
+@media print{body,main{background:white}main{padding:0;gap:10px}figure{break-inside:avoid;box-shadow:none}.open,header p{display:none}}
+</style>
+</head>
+<body>
+<main data-lesson-root>
+<header><h1>加密與數位簽章圖解</h1><p>依序比較四種原理；點選圖片可另開原圖放大閱讀。</p></header>
+<figure><figcaption><h2>單一金鑰加密（對稱式加密）</h2><a class="open" href="assets/ch13-crypto/symmetric.webp" target="_blank" rel="noopener" aria-label="另開單一金鑰加密（對稱式加密）原圖">開啟原圖</a></figcaption><a class="image-link" href="assets/ch13-crypto/symmetric.webp" target="_blank" rel="noopener"><img src="assets/ch13-crypto/symmetric.webp" alt="單一金鑰加密（對稱式加密）教學流程圖" width="1672" height="941" fetchpriority="high"></a></figure>
+<figure><figcaption><h2>秘密通訊（非對稱式加密）</h2><a class="open" href="assets/ch13-crypto/confidential-communication.webp" target="_blank" rel="noopener" aria-label="另開秘密通訊（非對稱式加密）原圖">開啟原圖</a></figcaption><a class="image-link" href="assets/ch13-crypto/confidential-communication.webp" target="_blank" rel="noopener"><img src="assets/ch13-crypto/confidential-communication.webp" alt="秘密通訊（非對稱式加密）教學流程圖" width="1672" height="941" loading="lazy"></a></figure>
+<figure><figcaption><h2>數位簽章（非對稱式金鑰）</h2><a class="open" href="assets/ch13-crypto/digital-signature.webp" target="_blank" rel="noopener" aria-label="另開數位簽章（非對稱式金鑰）原圖">開啟原圖</a></figcaption><a class="image-link" href="assets/ch13-crypto/digital-signature.webp" target="_blank" rel="noopener"><img src="assets/ch13-crypto/digital-signature.webp" alt="數位簽章（非對稱式金鑰）教學流程圖" width="1656" height="950" loading="lazy"></a></figure>
+<figure><figcaption><h2>勒索軟體的非對稱式加密原理（簡化示意）</h2><a class="open" href="assets/ch13-crypto/ransomware.webp" target="_blank" rel="noopener" aria-label="另開勒索軟體的非對稱式加密原理（簡化示意）原圖">開啟原圖</a></figcaption><a class="image-link" href="assets/ch13-crypto/ransomware.webp" target="_blank" rel="noopener"><img src="assets/ch13-crypto/ransomware.webp" alt="勒索軟體的非對稱式加密原理（簡化示意）教學流程圖" width="1671" height="941" loading="lazy"></a></figure>
+</main>
+</body>
+</html>
+
