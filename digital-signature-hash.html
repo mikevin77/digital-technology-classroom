@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>數位簽章與雜湊函數 - 互動教學實驗室</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- 引入 Google Fonts: Noto Sans TC 確保繁體中文清晰美觀 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e5edff 50%, #f5f3ff 100%);
+            min-height: 100vh;
+        }
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        /* 動畫效果設定 */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5); }
+            50% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+        }
+        .step-active {
+            animation: pulseGlow 1.8s infinite;
+            border-color: #2563eb !important;
+            transform: scale(1.02);
+            z-index: 10;
+        }
+
+        @keyframes shakeBlender {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-6deg) scale(1.08); }
+            50% { transform: rotate(6deg) scale(1.08); }
+            75% { transform: rotate(-4deg) scale(1.05); }
+        }
+        .blender-spin {
+            animation: shakeBlender 0.45s ease-in-out;
+        }
+
+        @keyframes flowDash {
+            to { stroke-dashoffset: -20; }
+        }
+        .animated-dash {
+            stroke-dasharray: 8, 6;
+            animation: flowDash 0.8s linear infinite;
+        }
+
+        /* 隱藏未啟動頁籤 */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.35s ease-out;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 彩色數位指紋條 */
+        .fingerprint-bar {
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+    <!-- 頂部導覽標題區 (適合教室大螢幕投影) -->
+    <header class="bg-gradient-to-r from-indigo-700 via-blue-700 to-cyan-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2.5 rounded-2xl backdrop-blur-sm border border-white/30">
+                    <i class="fa-solid fa-file-signature text-2xl sm:text-3xl text-amber-300"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-400 text-indigo-950 text-xs font-black px-2.5 py-0.5 rounded-full tracking-wide">統測計概必考核心</span>
+                        <span class="text-cyan-200 text-xs sm:text-sm font-medium">資訊安全互動實驗室</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight mt-0.5">
+                        數位簽章 ✕ 雜湊函數 秒懂攻略
+                    </h1>
+                </div>
+            </div>
+
+            <!-- 四大關卡切換按鈕 -->
+            <nav class="flex flex-wrap justify-center gap-1.5 sm:gap-2 bg-indigo-950/40 p-1.5 rounded-2xl backdrop-blur-md w-full md:w-auto">
+                <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn bg-white text-indigo-800 font-bold px-3.5 py-2 rounded-xl text-sm sm:text-base shadow transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-blender"></i> 1. 雜湊果汁機
+                </button>
+                <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn text-white/90 hover:bg-white/15 font-bold px-3.5 py-2 rounded-xl text-sm sm:text-base transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-diagram-project"></i> 2. 數位簽章流程
+                </button>
+                <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn text-white/90 hover:bg-white/15 font-bold px-3.5 py-2 rounded-xl text-sm sm:text-base transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-scale-balanced"></i> 3. 兩張圖差在哪？
+                </button>
+                <button onclick="switchTab(4)" id="tab-btn-4" class="tab-btn text-white/90 hover:bg-white/15 font-bold px-3.5 py-2 rounded-xl text-sm sm:text-base transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt"></i> 4. 統測秒殺測驗
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-6">
+
+        <!-- ==========================================
+             第一關：認識雜湊果汁機（為什麼需要雜湊函數？）
+             ========================================== -->
+        <section id="tab-1" class="tab-panel active">
+            <!-- 觀念破冰橫幅 -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-l-8 border-cyan-500 mb-6 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-2">
+                    <div class="inline-flex items-center gap-2 text-cyan-700 font-bold bg-cyan-50 px-3 py-1 rounded-full text-sm">
+                        <i class="fa-solid fa-lightbulb"></i> 為什麼數位簽章要先學「雜湊函數 (Hash Function)」？
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+                        把雜湊函數想像成一台「單向魔法果汁機」！🍹
+                    </h2>
+                    <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                        不管你丟進去的是一顆草莓（3個字），還是一整車西瓜（100頁期末報告），這台果汁機打出來的<strong>「訊息摘要（數位指紋）」容量永遠固定一樣小</strong>！而且只要有人偷加一滴醬油（改一個字），打出來的顏色跟味道就會完全變調！
+                    </p>
+                </div>
+                <div class="shrink-0 bg-gradient-to-br from-cyan-500 to-blue-600 text-white p-5 rounded-2xl text-center w-full md:w-60 shadow-inner">
+                    <div class="text-4xl mb-2">📄 ➡️ 🍹 ➡️ 🧬</div>
+                    <div class="font-bold text-lg">明文 ➔ 雜湊 ➔ 訊息摘要</div>
+                    <div class="text-xs text-cyan-100 mt-1">替資料萃取出獨一無二的指紋</div>
+                </div>
+            </div>
+
+            <!-- 互動果汁機實驗台 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- 左側：丟入水果（明文輸入） -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-md border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-blue-100 text-blue-800 font-black px-3 py-1 rounded-xl text-sm">步驟 A：丟入原始資料（明文）</span>
+                            <span id="char-count-badge" class="text-sm font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">目前字數：0 字</span>
+                        </div>
+
+                        <!-- 快速測試範例按鈕 -->
+                        <p class="text-xs font-bold text-slate-500 mb-2">👇 點擊下方按鈕快速測試，或自己打字：</p>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <button onclick="setBlenderPreset('short')" class="bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-slate-700 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition">
+                                📝 短句（請假單）
+                            </button>
+                            <button onclick="setBlenderPreset('money')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition">
+                                💰 轉帳 1,000 元
+                            </button>
+                            <button onclick="setBlenderPreset('long')" class="bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition">
+                                📚 超長期末報告 (500字+)
+                            </button>
+                        </div>
+
+                        <textarea id="hash-input" rows="5" oninput="updateBlenderHash(true)"
+                            class="w-full rounded-2xl border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 p-4 text-base sm:text-lg font-medium text-slate-800 transition resize-none"
+                            placeholder="請在這裡輸入任何文字..."></textarea>
+                    </div>
+
+                    <!-- 一鍵測試「雪崩效應」按鈕 -->
+                    <div class="mt-4 bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div>
+                                <h4 class="font-black text-amber-900 text-sm sm:text-base flex items-center gap-1.5">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-amber-600"></i> 駭客偷改一字實驗！
+                                </h4>
+                                <p class="text-xs text-amber-800 mt-0.5">看看只把金額多加一個 0，指紋會變怎樣？</p>
+                            </div>
+                            <button onclick="triggerAvalancheDemo()" class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-black px-4 py-2.5 rounded-xl text-sm shadow transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-bolt"></i> 偷改 1 個字試試看
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 中間：魔法果汁機動畫區 -->
+                <div class="lg:col-span-2 flex flex-col items-center justify-center py-2">
+                    <div id="blender-icon-box" class="bg-gradient-to-b from-cyan-500 to-indigo-600 text-white w-28 h-28 rounded-3xl shadow-xl flex flex-col items-center justify-center border-4 border-white relative">
+                        <i class="fa-solid fa-blender text-4xl mb-1"></i>
+                        <span class="text-xs font-black tracking-wider">SHA-256</span>
+                        <span class="text-[11px] text-cyan-200">雜湊運算中</span>
+                    </div>
+                    <div class="mt-2 text-center">
+                        <span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-black px-3 py-1 rounded-full">
+                            單向不可逆 🔒
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 右側：產出訊息摘要（數位指紋） -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-md border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-indigo-100 text-indigo-800 font-black px-3 py-1 rounded-xl text-sm">步驟 B：產出「訊息摘要 (Message Digest)」</span>
+                            <span class="text-xs font-black text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">永遠固定 64 碼</span>
+                        </div>
+
+                        <!-- 彩色視覺化指紋條 -->
+                        <p class="text-xs font-bold text-slate-500 mb-1.5">🎨 視覺化數位指紋色塊（改一個字顏色就會大洗牌）：</p>
+                        <div id="hash-color-strip" class="grid grid-cols-12 gap-1.5 h-8 rounded-xl overflow-hidden p-1 bg-slate-100 mb-4">
+                            <!-- JS 動態填入 12 個色塊 -->
+                        </div>
+
+                        <!-- 前 12 碼放大觀察區 -->
+                        <div class="bg-slate-900 text-white rounded-2xl p-4 mb-3 relative overflow-hidden">
+                            <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                                <span>🔍 摘要前 12 碼放大觀察（方便肉眼比對）：</span>
+                                <button onclick="toggleFullHash()" id="toggle-hash-btn" class="text-cyan-400 hover:text-cyan-300 underline font-bold">
+                                    展開完整 64 碼
+                                </button>
+                            </div>
+                            <div id="hash-short-display" class="mono-font text-2xl sm:text-3xl font-bold text-cyan-300 tracking-wider break-all">
+                                ---
+                            </div>
+                            <div id="hash-full-display" class="hidden mono-font text-xs sm:text-sm text-slate-300 mt-3 pt-3 border-t border-slate-700 break-all leading-relaxed">
+                                ---
+                            </div>
+                        </div>
+
+                        <!-- 雪崩效應前後對照盒（點擊偷改一字時出現） -->
+                        <div id="avalanche-compare-box" class="hidden bg-rose-50 border-2 border-rose-200 rounded-2xl p-3.5 text-xs sm:text-sm space-y-1.5">
+                            <div class="font-black text-rose-800 flex items-center justify-between">
+                                <span>⚡ 雪崩效應抓包對照（只差一個字，指紋全變！）：</span>
+                                <span id="diff-percent-badge" class="bg-rose-600 text-white text-xs px-2 py-0.5 rounded-full">完全不同</span>
+                            </div>
+                            <div class="grid grid-cols-1 gap-1 pt-1">
+                                <div class="bg-white p-2 rounded-xl border border-rose-100 flex items-center justify-between gap-2">
+                                    <span class="text-slate-500 font-bold shrink-0">修改前 (1,000元)：</span>
+                                    <code id="prev-hash-code" class="mono-font font-bold text-slate-700">---</code>
+                                </div>
+                                <div class="bg-white p-2 rounded-xl border border-rose-300 flex items-center justify-between gap-2">
+                                    <span class="text-rose-600 font-bold shrink-0">修改後 (10,000元)：</span>
+                                    <code id="curr-hash-code" class="mono-font font-bold text-rose-600">---</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 老師補充小抄 -->
+                    <div class="mt-4 bg-indigo-50 rounded-2xl p-3.5 text-xs sm:text-sm text-indigo-900 font-medium flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-question text-indigo-600 text-lg mt-0.5"></i>
+                        <div>
+                            <strong>為什麼不直接拿整份檔案去蓋私鑰印章？</strong><br>
+                            因為「公私鑰（非對稱加密）」運算速度非常慢！如果直接加密 1GB 的影片會跑到天荒地老。先用雜湊濃縮成短短的<strong>「訊息摘要」</strong>再蓋章，瞬間就能完成！
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 雜湊函數三大特性卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border-t-4 border-blue-500">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="bg-blue-100 text-blue-700 w-10 h-10 rounded-xl flex items-center justify-center text-xl font-black">1</span>
+                        <h3 class="font-black text-lg text-slate-800">固定長度（濃縮精華）</h3>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        不管原本的明文是 3 個字還是 100 頁報告，經過同一個雜湊函數（如 SHA-256），算出來的<strong>訊息摘要長度永遠一模一樣</strong>。
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border-t-4 border-amber-500">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="bg-amber-100 text-amber-700 w-10 h-10 rounded-xl flex items-center justify-center text-xl font-black">2</span>
+                        <h3 class="font-black text-lg text-slate-800">雪崩效應（防範竄改）</h3>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        只要明文被偷改了一個字、甚至只多一個空白鍵，算出來的訊息摘要就會<strong>天差地遠</strong>，壞人絕對無法蒙混過關！
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border-t-4 border-emerald-500">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="bg-emerald-100 text-emerald-700 w-10 h-10 rounded-xl flex items-center justify-center text-xl font-black">3</span>
+                        <h3 class="font-black text-lg text-slate-800">單向不可逆（不能還原）</h3>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        就像<strong>綜合果汁打好後，沒辦法變回原本的蘋果跟香蕉</strong>一樣；拿到「訊息摘要」的人，無法反推回原本的明文內容。
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center">
+                <button onclick="switchTab(2)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-8 py-3.5 rounded-2xl shadow-lg text-base sm:text-lg transition inline-flex items-center gap-2">
+                    懂了！進入第二關：看「數位簽章」怎麼用它蓋章 <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             第二關：互動式數位簽章流程圖（完美對應課本圖 + 駭客實驗）
+             ========================================== -->
+        <section id="tab-2" class="tab-panel">
+            <!-- 頂部操作控制台 -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 mb-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- 情境選擇器 -->
+                    <div>
+                        <span class="text-xs font-black uppercase tracking-wider text-slate-400 block mb-1.5">🎭 課堂互動情境切換（先選情境，再按步驟觀察結果！）：</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="setSimScenario('normal')" id="scen-normal" class="scen-btn bg-emerald-600 text-white font-black px-4 py-2 rounded-xl text-sm shadow transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield-check"></i> 正常安全傳送
+                            </button>
+                            <button onclick="setSimScenario('tamper')" id="scen-tamper" class="scen-btn bg-slate-100 hover:bg-rose-100 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-user-ninja text-rose-600"></i> 情境A：駭客半路偷改金額
+                            </button>
+                            <button onclick="setSimScenario('impersonate')" id="scen-impersonate" class="scen-btn bg-slate-100 hover:bg-amber-100 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-masks-theater text-amber-600"></i> 情境B：壞人丙拿假私鑰冒充甲
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 步驟導覽按鈕 -->
+                    <div class="flex flex-wrap items-center gap-2 bg-slate-100 p-2 rounded-2xl">
+                        <button onclick="prevSimStep()" id="btn-prev-step" class="bg-white hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-sm shadow-sm transition disabled:opacity-40">
+                            <i class="fa-solid fa-chevron-left"></i> 上一步
+                        </button>
+                        <div class="px-3 py-1 text-center">
+                            <span class="text-xs font-bold text-slate-500 block">目前進度</span>
+                            <span id="sim-step-indicator" class="font-black text-indigo-700 text-base">Step 1 / 6</span>
+                        </div>
+                        <button onclick="nextSimStep()" id="btn-next-step" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-5 py-2 rounded-xl text-sm shadow transition flex items-center gap-1.5">
+                            下一步 <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <button onclick="toggleAutoPlay()" id="btn-autoplay" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold px-3.5 py-2 rounded-xl text-sm shadow transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-play"></i> 自動播放
+                        </button>
+                        <button onclick="resetSim()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-2 rounded-xl text-sm transition" title="重頭開始">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 當前步驟白話文解說橫幅 -->
+                <div id="step-narrative-box" class="mt-4 bg-gradient-to-r from-indigo-50 to-blue-50 border-l-4 border-indigo-600 p-4 rounded-2xl flex items-start gap-3">
+                    <div id="step-badge-num" class="bg-indigo-600 text-white font-black w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-base">1</div>
+                    <div>
+                        <h3 id="step-narrative-title" class="font-black text-indigo-950 text-base sm:text-lg">準備傳送明文</h3>
+                        <p id="step-narrative-desc" class="text-slate-700 text-sm sm:text-base mt-0.5">傳送方（甲）寫好了一份借據明文。你可以直接在左邊框框修改明文內容喔！</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 課本經典雙欄對照互動流程圖 (左：傳送方甲 | 中：網路傳送 | 右：接收方乙) -->
+            <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-stretch">
+
+                <!-- 【左欄：傳送方（甲）】 -->
+                <div class="lg:col-span-4 bg-white rounded-3xl p-5 shadow-md border-2 border-blue-200 flex flex-col justify-between relative">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-black text-lg shadow">甲</div>
+                            <div>
+                                <h3 class="font-black text-lg text-blue-950">傳送方（甲）</h3>
+                                <span class="text-xs text-slate-500 font-bold">負責：濃縮摘要 ＋ 私鑰蓋章</span>
+                            </div>
+                        </div>
+                        <span class="bg-blue-50 text-blue-700 text-xs font-black px-2.5 py-1 rounded-full border border-blue-200">
+                            🔑 擁有：甲的私鑰
+                        </span>
+                    </div>
+
+                    <!-- 節點 1：甲的明文 -->
+                    <div id="node-sender-plain" class="sim-node border-2 border-slate-300 bg-slate-50 rounded-2xl p-3.5 transition-all duration-300">
+                        <div class="flex items-center justify-between text-xs font-black text-slate-500 mb-1">
+                            <span>📄 1. 明文（原始資料）</span>
+                            <span class="text-blue-600">可自由編輯 ✏️</span>
+                        </div>
+                        <input id="sim-plain-input" type="text" value="甲欠乙 500 元，下週五歸還" oninput="onSimPlaintextChange()"
+                            class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 text-sm sm:text-base focus:outline-none focus:border-blue-500">
+                    </div>
+
+                    <!-- 箭頭：雜湊函數 -->
+                    <div class="flex flex-col items-center my-2">
+                        <div class="h-4 w-0.5 bg-slate-300"></div>
+                        <div id="arrow-sender-hash" class="bg-cyan-100 text-cyan-900 border border-cyan-300 px-3 py-1 rounded-full text-xs font-black flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-blender"></i> 雜湊函數 (SHA-256)
+                        </div>
+                        <div class="text-slate-400 text-xs leading-none mt-0.5">▼</div>
+                    </div>
+
+                    <!-- 節點 2：甲算出的訊息摘要 -->
+                    <div id="node-sender-digest" class="sim-node border-2 border-slate-200 bg-slate-50 rounded-2xl p-3.5 opacity-50 transition-all duration-300">
+                        <div class="flex items-center justify-between text-xs font-black text-slate-500 mb-1">
+                            <span>🧬 2. 訊息摘要（數位指紋）</span>
+                            <span class="bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded text-[11px]">濃縮精華</span>
+                        </div>
+                        <div id="sim-sender-digest-val" class="mono-font font-bold text-cyan-800 bg-cyan-50 border border-cyan-200 rounded-xl px-3 py-2 text-sm tracking-wider">
+                            等待雜湊運算...
+                        </div>
+                    </div>
+
+                    <!-- 箭頭：甲的私鑰加密 -->
+                    <div class="flex flex-col items-center my-2">
+                        <div class="h-4 w-0.5 bg-slate-300"></div>
+                        <div id="arrow-sender-sign" class="bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded-full text-xs font-black flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-key"></i> 加密（<span id="signer-key-label" class="text-blue-700 underline">甲的私鑰</span>）
+                        </div>
+                        <div class="text-slate-400 text-xs leading-none mt-0.5">▼</div>
+                    </div>
+
+                    <!-- 節點 3：產生的數位簽章 -->
+                    <div id="node-sender-sig" class="sim-node border-2 border-slate-200 bg-slate-50 rounded-2xl p-3.5 opacity-50 transition-all duration-300">
+                        <div class="flex items-center justify-between text-xs font-black text-slate-500 mb-1">
+                            <span>🔏 3. 數位簽章（防偽印章）</span>
+                            <span id="sig-seal-badge" class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[11px]">私鑰鎖定</span>
+                        </div>
+                        <div id="sim-sender-sig-val" class="mono-font font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs sm:text-sm break-all">
+                            等待私鑰蓋章...
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5 font-medium">
+                            💡 觀念釐清：私鑰是鎖在「訊息摘要」上變成簽章，上面的「明文」本身沒有被藏起來喔！
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 【中欄：Internet 網路傳送與駭客實驗區】 -->
+                <div class="lg:col-span-3 flex flex-col justify-between gap-4 py-2">
+                    <!-- 上方傳送通道：傳送明文 -->
+                    <div id="net-channel-top" class="bg-white/90 rounded-3xl p-4 shadow border-2 border-dashed border-sky-300 flex flex-col items-center text-center transition-all">
+                        <span class="text-xs font-black text-sky-700 bg-sky-100 px-3 py-1 rounded-full mb-2">
+                            🌐 網路傳送 (1)：明文
+                        </span>
+                        <div class="w-full flex items-center justify-center gap-2 my-1 text-sky-500">
+                            <span class="text-xs font-bold text-slate-400">甲</span>
+                            <div class="flex-1 border-t-2 border-dashed border-sky-400"></div>
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <div class="flex-1 border-t-2 border-dashed border-sky-400"></div>
+                            <span class="text-xs font-bold text-slate-400">乙</span>
+                        </div>
+                        <div id="net-plain-status" class="text-xs font-bold text-slate-600 bg-slate-100 w-full py-2 px-2.5 rounded-xl mt-1">
+                            等待傳送...
+                        </div>
+                    </div>
+
+                    <!-- 中間：Internet 狀態顯示卡 / 駭客干預開關 -->
+                    <div id="hacker-zone-card" class="bg-slate-900 text-white rounded-3xl p-4 shadow-lg text-center space-y-2 border-2 border-slate-700">
+                        <div class="inline-flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full bg-slate-800 text-cyan-300">
+                            <i class="fa-solid fa-globe"></i> Internet 公開網路環境
+                        </div>
+                        <div id="hacker-status-icon" class="text-3xl">🛡️</div>
+                        <h4 id="hacker-status-title" class="font-black text-sm sm:text-base text-emerald-400">目前狀態：正常傳送</h4>
+                        <p id="hacker-status-desc" class="text-xs text-slate-300 leading-relaxed">
+                            資料在網路上原封不動傳給乙。你也可以點上方按鈕切換成「駭客偷改」看看乙怎麼抓包！
+                        </p>
+                    </div>
+
+                    <!-- 下方傳送通道：傳送數位簽章 -->
+                    <div id="net-channel-bottom" class="bg-white/90 rounded-3xl p-4 shadow border-2 border-dashed border-amber-300 flex flex-col items-center text-center transition-all">
+                        <span class="text-xs font-black text-amber-800 bg-amber-100 px-3 py-1 rounded-full mb-2">
+                            🌐 網路傳送 (2)：數位簽章
+                        </span>
+                        <div class="w-full flex items-center justify-center gap-2 my-1 text-amber-500">
+                            <span class="text-xs font-bold text-slate-400">甲</span>
+                            <div class="flex-1 border-t-2 border-dashed border-amber-400"></div>
+                            <i class="fa-solid fa-stamp"></i>
+                            <div class="flex-1 border-t-2 border-dashed border-amber-400"></div>
+                            <span class="text-xs font-bold text-slate-400">乙</span>
+                        </div>
+                        <div id="net-sig-status" class="text-xs font-bold text-slate-600 bg-slate-100 w-full py-2 px-2.5 rounded-xl mt-1">
+                            等待連同明文一起傳送...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 【右欄：接收方（乙）】 -->
+                <div class="lg:col-span-4 bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-200 flex flex-col justify-between relative">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black text-lg shadow">乙</div>
+                            <div>
+                                <h3 class="font-black text-lg text-emerald-950">接收方（乙）</h3>
+                                <span class="text-xs text-slate-500 font-bold">負責：雙路計算 ＋ 比對摘要</span>
+                            </div>
+                        </div>
+                        <span class="bg-emerald-50 text-emerald-800 text-xs font-black px-2.5 py-1 rounded-full border border-emerald-200">
+                            🔓 拿公開的：甲的公鑰
+                        </span>
+                    </div>
+
+                    <!-- 上路：乙收到的明文 -->
+                    <div id="node-recv-plain" class="sim-node border-2 border-slate-200 bg-slate-50 rounded-2xl p-3 opacity-50 transition-all duration-300">
+                        <div class="flex items-center justify-between text-xs font-black text-slate-500 mb-1">
+                            <span>📩 乙收到的明文</span>
+                            <span id="recv-plain-tag" class="text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-600">待接收</span>
+                        </div>
+                        <div id="sim-recv-plain-val" class="font-bold text-slate-800 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-sm">
+                            尚未收到明文...
+                        </div>
+                    </div>
+
+                    <!-- 上路箭頭：同一雜湊函數 -->
+                    <div class="flex flex-col items-center my-1.5">
+                        <div class="bg-cyan-100 text-cyan-900 border border-cyan-300 px-3 py-0.5 rounded-full text-xs font-black">
+                            ▼ 同一台雜湊函數 (SHA-256)
+                        </div>
+                    </div>
+
+                    <!-- 上路產出：新訊息摘要 -->
+                    <div id="node-recv-digest-top" class="sim-node border-2 border-slate-200 bg-slate-50 rounded-2xl p-3 opacity-50 transition-all duration-300">
+                        <div class="text-xs font-black text-slate-500 mb-1">🧬 乙自己重算的「訊息摘要 A」</div>
+                        <div id="sim-recv-digest-top-val" class="mono-font font-bold text-cyan-800 bg-cyan-50 border border-cyan-200 rounded-xl px-3 py-1.5 text-sm">
+                            ---
+                        </div>
+                    </div>
+
+                    <!-- 核心：終極比對區 (夾在兩個訊息摘要正中間，完全還原課本圖！) -->
+                    <div id="node-compare-center" class="my-2.5 rounded-2xl p-3 border-2 border-dashed border-slate-300 bg-slate-50 text-center transition-all duration-300">
+                        <div id="compare-result-badge" class="font-black text-sm text-slate-500 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrows-up-down"></i> 比對上下兩個訊息摘要是否一致？
+                        </div>
+                    </div>
+
+                    <!-- 下路產出：公鑰解密還原出的原訊息摘要 -->
+                    <div id="node-recv-digest-bottom" class="sim-node border-2 border-slate-200 bg-slate-50 rounded-2xl p-3 opacity-50 transition-all duration-300">
+                        <div class="text-xs font-black text-slate-500 mb-1">🧬 用甲的公鑰解開的「原訊息摘要 B」</div>
+                        <div id="sim-recv-digest-bottom-val" class="mono-font font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-1.5 text-sm">
+                            ---
+                        </div>
+                    </div>
+
+                    <!-- 下路箭頭：甲的公鑰解密 (往上看，完全對照課本圖箭頭方向！) -->
+                    <div class="flex flex-col items-center my-1.5">
+                        <div class="bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-0.5 rounded-full text-xs font-black">
+                            ▲ 解密（使用 <span class="text-blue-700 underline">甲的公鑰</span>）
+                        </div>
+                    </div>
+
+                    <!-- 下路：乙收到的數位簽章 -->
+                    <div id="node-recv-sig" class="sim-node border-2 border-slate-200 bg-slate-50 rounded-2xl p-3 opacity-50 transition-all duration-300">
+                        <div class="text-xs font-black text-slate-500 mb-1">🔏 乙收到的數位簽章</div>
+                        <div id="sim-recv-sig-val" class="mono-font font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 text-xs truncate">
+                            尚未收到數位簽章...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 6 驗證完成後點亮的「統測必考三大安全要件徽章」 -->
+            <div id="security-pillars-box" class="mt-6 bg-white rounded-3xl p-6 shadow-md border-2 border-slate-200 transition-all">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h3 class="font-black text-lg sm:text-xl text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-award text-amber-500 text-2xl"></i> 數位簽章達成的「三大安全要件」（統測必背！）
+                    </h3>
+                    <span id="pillars-status-hint" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                        完成 Step 6 比對後將自動驗證點亮
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div id="pillar-integrity" class="rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 transition-all">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-black text-base text-slate-800">1. 資料完整性 (Integrity)</span>
+                            <i id="icon-pillar-1" class="fa-solid fa-circle-minus text-slate-400 text-xl"></i>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600">
+                            靠<strong>「雜湊函數比對訊息摘要」</strong>達成！只要半路被改一個字，兩個摘要就會對不起來，確保資料完整沒被偷改。
+                        </p>
+                    </div>
+                    <div id="pillar-auth" class="rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 transition-all">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-black text-base text-slate-800">2. 身分驗證 (Authentication)</span>
+                            <i id="icon-pillar-2" class="fa-solid fa-circle-minus text-slate-400 text-xl"></i>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600">
+                            靠<strong>「甲的公鑰成功解開簽章」</strong>達成！因為全世界只有甲有甲的私鑰，甲的公鑰能解開，代表真的是甲本人傳的！
+                        </p>
+                    </div>
+                    <div id="pillar-nonrep" class="rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 transition-all">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-black text-base text-slate-800">3. 不可否認性 (Non-repudiation)</span>
+                            <i id="icon-pillar-3" class="fa-solid fa-circle-minus text-slate-400 text-xl"></i>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600">
+                            甲事後<strong>絕對賴不掉</strong>！因為私鑰只有甲自己保管，別人偷蓋不出來，就像蓋了具有法律效力的專屬印鑑一樣。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             第三關：課本兩張圖差在哪？（觀念救星對照表）
+             ========================================== -->
+        <section id="tab-3" class="tab-panel space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border-l-8 border-indigo-600">
+                <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-3 py-1 rounded-full">解開講義與課本的疑惑</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mt-2">
+                    為什麼有的圖「沒畫雜湊函數」，有的圖卻「畫得這麼複雜」？
+                </h2>
+                <p class="text-slate-600 mt-2 text-base sm:text-lg">
+                    其實兩張圖講的是同一件事！一張是先讓你背熟鑰匙口訣的<strong>「概念簡化版」</strong>，另一張則是真實電腦運作與統測最常考的<strong>「完整標準版」</strong>。我們直接放一起比一比就瞬間通了！
+                </p>
+            </div>
+
+            <!-- 雙圖視覺化對照卡 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 簡化版卡片 -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-slate-200 text-slate-800 font-black px-3.5 py-1 rounded-xl text-sm">圖二：概念簡化版（入門記憶用）</span>
+                            <span class="text-xs font-bold text-amber-600"><i class="fa-solid fa-triangle-exclamation"></i> 省略了雜湊步驟</span>
+                        </div>
+                        <!-- 簡化版迷你示意圖 -->
+                        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 text-center my-3">
+                            <div class="flex items-center justify-around gap-2 text-sm font-black">
+                                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+                                    📄 傳送檔案
+                                </div>
+                                <div class="text-blue-600 flex flex-col items-center">
+                                    <span class="bg-blue-600 text-white text-xs px-2.5 py-1 rounded-lg mb-1">甲的私鑰加密</span>
+                                    <span>➔ ☁️ ➔</span>
+                                </div>
+                                <div class="text-emerald-700 flex flex-col items-center">
+                                    <span class="bg-emerald-100 border border-emerald-400 text-emerald-800 text-xs px-2.5 py-1 rounded-lg mb-1">甲的公鑰解密</span>
+                                    <span>➔</span>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+                                    📄 接收驗證
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="space-y-2 text-sm sm:text-base text-slate-700 mt-4">
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
+                                <span><strong>優點：</strong>一眼就能記住<strong>「傳送方用私鑰簽名、接收方用公鑰驗證」</strong>的大原則，不會被太多名詞嚇到。</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-xmark text-rose-500 mt-1"></i>
+                                <span><strong>缺點（現實行不通）：</strong>如果整份檔案有 500MB，直接拿私鑰加密整份檔案會<strong>慢到電腦當機</strong>！</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 完整版卡片 -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-indigo-500 flex flex-col justify-between relative">
+                    <div class="absolute -top-3 right-6 bg-indigo-600 text-white text-xs font-black px-3 py-1 rounded-full shadow">
+                        ⭐ 統測標準必考版
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-indigo-100 text-indigo-900 font-black px-3.5 py-1 rounded-xl text-sm">圖一：完整標準版（含雜湊函數）</span>
+                            <span class="text-xs font-bold text-emerald-600"><i class="fa-solid fa-bolt"></i> 快又安全！</span>
+                        </div>
+                        <!-- 完整版迷你示意圖 -->
+                        <div class="bg-indigo-50/60 rounded-2xl p-5 border border-indigo-200 text-center my-3">
+                            <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs sm:text-sm font-black">
+                                <span class="bg-white px-2.5 py-1.5 rounded-lg border">📄 明文</span>
+                                <span>➔</span>
+                                <span class="bg-cyan-100 text-cyan-900 px-2.5 py-1.5 rounded-lg border border-cyan-300">🍹 雜湊</span>
+                                <span>➔</span>
+                                <span class="bg-white px-2.5 py-1.5 rounded-lg border">🧬 摘要</span>
+                                <span>➔</span>
+                                <span class="bg-amber-100 text-amber-900 px-2.5 py-1.5 rounded-lg border border-amber-300">🔑 甲私鑰</span>
+                                <span>➔</span>
+                                <span class="bg-indigo-600 text-white px-2.5 py-1.5 rounded-lg">🔏 數位簽章</span>
+                            </div>
+                        </div>
+                        <ul class="space-y-2 text-sm sm:text-base text-slate-700 mt-4">
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-star text-amber-500 mt-1"></i>
+                                <span><strong>關鍵升級：</strong>先用<strong>「雜湊函數」</strong>把大檔案濃縮成短短的<strong>「訊息摘要」</strong>，私鑰只要對這小段摘要蓋章就好，速度提升千倍！</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-star text-amber-500 mt-1"></i>
+                                <span><strong>考試陷阱提醒：</strong>數位簽章<strong>沒有加密明文</strong>（明文是直接傳過去的），所以數位簽章<strong>不具備「機密性（防偷看）」</strong>喔！</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 超級比一比表格：數位簽章 vs 資料加密（高職生最常考混的雙胞胎！） -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <span class="bg-rose-100 text-rose-800 text-xs font-black px-3 py-1 rounded-full">終極防呆表格</span>
+                        <h3 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">
+                            高職生最常搞混：「數位簽章」vs「非對稱資料加密」用誰的鑰匙？
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse rounded-2xl overflow-hidden text-sm sm:text-base">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-4 font-black">比較項目（甲傳資料給乙）</th>
+                                <th class="p-4 font-black bg-indigo-700">🔏 數位簽章（課本這張圖！）</th>
+                                <th class="p-4 font-black bg-teal-700">🔒 資料加密（傳送機密情書）</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 font-medium">
+                            <tr class="bg-white hover:bg-slate-50">
+                                <td class="p-4 font-black text-slate-700">主要目的</td>
+                                <td class="p-4 text-indigo-900 font-bold">證明「真的是甲傳的」＋「沒被偷改」<br><span class="text-xs text-indigo-600">（完整性、身分驗證、不可否認）</span></td>
+                                <td class="p-4 text-teal-900 font-bold">保護秘密「不讓駭客偷看內容」<br><span class="text-xs text-teal-600">（資料機密性 Confidentiality）</span></td>
+                            </tr>
+                            <tr class="bg-slate-50/70 hover:bg-slate-50">
+                                <td class="p-4 font-black text-slate-700">第一步：傳送方（甲）用哪把鑰匙？</td>
+                                <td class="p-4"><span class="bg-amber-100 text-amber-900 font-black px-3 py-1 rounded-lg border border-amber-300">甲自己的「私鑰」</span> 蓋章在摘要上</td>
+                                <td class="p-4"><span class="bg-teal-100 text-teal-900 font-black px-3 py-1 rounded-lg border border-teal-300">接收方乙的「公鑰」</span> 鎖住明文</td>
+                            </tr>
+                            <tr class="bg-white hover:bg-slate-50">
+                                <td class="p-4 font-black text-slate-700">第二步：接收方（乙）用哪把鑰匙？</td>
+                                <td class="p-4"><span class="bg-blue-100 text-blue-900 font-black px-3 py-1 rounded-lg border border-blue-300">甲公開的「公鑰」</span> 解開簽章來比對</td>
+                                <td class="p-4"><span class="bg-emerald-100 text-emerald-900 font-black px-3 py-1 rounded-lg border border-emerald-300">乙自己的「私鑰」</span> 打開保險箱看信</td>
+                            </tr>
+                            <tr class="bg-amber-50/60">
+                                <td class="p-4 font-black text-slate-700">💡 秒記生活口訣</td>
+                                <td class="p-4 font-black text-indigo-800">「蓋章看自己」：只有甲有甲的印章（甲私➔甲公）</td>
+                                <td class="p-4 font-black text-teal-800">「寄信鎖對方」：只有乙能開乙的信箱（乙公➔乙私）</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             第四關：高職統測秒殺隨堂測驗（4題精選互動搶答）
+             ========================================== -->
+        <section id="tab-4" class="tab-panel">
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <span class="bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full">四技二專統測・數位科技概論實戰</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">🏆 統測秒殺隨堂挑戰賽</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-0.5">點擊選項立即對答案，看看剛剛的實驗有沒有全部吸收進去！</p>
+                </div>
+                <div class="bg-indigo-50 border-2 border-indigo-200 px-6 py-3 rounded-2xl text-center shrink-0">
+                    <span class="text-xs font-black text-indigo-600 block">目前得分</span>
+                    <span id="quiz-score-display" class="text-3xl font-black text-indigo-900">0 / 100</span>
+                </div>
+            </div>
+
+            <!-- 題目容器 -->
+            <div id="quiz-container" class="space-y-5">
+                <!-- 由 JS 動態渲染 4 題 -->
+            </div>
+
+            <div class="mt-6 text-center">
+                <button onclick="renderQuiz()" class="bg-slate-800 hover:bg-slate-900 text-white font-black px-6 py-3 rounded-2xl shadow transition inline-flex items-center gap-2">
+                    <i class="fa-solid fa-rotate"></i> 重新挑戰一次
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾溫暖提示 -->
+    <footer class="max-w-7xl mx-auto px-6 mt-12 text-center text-xs sm:text-sm text-slate-500">
+        <p class="font-medium">數位簽章與雜湊函數互動教學實驗室 ｜ 專為高職商管群與資處科課堂設計 ✨</p>
+    </footer>
+
+    <!-- ==========================================
+         JavaScript 核心邏輯（含純 JS UTF-8 SHA-256 實作）
+         ========================================== -->
+    <script>
+        /* -----------------------------------------------------------
+           1. 純前端可靠版 SHA-256 (支援中文 UTF-8，不依賴 HTTPS crypto.subtle)
+           ----------------------------------------------------------- */
+        function sha256(asciiStr) {
+            // 先將字串轉為 UTF-8 byte 陣列，確保中文字元雜湊完全正確
+            const utf8Bytes = new TextEncoder().encode(asciiStr);
+            
+            const K = [
+                0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+                0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+                0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+                0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+                0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+                0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+                0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+                0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+            ];
+
+            let H = [
+                0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+                0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+            ];
+
+            const bitLen = utf8Bytes.length * 8;
+            // 計算 Padding 後的長度 (512 bits = 64 bytes 的倍數)
+            const totalBytes = Math.ceil((utf8Bytes.length + 9) / 64) * 64;
+            const padded = new Uint8Array(totalBytes);
+            padded.set(utf8Bytes);
+            padded[utf8Bytes.length] = 0x80;
+
+            const view = new DataView(padded.buffer);
+            view.setUint32(totalBytes - 8, Math.floor(bitLen / 0x100000000), false);
+            view.setUint32(totalBytes - 4, bitLen >>> 0, false);
+
+            const rrot = (x, n) => (x >>> n) | (x << (32 - n));
+
+            for (let offset = 0; offset < totalBytes; offset += 64) {
+                const W = new Uint32Array(64);
+                for (let i = 0; i < 16; i++) {
+                    W[i] = view.getUint32(offset + i * 4, false);
+                }
+                for (let i = 16; i < 64; i++) {
+                    const s0 = rrot(W[i - 15], 7) ^ rrot(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+                    const s1 = rrot(W[i - 2], 17) ^ rrot(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+                    W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+                }
+
+                let [a, b, c, d, e, f, g, h] = H;
+
+                for (let i = 0; i < 64; i++) {
+                    const S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
+                    const ch = (e & f) ^ ((~e) & g);
+                    const temp1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+                    const S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
+                    const maj = (a & b) ^ (a & c) ^ (b & c);
+                    const temp2 = (S0 + maj) >>> 0;
+
+                    h = g;
+                    g = f;
+                    f = e;
+                    e = (d + temp1) >>> 0;
+                    d = c;
+                    c = b;
+                    b = a;
+                    a = (temp1 + temp2) >>> 0;
+                }
+
+                H[0] = (H[0] + a) >>> 0;
+                H[1] = (H[1] + b) >>> 0;
+                H[2] = (H[2] + c) >>> 0;
+                H[3] = (H[3] + d) >>> 0;
+                H[4] = (H[4] + e) >>> 0;
+                H[5] = (H[5] + f) >>> 0;
+                H[6] = (H[6] + g) >>> 0;
+                H[7] = (H[7] + h) >>> 0;
+            }
+
+            return H.map(v => v.toString(16).padStart(8, '0')).join('').toUpperCase();
+        }
+
+        /* -----------------------------------------------------------
+           2. 頁籤切換控制
+           ----------------------------------------------------------- */
+        function switchTab(tabIndex) {
+            // 停止自動播放
+            stopAutoPlay();
+
+            document.querySelectorAll('.tab-panel').forEach((panel, idx) => {
+                panel.classList.toggle('active', idx + 1 === tabIndex);
+            });
+
+            document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+                if (idx + 1 === tabIndex) {
+                    btn.className = "tab-btn bg-white text-indigo-800 font-bold px-3.5 py-2 rounded-xl text-sm sm:text-base shadow transition-all flex items-center gap-1.5";
+                } else {
+                    btn.className = "tab-btn text-white/90 hover:bg-white/15 font-bold px-3.5 py-2 rounded-xl text-sm sm:text-base transition-all flex items-center gap-1.5";
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* -----------------------------------------------------------
+           3. 第一關：雜湊果汁機互動邏輯
+           ----------------------------------------------------------- */
+        let showFullHashFlag = false;
+
+        const BLENDER_PRESETS = {
+            short: "請假單：資處科王小明事假一天",
+            money: "轉帳通知：甲匯款給乙 1,000 元整",
+            long: "【高職商管群期末專題報告】隨著電子商務與行動支付的普及，我們每天在網路上傳送大量的訂單、轉帳紀錄與電子合約。如果沒有資訊安全技術的保護，駭客很容易在半路攔截並竄改金額，或是假冒別人的名義亂下訂單。因此，現代網路交易結合了「雜湊函數」與「非對稱金鑰技術」打造出「數位簽章」。不管這份期末報告寫了五百字還是五萬字，只要丟進 SHA-256 雜湊果汁機裡面，打出來的訊息摘要永遠都只有固定 64 個十六進位字元！這不僅大幅加快了蓋章簽名的運算速度，只要有人偷偷改掉報告裡的一個標點符號，算出來的數位指紋就會完全變調，馬上被抓包！（共計超過兩百五十字長文測試，你看右邊摘要長度是不是一模一樣！）"
+        };
+
+        function setBlenderPreset(type) {
+            document.getElementById('avalanche-compare-box').classList.add('hidden');
+            const inputEl = document.getElementById('hash-input');
+            inputEl.value = BLENDER_PRESETS[type];
+            updateBlenderHash(true);
+        }
+
+        function updateBlenderHash(animateBlender = false) {
+            const text = document.getElementById('hash-input').value;
+            document.getElementById('char-count-badge').textContent = `目前字數：${text.length} 字`;
+
+            const fullHash = sha256(text);
+            const shortHash = fullHash.substring(0, 12);
+
+            // 顯示前 12 碼 (每4碼空一格方便高職生閱讀)
+            const formattedShort = `${shortHash.slice(0,4)}-${shortHash.slice(4,8)}-${shortHash.slice(8,12)}`;
+            document.getElementById('hash-short-display').textContent = formattedShort;
+            document.getElementById('hash-full-display').textContent = `完整 64 碼：${fullHash}`;
+
+            // 更新 12 格彩色視覺指紋條
+            const strip = document.getElementById('hash-color-strip');
+            strip.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                const hexColor = '#' + fullHash.substring(i * 5, i * 5 + 6);
+                const bar = document.createElement('div');
+                bar.className = 'fingerprint-bar rounded-lg h-full shadow-inner';
+                bar.style.backgroundColor = hexColor;
+                strip.appendChild(bar);
+            }
+
+            // 果汁機震動動畫
+            if (animateBlender) {
+                const box = document.getElementById('blender-icon-box');
+                box.classList.remove('blender-spin');
+                void box.offsetWidth; // trigger reflow
+                box.classList.add('blender-spin');
+            }
+        }
+
+        function toggleFullHash() {
+            showFullHashFlag = !showFullHashFlag;
+            const fullEl = document.getElementById('hash-full-display');
+            const btn = document.getElementById('toggle-hash-btn');
+            if (showFullHashFlag) {
+                fullEl.classList.remove('hidden');
+                btn.textContent = '收合完整 64 碼';
+            } else {
+                fullEl.classList.add('hidden');
+                btn.textContent = '展開完整 64 碼';
+            }
+        }
+
+        let avalancheToggle = false;
+        function triggerAvalancheDemo() {
+            const beforeText = "轉帳通知：甲匯款給乙 1,000 元整";
+            const afterText  = "轉帳通知：甲匯款給乙 10,000 元整";
+
+            const hashBefore = sha256(beforeText).substring(0, 12);
+            const hashAfter  = sha256(afterText).substring(0, 12);
+
+            avalancheToggle = !avalancheToggle;
+            const inputEl = document.getElementById('hash-input');
+            inputEl.value = avalancheToggle ? afterText : beforeText;
+            updateBlenderHash(true);
+
+            // 顯示前後對照框
+            const compareBox = document.getElementById('avalanche-compare-box');
+            compareBox.classList.remove('hidden');
+            document.getElementById('prev-hash-code').textContent = `${hashBefore.slice(0,4)}-${hashBefore.slice(4,8)}-${hashBefore.slice(8,12)}`;
+            document.getElementById('curr-hash-code').textContent = `${hashAfter.slice(0,4)}-${hashAfter.slice(4,8)}-${hashAfter.slice(8,12)}`;
+        }
+
+
+        /* -----------------------------------------------------------
+           4. 第二關：數位簽章互動流程圖 & 駭客攔截實驗
+           ----------------------------------------------------------- */
+        let simStep = 1;
+        let simScenario = 'normal'; // 'normal' | 'tamper' | 'impersonate'
+        let autoPlayTimer = null;
+
+        const STEP_NARRATIVES = {
+            1: {
+                title: "Step 1：傳送方（甲）準備好明文",
+                desc: "甲寫好要傳給乙的訊息（例如借據或訂單）。注意喔：數位簽章的重點是「防偽造與防竄改」，明文並不會被藏起來。"
+            },
+            2: {
+                title: "Step 2：通過「雜湊函數」濃縮出訊息摘要",
+                desc: "甲先把明文丟進雜湊果汁機（SHA-256），萃取出固定長度的「訊息摘要（數位指紋）」。這樣等一下蓋章才快！"
+            },
+            3: {
+                title: "Step 3：用【甲的私鑰】加密訊息摘要 ➔ 產生數位簽章！",
+                desc: "最關鍵的一步！甲拿出只有自己才有的【甲的私鑰】把訊息摘要鎖起來，產生「數位簽章」（就像蓋上甲的專屬防偽印鑑）。"
+            },
+            4: {
+                title: "Step 4：將「明文」連同「數位簽章」一起傳送給乙",
+                desc: "兩樣東西一起經過公開網路傳給乙！現在觀察中間網路區，看看有沒有駭客在半路搞鬼？"
+            },
+            5: {
+                title: "Step 5：接收方（乙）分頭進行雙路運算！",
+                desc: "乙收到後做兩件事：① 上路把收到的明文丟進「同一個雜湊函數」算出摘要 A；② 下路拿公開的【甲的公鑰】把數位簽章解開，還原出摘要 B。"
+            },
+            6: {
+                title: "Step 6：終極比對兩個訊息摘要是否一致！",
+                desc: "見真章的時刻！比對「乙重算的摘要 A」跟「公鑰解開的摘要 B」有沒有一模一樣！"
+            }
+        };
+
+        function setSimScenario(scen) {
+            simScenario = scen;
+            // 更新情境按鈕外觀
+            const btns = {
+                normal: document.getElementById('scen-normal'),
+                tamper: document.getElementById('scen-tamper'),
+                impersonate: document.getElementById('scen-impersonate')
+            };
+
+            btns.normal.className = scen === 'normal'
+                ? "scen-btn bg-emerald-600 text-white font-black px-4 py-2 rounded-xl text-sm shadow transition flex items-center gap-1.5"
+                : "scen-btn bg-slate-100 hover:bg-emerald-50 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm transition flex items-center gap-1.5";
+
+            btns.tamper.className = scen === 'tamper'
+                ? "scen-btn bg-rose-600 text-white font-black px-4 py-2 rounded-xl text-sm shadow transition flex items-center gap-1.5"
+                : "scen-btn bg-slate-100 hover:bg-rose-100 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm transition flex items-center gap-1.5";
+
+            btns.impersonate.className = scen === 'impersonate'
+                ? "scen-btn bg-amber-600 text-white font-black px-4 py-2 rounded-xl text-sm shadow transition flex items-center gap-1.5"
+                : "scen-btn bg-slate-100 hover:bg-amber-100 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm transition flex items-center gap-1.5";
+
+            // 更新中間網路區顯示卡
+            const iconEl = document.getElementById('hacker-status-icon');
+            const titleEl = document.getElementById('hacker-status-title');
+            const descEl = document.getElementById('hacker-status-desc');
+            const keyLabel = document.getElementById('signer-key-label');
+
+            if (scen === 'normal') {
+                iconEl.textContent = "🛡️";
+                titleEl.textContent = "目前情境：正常安全傳送";
+                titleEl.className = "font-black text-sm sm:text-base text-emerald-400";
+                descEl.textContent = "沒有壞人干擾，明文與甲的數位簽章原封不動傳給乙。";
+                keyLabel.textContent = "甲的私鑰";
+                keyLabel.className = "text-blue-700 underline";
+            } else if (scen === 'tamper') {
+                iconEl.textContent = "🥷";
+                titleEl.textContent = "情境A：駭客在半路偷改明文！";
+                titleEl.className = "font-black text-sm sm:text-base text-rose-400";
+                descEl.textContent = "駭客攔截了明文，偷偷在金額後面多加兩個 0！但他沒有甲的私鑰，改不了數位簽章！";
+                keyLabel.textContent = "甲的私鑰";
+                keyLabel.className = "text-blue-700 underline";
+            } else if (scen === 'impersonate') {
+                iconEl.textContent = "🎭";
+                titleEl.textContent = "情境B：冒牌貨丙假冒甲簽名！";
+                titleEl.className = "font-black text-sm sm:text-base text-amber-400";
+                descEl.textContent = "壞人丙偷不到甲的私鑰，只好拿「丙自己的私鑰」亂蓋章，想栽贓給甲！";
+                keyLabel.textContent = "壞人丙的假私鑰";
+                keyLabel.className = "text-rose-600 underline font-black";
+            }
+
+            renderSimState();
+        }
+
+        function onSimPlaintextChange() {
+            renderSimState();
+        }
+
+        function nextSimStep() {
+            if (simStep < 6) {
+                simStep++;
+                renderSimState();
+            } else {
+                stopAutoPlay();
+            }
+        }
+
+        function prevSimStep() {
+            stopAutoPlay();
+            if (simStep > 1) {
+                simStep--;
+                renderSimState();
+            }
+        }
+
+        function resetSim() {
+            stopAutoPlay();
+            simStep = 1;
+            renderSimState();
+        }
+
+        function toggleAutoPlay() {
+            if (autoPlayTimer) {
+                stopAutoPlay();
+            } else {
+                if (simStep === 6) simStep = 1;
+                renderSimState();
+                const btn = document.getElementById('btn-autoplay');
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i> 暫停播放';
+                btn.classList.replace('bg-cyan-600', 'bg-rose-600');
+                autoPlayTimer = setInterval(() => {
+                    if (simStep < 6) {
+                        simStep++;
+                        renderSimState();
+                    } else {
+                        stopAutoPlay();
+                    }
+                }, 1900);
+            }
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+            }
+            const btn = document.getElementById('btn-autoplay');
+            if (btn) {
+                btn.innerHTML = '<i class="fa-solid fa-play"></i> 自動播放';
+                btn.classList.remove('bg-rose-600');
+                btn.classList.add('bg-cyan-600');
+            }
+        }
+
+        // 模擬改動明文（供駭客偷改情境使用）
+        function getTamperedText(original) {
+            if (/\d+/.test(original)) {
+                return original.replace(/(\d[\d,]*)/, "$100");
+            }
+            return original + "（駭客偷加：匯款給駭客！）";
+        }
+
+        function formatDigest12(hashStr) {
+            const s = hashStr.substring(0, 12);
+            return `${s.slice(0,4)}-${s.slice(4,8)}-${s.slice(8,12)}`;
+        }
+
+        function renderSimState() {
+            const plainText = document.getElementById('sim-plain-input').value || "（空白明文）";
+            const senderDigestFull = sha256(plainText);
+            const senderDigestShort = formatDigest12(senderDigestFull);
+
+            // 模擬私鑰簽章字串
+            const sigHash = simScenario === 'impersonate'
+                ? sha256("FAKE_KEY_C_" + senderDigestFull).substring(0, 16)
+                : sha256("PRIVATE_KEY_A_" + senderDigestFull).substring(0, 16);
+
+            const sigDisplay = simScenario === 'impersonate'
+                ? `🔏 [丙私鑰偽造簽章] SIG_${sigHash}`
+                : `🔏 [甲私鑰專屬簽章] SIG_${sigHash}`;
+
+            // 接收方收到的明文
+            const receivedPlain = simScenario === 'tamper' ? getTamperedText(plainText) : plainText;
+            const recvTopDigestShort = formatDigest12(sha256(receivedPlain));
+
+            // 接收方用「甲的公鑰」解密數位簽章得到的摘要 B
+            // 若是甲的私鑰簽的，解開就會還原出原本的 senderDigestShort；若是丙的私鑰簽的，用甲的公鑰解開會變成亂碼摘要！
+            const recvBottomDigestShort = simScenario === 'impersonate'
+                ? `❌ 解密亂碼 (${formatDigest12(sha256("WRONG_PUBKEY_" + sigHash)).slice(0,9)})`
+                : senderDigestShort;
+
+            // 更新進度文字與解說
+            document.getElementById('sim-step-indicator').textContent = `Step ${simStep} / 6`;
+            document.getElementById('btn-prev-step').disabled = (simStep === 1);
+            document.getElementById('btn-next-step').disabled = (simStep === 6);
+
+            document.getElementById('step-badge-num').textContent = simStep;
+            document.getElementById('step-narrative-title').textContent = STEP_NARRATIVES[simStep].title;
+            document.getElementById('step-narrative-desc').textContent = STEP_NARRATIVES[simStep].desc;
+
+            // 先清除所有節點高亮
+            document.querySelectorAll('.sim-node').forEach(el => {
+                el.classList.remove('step-active');
+            });
+
+            // --- Step 1: 明文 ---
+            const nodeSenderPlain = document.getElementById('node-sender-plain');
+            if (simStep === 1) nodeSenderPlain.classList.add('step-active');
+
+            // --- Step 2: 甲的訊息摘要 ---
+            const nodeSenderDigest = document.getElementById('node-sender-digest');
+            const senderDigestVal = document.getElementById('sim-sender-digest-val');
+            if (simStep >= 2) {
+                nodeSenderDigest.classList.remove('opacity-50');
+                senderDigestVal.textContent = senderDigestShort;
+                if (simStep === 2) nodeSenderDigest.classList.add('step-active');
+            } else {
+                nodeSenderDigest.classList.add('opacity-50');
+                senderDigestVal.textContent = "等待雜湊運算...";
+            }
+
+            // --- Step 3: 甲的私鑰加密 -> 數位簽章 ---
+            const nodeSenderSig = document.getElementById('node-sender-sig');
+            const senderSigVal = document.getElementById('sim-sender-sig-val');
+            if (simStep >= 3) {
+                nodeSenderSig.classList.remove('opacity-50');
+                senderSigVal.textContent = sigDisplay;
+                if (simStep === 3) nodeSenderSig.classList.add('step-active');
+            } else {
+                nodeSenderSig.classList.add('opacity-50');
+                senderSigVal.textContent = "等待私鑰蓋章...";
+            }
+
+            // --- Step 4: 網路傳送區 + 接收方收到明文與簽章 ---
+            const netPlainStatus = document.getElementById('net-plain-status');
+            const netSigStatus = document.getElementById('net-sig-status');
+            const nodeRecvPlain = document.getElementById('node-recv-plain');
+            const nodeRecvSig = document.getElementById('node-recv-sig');
+            const recvPlainTag = document.getElementById('recv-plain-tag');
+
+            if (simStep >= 4) {
+                nodeRecvPlain.classList.remove('opacity-50');
+                nodeRecvSig.classList.remove('opacity-50');
+
+                if (simScenario === 'tamper') {
+                    netPlainStatus.innerHTML = `<span class="text-rose-600 font-black">⚠️ 遭駭客竄改為：「${receivedPlain}」</span>`;
+                    recvPlainTag.className = "text-[11px] px-2 py-0.5 rounded bg-rose-600 text-white font-black";
+                    recvPlainTag.textContent = "已被偷改！";
+                    document.getElementById('sim-recv-plain-val').className = "font-bold text-rose-700 bg-rose-50 border border-rose-300 rounded-xl px-3 py-1.5 text-sm";
+                } else {
+                    netPlainStatus.innerHTML = `<span class="text-emerald-700 font-bold">✅ 明文安全傳送中</span>`;
+                    recvPlainTag.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold";
+                    recvPlainTag.textContent = "已送達";
+                    document.getElementById('sim-recv-plain-val').className = "font-bold text-slate-800 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-sm";
+                }
+
+                netSigStatus.innerHTML = simScenario === 'impersonate'
+                    ? `<span class="text-amber-700 font-black">⚠️ 傳送的是「丙偽造的簽章」</span>`
+                    : `<span class="text-amber-800 font-bold">✅ 數位簽章已傳送</span>`;
+
+                document.getElementById('sim-recv-plain-val').textContent = receivedPlain;
+                document.getElementById('sim-recv-sig-val').textContent = sigDisplay;
+
+                if (simStep === 4) {
+                    nodeRecvPlain.classList.add('step-active');
+                    nodeRecvSig.classList.add('step-active');
+                }
+            } else {
+                nodeRecvPlain.classList.add('opacity-50');
+                nodeRecvSig.classList.add('opacity-50');
+                netPlainStatus.textContent = "等待傳送...";
+                netSigStatus.textContent = "等待連同明文一起傳送...";
+                recvPlainTag.className = "text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-600";
+                recvPlainTag.textContent = "待接收";
+                document.getElementById('sim-recv-plain-val').textContent = "尚未收到明文...";
+                document.getElementById('sim-recv-sig-val').textContent = "尚未收到數位簽章...";
+            }
+
+            // --- Step 5: 乙雙路計算（上路重算雜湊摘要 A / 下路用甲公鑰解開簽章得摘要 B） ---
+            const nodeRecvTop = document.getElementById('node-recv-digest-top');
+            const nodeRecvBottom = document.getElementById('node-recv-digest-bottom');
+
+            if (simStep >= 5) {
+                nodeRecvTop.classList.remove('opacity-50');
+                nodeRecvBottom.classList.remove('opacity-50');
+                document.getElementById('sim-recv-digest-top-val').textContent = recvTopDigestShort;
+                document.getElementById('sim-recv-digest-bottom-val').textContent = recvBottomDigestShort;
+
+                if (simStep === 5) {
+                    nodeRecvTop.classList.add('step-active');
+                    nodeRecvBottom.classList.add('step-active');
+                }
+            } else {
+                nodeRecvTop.classList.add('opacity-50');
+                nodeRecvBottom.classList.add('opacity-50');
+                document.getElementById('sim-recv-digest-top-val').textContent = "---";
+                document.getElementById('sim-recv-digest-bottom-val').textContent = "---";
+            }
+
+            // --- Step 6: 終極比對與點亮三大安全要件 ---
+            const compareBox = document.getElementById('node-compare-center');
+            const compareBadge = document.getElementById('compare-result-badge');
+
+            if (simStep === 6) {
+                const isMatch = (simScenario === 'normal') && (recvTopDigestShort === recvBottomDigestShort);
+                if (isMatch) {
+                    compareBox.className = "my-2.5 rounded-2xl p-3.5 border-2 border-emerald-500 bg-emerald-50 text-center shadow-md step-active";
+                    compareBadge.className = "font-black text-sm sm:text-base text-emerald-800 flex flex-col items-center gap-1";
+                    compareBadge.innerHTML = `
+                        <span class="text-lg">✅ 兩個訊息摘要 100% 一致！驗證成功！</span>
+                        <span class="text-xs font-bold text-emerald-700">證明資料沒被偷改，而且真的是甲本人簽名的！</span>
+                    `;
+                    updateSecurityPillars('success');
+                } else if (simScenario === 'tamper') {
+                    compareBox.className = "my-2.5 rounded-2xl p-3.5 border-2 border-rose-500 bg-rose-50 text-center shadow-md step-active";
+                    compareBadge.className = "font-black text-sm sm:text-base text-rose-800 flex flex-col items-center gap-1";
+                    compareBadge.innerHTML = `
+                        <span class="text-lg">🚨 警告！摘要不一致（A ≠ B）驗證失敗！</span>
+                        <span class="text-xs font-bold text-rose-700">抓包原因：明文在半路被駭客偷改了，違反【資料完整性】！</span>
+                    `;
+                    updateSecurityPillars('fail-tamper');
+                } else {
+                    compareBox.className = "my-2.5 rounded-2xl p-3.5 border-2 border-amber-500 bg-amber-50 text-center shadow-md step-active";
+                    compareBadge.className = "font-black text-sm sm:text-base text-amber-900 flex flex-col items-center gap-1";
+                    compareBadge.innerHTML = `
+                        <span class="text-lg">🚨 警告！甲的公鑰解不開簽章，驗證失敗！</span>
+                        <span class="text-xs font-bold text-amber-800">抓包原因：這不是甲的私鑰蓋的章！成功擋下冒牌貨丙！</span>
+                    `;
+                    updateSecurityPillars('fail-impersonate');
+                }
+            } else {
+                compareBox.className = "my-2.5 rounded-2xl p-3 border-2 border-dashed border-slate-300 bg-slate-50 text-center transition-all duration-300";
+                compareBadge.className = "font-black text-sm text-slate-500 flex items-center justify-center gap-2";
+                compareBadge.innerHTML = `<i class="fa-solid fa-arrows-up-down"></i> 比對上下兩個訊息摘要是否一致？`;
+                updateSecurityPillars('pending');
+            }
+        }
+
+        function updateSecurityPillars(status) {
+            const p1 = document.getElementById('pillar-integrity');
+            const p2 = document.getElementById('pillar-auth');
+            const p3 = document.getElementById('pillar-nonrep');
+            const i1 = document.getElementById('icon-pillar-1');
+            const i2 = document.getElementById('icon-pillar-2');
+            const i3 = document.getElementById('icon-pillar-3');
+            const hint = document.getElementById('pillars-status-hint');
+
+            if (status === 'success') {
+                [p1, p2, p3].forEach(p => p.className = "rounded-2xl p-4 border-2 border-emerald-400 bg-emerald-50/70 transition-all shadow-sm");
+                [i1, i2, i3].forEach(i => i.className = "fa-solid fa-circle-check text-emerald-600 text-2xl");
+                hint.className = "text-xs font-black text-white bg-emerald-600 px-3 py-1 rounded-full";
+                hint.textContent = "🎉 三大安全要件全數通過！";
+            } else if (status === 'fail-tamper') {
+                p1.className = "rounded-2xl p-4 border-2 border-rose-500 bg-rose-50 transition-all shadow-sm";
+                i1.className = "fa-solid fa-circle-xmark text-rose-600 text-2xl";
+                p2.className = "rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 opacity-75";
+                p3.className = "rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 opacity-75";
+                i2.className = "fa-solid fa-circle-minus text-slate-400 text-xl";
+                i3.className = "fa-solid fa-circle-minus text-slate-400 text-xl";
+                hint.className = "text-xs font-black text-white bg-rose-600 px-3 py-1 rounded-full";
+                hint.textContent = "🚨 抓到資料遭竄改（完整性失敗）！";
+            } else if (status === 'fail-impersonate') {
+                p1.className = "rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 opacity-75";
+                i1.className = "fa-solid fa-circle-minus text-slate-400 text-xl";
+                p2.className = "rounded-2xl p-4 border-2 border-amber-500 bg-amber-50 transition-all shadow-sm";
+                p3.className = "rounded-2xl p-4 border-2 border-amber-500 bg-amber-50 transition-all shadow-sm";
+                i2.className = "fa-solid fa-circle-xmark text-amber-600 text-2xl";
+                i3.className = "fa-solid fa-circle-xmark text-amber-600 text-2xl";
+                hint.className = "text-xs font-black text-white bg-amber-600 px-3 py-1 rounded-full";
+                hint.textContent = "🚨 抓到假冒身分（身分驗證失敗）！";
+            } else {
+                [p1, p2, p3].forEach(p => p.className = "rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 transition-all");
+                [i1, i2, i3].forEach(i => i.className = "fa-solid fa-circle-minus text-slate-400 text-xl");
+                hint.className = "text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full";
+                hint.textContent = "完成 Step 6 比對後將自動驗證點亮";
+            }
+        }
+
+
+        /* -----------------------------------------------------------
+           5. 第四關：統測秒殺隨堂測驗
+           ----------------------------------------------------------- */
+        const QUIZ_QUESTIONS = [
+            {
+                q: "1. 在數位簽章的運作流程中，傳送方（甲）會先用「雜湊函數」將明文運算成「訊息摘要」，接著要用哪一把鑰匙加密，才能產生數位簽章？",
+                options: [
+                    "甲的公鑰",
+                    "甲的私鑰",
+                    "接收方（乙）的公鑰",
+                    "接收方（乙）的私鑰"
+                ],
+                answer: 1,
+                explanation: "答對關鍵：簽名蓋章一定要用「自己獨一無二的印章」！全世界只有甲擁有【甲的私鑰】，拿它鎖在訊息摘要上，別人就無法偽造，甲自己也賴不掉！"
+            },
+            {
+                q: "2. 承上題，當接收方（乙）收到明文與數位簽章後，除了將明文重新跑一次雜湊函數外，還需要拿哪一把鑰匙來解開「數位簽章」以便比對訊息摘要？",
+                options: [
+                    "甲的公鑰",
+                    "甲的私鑰",
+                    "乙自己的公鑰",
+                    "乙自己的私鑰"
+                ],
+                answer: 0,
+                explanation: "秒殺口訣：【甲私鑰簽名 ➔ 甲公鑰驗證】！甲的私鑰蓋的章，只有配對的【甲的公鑰】解得開。解開後比對兩個訊息摘要一致，就證明真的是甲傳的！"
+            },
+            {
+                q: "3. 為什麼數位簽章不直接拿「整份原始大檔案」去用私鑰加密，而要先經過「雜湊函數 (Hash Function)」產生訊息摘要呢？",
+                options: [
+                    "因為雜湊函數可以把訊息摘要直接還原回原始檔案",
+                    "因為非對稱金鑰（公私鑰）運算太慢，先用雜湊濃縮成固定長度的短摘要再簽名，效率才高！",
+                    "因為雜湊函數可以隱藏明文內容，防止駭客偷看明文",
+                    "因為只有圖片檔才能做數位簽章，文字檔不行"
+                ],
+                answer: 1,
+                explanation: "超棒！雜湊果汁機是「單向不可逆」的（不能還原），它的最大功勞是把不管多大的檔案都濃縮成「固定長度的短指紋」，解決公私鑰運算太慢的問題！"
+            },
+            {
+                q: "4. 【統測經典陷阱題】單純使用課本上的「數位簽章」技術（傳送明文＋數位簽章），主要能達成哪三大安全要件？（注意：哪一個『不包含』在內？）",
+                options: [
+                    "可達成：資料機密性（防偷看）、資料壓縮性、匿名性",
+                    "可達成：資料完整性、身分驗證、不可否認性（不包含機密性，因為明文沒加密！）",
+                    "只能達成資料機密性，無法防止竄改",
+                    "可防止電腦中毒與硬碟損壞"
+                ],
+                answer: 1,
+                explanation: "完全命中統測核心！你看課本圖最上面那條線，「明文」是直接傳過去的並沒有加密，所以沒有機密性；數位簽章保護的是【完整性、身分驗證、不可否認性】三大要件！"
+            }
+        ];
+
+        let quizScore = 0;
+        let answeredMap = {};
+
+        function renderQuiz() {
+            quizScore = 0;
+            answeredMap = {};
+            document.getElementById('quiz-score-display').textContent = `0 / 100`;
+
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            QUIZ_QUESTIONS.forEach((item, qIdx) => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-3xl p-6 shadow-sm border-2 border-slate-200";
+                
+                const optionsHtml = item.options.map((opt, optIdx) => {
+                    const labels = ['(A)', '(B)', '(C)', '(D)'];
+                    return `
+                        <button onclick="selectQuizOption(${qIdx}, ${optIdx})" id="q${qIdx}-opt${optIdx}"
+                            class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 font-bold text-slate-700 transition flex items-center gap-3 text-sm sm:text-base">
+                            <span class="bg-slate-100 text-slate-700 font-black px-2.5 py-1 rounded-lg text-xs sm:text-sm">${labels[optIdx]}</span>
+                            <span>${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <h3 class="font-black text-base sm:text-lg text-slate-800 mb-4 leading-relaxed">${item.q}</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        ${optionsHtml}
+                    </div>
+                    <div id="q${qIdx}-feedback" class="hidden mt-4 p-4 rounded-2xl text-sm sm:text-base font-medium"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectQuizOption(qIdx, optIdx) {
+            if (answeredMap[qIdx] !== undefined) return; // 已作答過鎖定
+            answeredMap[qIdx] = optIdx;
+
+            const item = QUIZ_QUESTIONS[qIdx];
+            const isCorrect = (optIdx === item.answer);
+            if (isCorrect) {
+                quizScore += 25;
+                document.getElementById('quiz-score-display').textContent = `${quizScore} / 100`;
+            }
+
+            // 標示選項顏色
+            item.options.forEach((_, idx) => {
+                const btn = document.getElementById(`q${qIdx}-opt${idx}`);
+                btn.disabled = true;
+                if (idx === item.answer) {
+                    btn.className = "w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-black text-emerald-900 flex items-center gap-3 text-sm sm:text-base";
+                } else if (idx === optIdx && !isCorrect) {
+                    btn.className = "w-full text-left p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 font-bold text-rose-800 flex items-center gap-3 text-sm sm:text-base";
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // 顯示有溫度的解析
+            const fb = document.getElementById(`q${qIdx}-feedback`);
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                fb.className = "mt-4 p-4 rounded-2xl text-sm sm:text-base font-medium bg-emerald-50 border border-emerald-200 text-emerald-900";
+                fb.innerHTML = `<strong class="font-black text-emerald-700">🎉 太神啦！完全正確（+25分）！</strong><br>${item.explanation}`;
+            } else {
+                fb.className = "mt-4 p-4 rounded-2xl text-sm sm:text-base font-medium bg-amber-50 border border-amber-200 text-amber-950";
+                fb.innerHTML = `<strong class="font-black text-rose-600">💪 差一點點！別氣餒，看這裡秒懂：</strong><br>${item.explanation}`;
+            }
+        }
+
+        /* -----------------------------------------------------------
+           初始化啟動
+           ----------------------------------------------------------- */
+        window.onload = function () {
+            setBlenderPreset('money');
+            setSimScenario('normal');
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
